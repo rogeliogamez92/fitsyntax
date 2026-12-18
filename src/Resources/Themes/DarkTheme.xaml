@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="FitSyntax.Resources.Themes.DarkTheme">
+
+    <!-- Surfaces -->
+    <Color x:Key="SurfaceBase">#12121C</Color>
+    <Color x:Key="SurfaceLowest">#0D0D17</Color>
+    <Color x:Key="SurfaceCard">#161622</Color>
+    <Color x:Key="SurfaceElevated">#1B1B25</Color>
+    <Color x:Key="SurfaceContainer">#1F1F29</Color>
+    <Color x:Key="SurfaceContainerHigh">#292934</Color>
+    <Color x:Key="SurfaceContainerHighest">#34343F</Color>
+    <Color x:Key="SurfaceIconBox">#222234</Color>
+
+    <!-- Borders -->
+    <Color x:Key="BorderDefault">#262638</Color>
+    <Color x:Key="BorderSubtle">#1E1E2E</Color>
+    <Color x:Key="BorderFocus">#89B4FA</Color>
+
+    <!-- Text Hierarchy -->
+    <Color x:Key="TextPrimary">#F8FAFC</Color>
+    <Color x:Key="TextSecondary">#94A3B8</Color>
+    <Color x:Key="TextMuted">#64748B</Color>
+
+    <!-- Brand & Actions -->
+    <Color x:Key="Primary">#89B4FA</Color>
+    <Color x:Key="PrimaryHover">#9ECFFF</Color>
+    <Color x:Key="PrimaryPressed">#74A3F0</Color>
+    <Color x:Key="OnPrimary">#0D0D17</Color>
+    <Color x:Key="Secondary">#D9B9FF</Color>
+    <Color x:Key="Success">#4ADE80</Color>
+    <Color x:Key="Warning">#FB923C</Color>
+    <Color x:Key="Danger">#EF4444</Color>
+
+    <!-- Split Category Tokens -->
+    <Color x:Key="SplitLegs">#4ADE80</Color>
+    <Color x:Key="SplitPull">#60A5FA</Color>
+    <Color x:Key="SplitPosterior">#C084FC</Color>
+    <Color x:Key="SplitPush">#FB923C</Color>
+    <Color x:Key="SplitArms">#F9E2AF</Color>
+    <Color x:Key="SplitCardio">#FAB387</Color>
+
+    <!-- Overlays -->
+    <Color x:Key="IconBadgeBg">#14FFFFFF</Color>
+    <Color x:Key="BrandBadgeBg">#3389B4FA</Color>
+    <Color x:Key="BrandBadgeBorder">#4DB5CFFF</Color>
+
+</ResourceDictionary>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:pages="clr-namespace:FitSyntax.Pages"
+               xmlns:res="clr-namespace:FitSyntax.Resources"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.ExerciseFocusPage"
+               x:DataType="vm:ExerciseFocusViewModel"
+               x:Name="PageRoot"
+               Shell.TabBarIsVisible="False"
+               UseSubPageHeader="True"
+               SubPageTitle="{Binding ExerciseName}"
+               SubPageSubtitle="{Binding RoutineSubtitle}"
+               BackCommand="{Binding GoBackCommand}">
+
+    <base:BasePage.FooterContent>
+        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
+            <Button Text="Next Exercise  →"
+                    Style="{StaticResource PillButton}"
+                    Command="{Binding NextExerciseCommand}" />
+        </Grid>
+    </base:BasePage.FooterContent>
+
+    <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
+
+        <!-- Last & PR Strip -->
+        <Border Style="{StaticResource SubtleCard}" Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.Replay}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" TextColor="{DynamicResource Primary}" />
+                    <Label Text="LAST:" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
+                    <Label Text="{Binding LastDoneLabel}" Style="{StaticResource MonoLabelMd}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Border Grid.Column="1" Style="{StaticResource BadgePill}">
+                    <HorizontalStackLayout Spacing="{StaticResource SpaceXs}">
+                        <Label Text="{x:Static res:Icons.Trophy}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Success}" />
+                        <Label Text="{Binding PrLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Success}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Active Set Stepper Card -->
+        <Border Style="{StaticResource SubtleCard}">
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="6" Padding="2,0">
+                    <Ellipse Fill="{DynamicResource Primary}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                    <Label Text="{Binding ActiveSetLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Primary}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceSm}">
+                    <controls:NumericStepperCard Grid.Column="0"
+                                                 Label="WEIGHT"
+                                                 Unit="LB"
+                                                 Value="{Binding ActiveWeightLb}"
+                                                 Step="2.5"
+                                                 MinValue="0" />
+                    <controls:NumericStepperCard Grid.Column="1"
+                                                 Label="REPS"
+                                                 Unit="COUNT"
+                                                 Value="{Binding ActiveReps}"
+                                                 Step="1"
+                                                 MinValue="0" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Sets Table -->
+        <Border Style="{StaticResource SubtleCard}" Padding="10">
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,*,*,*" Padding="6,2">
+                    <Label Grid.Column="0" Text="SET" Style="{StaticResource TableHeaderLabel}" />
+                    <Label Grid.Column="1" Text="PREV" Style="{StaticResource TableHeaderLabel}" />
+                    <Label Grid.Column="2" Text="LB" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="3" Text="REPS" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="End" />
+                </Grid>
+
+                <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sets}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:WorkoutSet">
+                            <Border BackgroundColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Background}"
+                                    Stroke="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Border}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="8,9">
+                                <Border.Behaviors>
+                                    <controls:LongPressBehavior Command="{Binding ViewModel.DeleteSetCommand, Source={x:Reference PageRoot}, x:DataType=pages:ExerciseFocusPage}"
+                                                                CommandParameter="{Binding .}" />
+                                </Border.Behaviors>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectSetCommand, Source={RelativeSource AncestorType={x:Type vm:ExerciseFocusViewModel}}, x:DataType=vm:ExerciseFocusViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,*,*,*">
+                                    <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                                        <Ellipse Fill="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Dot}"
+                                                 WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                                        <Label Text="{Binding SetNumber}" FontFamily="JetBrainsMonoBold" FontSize="13"
+                                               TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}" />
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding PrevSummary}" Style="{StaticResource MonoLabelSm}" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding WeightDisplay}" FontFamily="JetBrainsMonoBold" FontSize="13"
+                                           TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}"
+                                           HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <Label Grid.Column="3" Text="{Binding Reps}" FontFamily="JetBrainsMonoBold" FontSize="13"
+                                           TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}"
+                                           HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Add Set Button -->
+        <Button Text="+  Add Set"
+                Style="{StaticResource SecondaryButton}"
+                Command="{Binding AddSetCommand}" />
+
+    </VerticalStackLayout>
+</base:BasePage>

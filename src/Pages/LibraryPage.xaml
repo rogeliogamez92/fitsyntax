@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.LibraryPage"
+               x:DataType="vm:LibraryViewModel"
+               x:Name="PageRoot"
+               UseScrollView="False">
+
+    <base:BasePage.FooterContent>
+        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
+            <Button Text="{Binding NewItemButtonText}"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding NewRoutineCommand}" />
+        </Grid>
+    </base:BasePage.FooterContent>
+
+    <CollectionView ItemsSource="{Binding FilteredItems}"
+                    SelectionMode="None"
+                    Margin="16,0,16,0">
+        <CollectionView.ItemsLayout>
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
+        </CollectionView.ItemsLayout>
+
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="0,4,0,10" Spacing="{StaticResource SpaceMd}">
+                <!-- Search + Routines/Exercises Toggle -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
+                    <Border Grid.Column="0" Style="{StaticResource SearchBorder}">
+                        <Entry Style="{StaticResource SearchEntry}"
+                               Placeholder="{Binding SearchPlaceholder}"
+                               Text="{Binding SearchQuery, Mode=TwoWay}" />
+                    </Border>
+                    <controls:SegmentedToggle Grid.Column="1"
+                                              FirstText="Routines"
+                                              SecondText="Exercises"
+                                              SelectedIndex="{Binding SelectedSegmentIndex}" />
+                </Grid>
+
+                <!-- Category Filter Chips -->
+                <controls:FilterChipBar ItemsSource="{Binding Categories}"
+                                        SelectedItem="{Binding SelectedCategory}" />
+
+                <!-- Section Header -->
+                <controls:SectionHeader Title="{Binding SectionTitle}"
+                                        Subtitle="· Sorted by frequency"
+                                        BadgeText="{Binding TotalCountLabel}" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:CatalogItem">
+                <controls:KineticListCard
+                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                    IconGlyph="{Binding IconGlyph}"
+                    Title="{Binding Name}"
+                    Subtitle="{Binding Subtitle}"
+                    MetaText="{Binding LastDoneLabel}"
+                    MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                    TapCommand="{Binding SelectItemCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
+                    TapCommandParameter="{Binding .}" />
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <BoxView HeightRequest="16" Color="Transparent" />
+        </CollectionView.Footer>
+    </CollectionView>
+</base:BasePage>

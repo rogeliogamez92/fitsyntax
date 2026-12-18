@@ -1,0 +1,12 @@
+namespace FitSyntax.Models;
+
+public abstract class CatalogItem
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Subtitle { get; set; } = "";
+    public string AccentColorHex { get; set; } = "#4ADE80";
+    public string IconGlyph { get; set; } = "🏋";
+    public string LastDoneLabel { get; set; } = "";
+    public string Category { get; set; } = "All";
+}

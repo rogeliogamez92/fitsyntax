@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FitSyntax.Controls"
+             xmlns:res="clr-namespace:FitSyntax.Resources"
+             x:Class="FitSyntax.Controls.AppHeaderBar"
+             x:Name="Root">
+
+    <Grid Padding="{StaticResource PageHeaderPadding}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" BackgroundColor="{DynamicResource SurfaceBase}">
+        <HorizontalStackLayout Spacing="{StaticResource SpaceSm}" VerticalOptions="Center">
+            <Label Text="FitSyntax"
+                   Style="{StaticResource HeadlineSm}"
+                   TextColor="{DynamicResource Primary}"
+                   FontSize="18"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Grid.Column="1"
+                               Spacing="6"
+                               VerticalOptions="Center"
+                               IsVisible="{Binding ShowDate, Source={x:Reference Root}, x:DataType=controls:AppHeaderBar}">
+            <Label Text="{x:Static res:Icons.Calendar}"
+                   Style="{StaticResource IconLabel}"
+                   FontSize="{StaticResource IconSm}"
+                   TextColor="{DynamicResource TextSecondary}" />
+            <Label Text="{Binding DateText, Source={x:Reference Root}, x:DataType=controls:AppHeaderBar}"
+                   Style="{StaticResource MonoLabelSm}"
+                   FontSize="12"
+                   TextColor="{DynamicResource TextSecondary}"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <Border Grid.Column="2"
+                WidthRequest="32"
+                HeightRequest="32"
+                BackgroundColor="Transparent"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 8"
+                VerticalOptions="Center">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnMenuTapped" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="3"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center">
+                <BoxView WidthRequest="3.5" HeightRequest="3.5" CornerRadius="2" Color="{DynamicResource TextSecondary}" />
+                <BoxView WidthRequest="3.5" HeightRequest="3.5" CornerRadius="2" Color="{DynamicResource TextSecondary}" />
+                <BoxView WidthRequest="3.5" HeightRequest="3.5" CornerRadius="2" Color="{DynamicResource TextSecondary}" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

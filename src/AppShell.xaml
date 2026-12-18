@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="FitSyntax.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:FitSyntax.Pages"
+    xmlns:res="clr-namespace:FitSyntax.Resources"
+    Shell.FlyoutBehavior="Disabled"
+    Title="FitSyntax">
+
+    <TabBar>
+        <Tab Title="Start" Route="start">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FitSyntaxIcons" Glyph="{x:Static res:Icons.Flame}" Size="22" />
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:TodayPage}" />
+        </Tab>
+        <Tab Title="Live Log" Route="live">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FitSyntaxIcons" Glyph="{x:Static res:Icons.Dumbbell}" Size="22" />
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:LiveWorkoutPage}" />
+        </Tab>
+        <Tab Title="History" Route="history">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FitSyntaxIcons" Glyph="{x:Static res:Icons.History}" Size="22" />
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:HistoryPage}" />
+        </Tab>
+        <Tab Title="Library" Route="library">
+            <Tab.Icon>
+                <FontImageSource FontFamily="FitSyntaxIcons" Glyph="{x:Static res:Icons.Folder}" Size="22" />
+            </Tab.Icon>
+            <ShellContent ContentTemplate="{DataTemplate pages:LibraryPage}" />
+        </Tab>
+    </TabBar>
+
+</Shell>

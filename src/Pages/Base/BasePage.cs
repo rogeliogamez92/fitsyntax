@@ -1,0 +1,318 @@
+using System.Windows.Input;
+using FitSyntax.Controls;
+using FitSyntax.ViewModels;
+
+namespace FitSyntax.Pages.Base;
+
+public class BasePage : ContentPage
+{
+    public static readonly BindableProperty ShowDateProperty =
+        BindableProperty.Create(nameof(ShowDate), typeof(bool), typeof(BasePage), false);
+
+    public static readonly BindableProperty DateTextProperty =
+        BindableProperty.Create(nameof(DateText), typeof(string), typeof(BasePage), DateTime.Today.ToString("dddd, MMM d"));
+
+    public static readonly BindableProperty UseSubPageHeaderProperty =
+        BindableProperty.Create(nameof(UseSubPageHeader), typeof(bool), typeof(BasePage), false,
+            propertyChanged: OnLayoutPropertyChanged);
+
+    public static readonly BindableProperty SubPageTitleProperty =
+        BindableProperty.Create(nameof(SubPageTitle), typeof(string), typeof(BasePage), string.Empty);
+
+    public static readonly BindableProperty SubPageSubtitleProperty =
+        BindableProperty.Create(nameof(SubPageSubtitle), typeof(string), typeof(BasePage), string.Empty);
+
+    public static readonly BindableProperty BackCommandProperty =
+        BindableProperty.Create(nameof(BackCommand), typeof(ICommand), typeof(BasePage));
+
+    public static readonly BindableProperty HeaderContentProperty =
+        BindableProperty.Create(nameof(HeaderContent), typeof(View), typeof(BasePage), null,
+            propertyChanged: OnLayoutPropertyChanged);
+
+    public static readonly BindableProperty FooterContentProperty =
+        BindableProperty.Create(nameof(FooterContent), typeof(View), typeof(BasePage), null);
+
+    public static readonly BindableProperty UseScrollViewProperty =
+        BindableProperty.Create(nameof(UseScrollView), typeof(bool), typeof(BasePage), true,
+            propertyChanged: OnLayoutPropertyChanged);
+
+    public bool ShowDate
+    {
+        get => (bool)GetValue(ShowDateProperty);
+        set => SetValue(ShowDateProperty, value);
+    }
+
+    public string DateText
+    {
+        get => (string)GetValue(DateTextProperty);
+        set => SetValue(DateTextProperty, value);
+    }
+
+    public bool UseSubPageHeader
+    {
+        get => (bool)GetValue(UseSubPageHeaderProperty);
+        set => SetValue(UseSubPageHeaderProperty, value);
+    }
+
+    public string SubPageTitle
+    {
+        get => (string)GetValue(SubPageTitleProperty);
+        set => SetValue(SubPageTitleProperty, value);
+    }
+
+    public string SubPageSubtitle
+    {
+        get => (string)GetValue(SubPageSubtitleProperty);
+        set => SetValue(SubPageSubtitleProperty, value);
+    }
+
+    public ICommand? BackCommand
+    {
+        get => (ICommand?)GetValue(BackCommandProperty);
+        set => SetValue(BackCommandProperty, value);
+    }
+
+    public View? HeaderContent
+    {
+        get => (View?)GetValue(HeaderContentProperty);
+        set => SetValue(HeaderContentProperty, value);
+    }
+
+    public View? FooterContent
+    {
+        get => (View?)GetValue(FooterContentProperty);
+        set => SetValue(FooterContentProperty, value);
+    }
+
+    public bool UseScrollView
+    {
+        get => (bool)GetValue(UseScrollViewProperty);
+        set => SetValue(UseScrollViewProperty, value);
+    }
+
+    public BasePage()
+    {
+        Shell.SetNavBarIsVisible(this, false);
+        ApplyShellTemplate();
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+#if WINDOWS
+        AttachWindowsNavHandler();
+#endif
+        if (BindingContext is BaseViewModel vm)
+            vm.OnAppearing();
+    }
+
+    protected override void OnDisappearing()
+    {
+#if WINDOWS
+        DetachWindowsNavHandler();
+#endif
+        if (BindingContext is BaseViewModel vm)
+            vm.OnDisappearing();
+        base.OnDisappearing();
+    }
+
+    private static void OnLayoutPropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is BasePage page)
+            page.ApplyShellTemplate();
+    }
+
+    private void ApplyShellTemplate()
+    {
+        var useScroll = UseScrollView;
+        var useSubHeader = UseSubPageHeader;
+        var customHeader = HeaderContent;
+
+        ControlTemplate = new ControlTemplate(() =>
+        {
+            var rootGrid = new Grid
+            {
+                RowDefinitions =
+                {
+                    new RowDefinition(GridLength.Auto),
+                    new RowDefinition(GridLength.Star),
+                    new RowDefinition(GridLength.Auto),
+                    new RowDefinition(GridLength.Auto)
+                }
+            };
+
+            // Row 0: Header
+            View headerView;
+            if (customHeader != null)
+            {
+                var host = new ContentView();
+                host.SetBinding(BindableObject.BindingContextProperty, new Binding(nameof(BindingContext), source: RelativeBindingSource.TemplatedParent));
+                host.SetBinding(ContentView.ContentProperty, new Binding(nameof(HeaderContent), source: RelativeBindingSource.TemplatedParent));
+                headerView = host;
+            }
+            else if (useSubHeader)
+            {
+                var subHeader = new SubPageHeaderBar();
+                subHeader.SetBinding(SubPageHeaderBar.TitleProperty, new Binding(nameof(SubPageTitle), source: RelativeBindingSource.TemplatedParent));
+                subHeader.SetBinding(SubPageHeaderBar.SubtitleProperty, new Binding(nameof(SubPageSubtitle), source: RelativeBindingSource.TemplatedParent));
+                subHeader.SetBinding(SubPageHeaderBar.BackCommandProperty, new Binding(nameof(BackCommand), source: RelativeBindingSource.TemplatedParent));
+                headerView = subHeader;
+            }
+            else
+            {
+                var appHeader = new AppHeaderBar();
+                appHeader.SetBinding(AppHeaderBar.ShowDateProperty, new Binding(nameof(ShowDate), source: RelativeBindingSource.TemplatedParent));
+                appHeader.SetBinding(AppHeaderBar.DateTextProperty, new Binding(nameof(DateText), source: RelativeBindingSource.TemplatedParent));
+                headerView = appHeader;
+            }
+
+            rootGrid.Add(headerView, 0, 0);
+
+            // Row 1: Body
+            var presenter = new ContentPresenter();
+            if (useScroll)
+            {
+                var scrollView = new ScrollView { Content = presenter };
+                rootGrid.Add(scrollView, 0, 1);
+            }
+            else
+            {
+                rootGrid.Add(presenter, 0, 1);
+            }
+
+            // Row 2: Optional Footer
+            var footerHost = new ContentView();
+            footerHost.SetBinding(BindableObject.BindingContextProperty, new Binding(nameof(BindingContext), source: RelativeBindingSource.TemplatedParent));
+            footerHost.SetBinding(ContentView.ContentProperty, new Binding(nameof(FooterContent), source: RelativeBindingSource.TemplatedParent));
+            rootGrid.Add(footerHost, 0, 2);
+
+#if WINDOWS
+            // Row 3: Android-style bottom tab bar for Windows portrait preview
+            if (!useSubHeader)
+            {
+                rootGrid.Add(CreateWindowsBottomTabBar(), 0, 3);
+            }
+            else
+            {
+                DetachWindowsNavHandler();
+                _windowsNavigatedHandler = null;
+            }
+#endif
+
+            return rootGrid;
+        });
+    }
+
+#if WINDOWS
+    private EventHandler<ShellNavigatedEventArgs>? _windowsNavigatedHandler;
+    private bool _windowsNavAttached;
+
+    private void AttachWindowsNavHandler()
+    {
+        if (!_windowsNavAttached && _windowsNavigatedHandler != null && Shell.Current != null)
+        {
+            Shell.Current.Navigated += _windowsNavigatedHandler;
+            _windowsNavAttached = true;
+            _windowsNavigatedHandler(Shell.Current, null!);
+        }
+    }
+
+    private void DetachWindowsNavHandler()
+    {
+        if (_windowsNavAttached && _windowsNavigatedHandler != null && Shell.Current != null)
+        {
+            Shell.Current.Navigated -= _windowsNavigatedHandler;
+            _windowsNavAttached = false;
+        }
+    }
+
+    private View CreateWindowsBottomTabBar()
+    {
+        var tabs = new (string Route, string Title, string Glyph)[]
+        {
+            ("//start", "Start", FitSyntax.Resources.Icons.Flame),
+            ("//live", "Live Log", FitSyntax.Resources.Icons.Dumbbell),
+            ("//history", "History", FitSyntax.Resources.Icons.History),
+            ("//library", "Library", FitSyntax.Resources.Icons.Folder),
+        };
+
+        var barGrid = new Grid
+        {
+            Padding = new Thickness(0, 8, 0, 10),
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
+            }
+        };
+        barGrid.SetDynamicResource(VisualElement.BackgroundColorProperty, "SurfaceBase");
+
+        var items = new List<(string Route, Label Icon, Label Text)>();
+
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            var (route, title, glyph) = tabs[i];
+            var iconLabel = new Label
+            {
+                Text = glyph,
+                FontFamily = FitSyntax.Resources.Icons.FontFamily,
+                FontSize = 22,
+                HorizontalOptions = LayoutOptions.Center,
+            };
+            var textLabel = new Label
+            {
+                Text = title,
+                FontFamily = "SpaceGroteskMedium",
+                FontSize = 11,
+                HorizontalOptions = LayoutOptions.Center,
+            };
+
+            var stack = new VerticalStackLayout
+            {
+                Spacing = 3,
+                HorizontalOptions = LayoutOptions.Fill,
+                VerticalOptions = LayoutOptions.Center,
+                Children = { iconLabel, textLabel }
+            };
+
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) =>
+            {
+                if (Shell.Current != null)
+                    await Shell.Current.GoToAsync(route);
+            };
+            stack.GestureRecognizers.Add(tap);
+
+            barGrid.Add(stack, i, 0);
+            items.Add((route, iconLabel, textLabel));
+        }
+
+        void UpdateSelection()
+        {
+            var current = Shell.Current?.CurrentState?.Location?.OriginalString ?? "//start";
+            foreach (var (route, icon, text) in items)
+            {
+                var key = route.TrimStart('/');
+                var isActive = current.Contains(key, StringComparison.OrdinalIgnoreCase);
+                var colorKey = isActive ? "Primary" : "TextSecondary";
+                icon.SetDynamicResource(Label.TextColorProperty, colorKey);
+                text.SetDynamicResource(Label.TextColorProperty, colorKey);
+            }
+        }
+
+        UpdateSelection();
+        DetachWindowsNavHandler();
+        _windowsNavigatedHandler = (_, _) => UpdateSelection();
+        AttachWindowsNavHandler();
+
+        var container = new VerticalStackLayout { Spacing = 0 };
+        var divider = new BoxView { HeightRequest = 1 };
+        divider.SetDynamicResource(BoxView.ColorProperty, "BorderDefault");
+        container.Add(divider);
+        container.Add(barGrid);
+        return container;
+    }
+#endif
+}

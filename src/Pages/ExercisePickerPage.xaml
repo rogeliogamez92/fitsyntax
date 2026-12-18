@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.ExercisePickerPage"
+               x:DataType="vm:ExercisePickerViewModel"
+               x:Name="PageRoot"
+               Shell.TabBarIsVisible="False"
+               UseSubPageHeader="True"
+               SubPageTitle="Add Exercise"
+               SubPageSubtitle="Select from library"
+               BackCommand="{Binding GoBackCommand}"
+               UseScrollView="False">
+
+    <base:BasePage.FooterContent>
+        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
+            <Button Text="+  Create Custom Exercise"
+                    Style="{StaticResource SecondaryButton}"
+                    TextColor="{DynamicResource Primary}"
+                    FontFamily="SpaceGroteskBold"
+                    FontSize="12"
+                    Command="{Binding CreateCustomExerciseCommand}" />
+        </Grid>
+    </base:BasePage.FooterContent>
+
+    <CollectionView ItemsSource="{Binding FilteredItems}"
+                    SelectionMode="None"
+                    Margin="16,0,16,0">
+        <CollectionView.ItemsLayout>
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
+        </CollectionView.ItemsLayout>
+
+        <CollectionView.Header>
+            <VerticalStackLayout Padding="0,4,0,10" Spacing="{StaticResource SpaceMd}">
+                <!-- Search -->
+                <Border Style="{StaticResource SearchBorder}">
+                    <Entry Style="{StaticResource SearchEntry}"
+                           Placeholder="Search exercises..."
+                           Text="{Binding SearchQuery, Mode=TwoWay}" />
+                </Border>
+
+                <!-- Category Filter Chips -->
+                <controls:FilterChipBar ItemsSource="{Binding Categories}"
+                                        SelectedItem="{Binding SelectedCategory}" />
+
+                <!-- Section Header -->
+                <controls:SectionHeader Title="Exercises"
+                                        Subtitle="· Tap to add to workout"
+                                        BadgeText="{Binding TotalCountLabel}" />
+            </VerticalStackLayout>
+        </CollectionView.Header>
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:ExerciseCatalogItem">
+                <controls:KineticListCard
+                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                    IconGlyph="{Binding IconGlyph}"
+                    Title="{Binding Name}"
+                    Subtitle="{Binding Subtitle}"
+                    MetaText="{Binding LastDoneLabel}"
+                    MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                    TapCommand="{Binding SelectExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:ExercisePickerViewModel}}, x:DataType=vm:ExercisePickerViewModel}"
+                    TapCommandParameter="{Binding .}" />
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+
+        <CollectionView.Footer>
+            <BoxView HeightRequest="16" Color="Transparent" />
+        </CollectionView.Footer>
+    </CollectionView>
+</base:BasePage>

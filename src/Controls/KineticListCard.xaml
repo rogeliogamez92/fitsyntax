@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FitSyntax.Controls"
+             xmlns:res="clr-namespace:FitSyntax.Resources"
+             x:Class="FitSyntax.Controls.KineticListCard"
+             x:Name="Root">
+
+    <Border Style="{StaticResource KineticCard}">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                                  CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
+        </Border.GestureRecognizers>
+
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+            <!-- Accent Bar -->
+            <BoxView Grid.Column="0"
+                     Style="{StaticResource AccentBar}"
+                     Color="{Binding AccentColor, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
+
+            <!-- Icon Box -->
+            <Border Grid.Column="1"
+                    Style="{StaticResource CardIconBox}"
+                    IsVisible="{Binding ShowIcon, Source={x:Reference Root}, x:DataType=controls:KineticListCard}">
+                <Label Text="{Binding IconGlyph, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                       Style="{StaticResource IconLabel}"
+                       FontSize="18"
+                       TextColor="{Binding AccentColor, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
+            </Border>
+
+            <!-- Title & Subtitle -->
+            <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center">
+                <Label Text="{Binding Title, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                       Style="{StaticResource CardTitle}"
+                       LineBreakMode="TailTruncation" />
+                <Label x:Name="DefaultSubtitleLabel"
+                       Text="{Binding Subtitle, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                       Style="{StaticResource CardSubtitle}"
+                       LineBreakMode="TailTruncation" />
+                <ContentView x:Name="CustomSubtitleHost"
+                             Content="{Binding SubtitleContent, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                             IsVisible="False" />
+            </VerticalStackLayout>
+
+            <!-- Trailing Meta / Chevron -->
+            <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
+                <VerticalStackLayout x:Name="MetaStack"
+                                     HorizontalOptions="End"
+                                     VerticalOptions="Center"
+                                     IsVisible="{Binding HasMeta, Source={x:Reference Root}, x:DataType=controls:KineticListCard}">
+                    <Label Text="{Binding MetaText, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                           Style="{StaticResource MonoLabelSm}"
+                           FontFamily="JetBrainsMonoBold"
+                           TextColor="{Binding MetaColor, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                           HorizontalTextAlignment="End" />
+                    <Label Text="{Binding MetaSubtext, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                           FontSize="10"
+                           TextColor="{DynamicResource TextMuted}"
+                           HorizontalTextAlignment="End"
+                           IsVisible="{Binding HasMetaSubtext, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
+                </VerticalStackLayout>
+
+                <Label Text="{x:Static res:Icons.ChevronRight}"
+                       Style="{StaticResource IconLabel}"
+                       FontSize="20"
+                       TextColor="{DynamicResource TextMuted}"
+                       IsVisible="{Binding ShowChevron, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
+            </HorizontalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

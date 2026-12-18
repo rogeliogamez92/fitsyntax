@@ -1,0 +1,144 @@
+using System.Windows.Input;
+
+namespace FitSyntax.Controls;
+
+public partial class KineticListCard : ContentView
+{
+    public static readonly BindableProperty AccentColorProperty =
+        BindableProperty.Create(nameof(AccentColor), typeof(Color), typeof(KineticListCard), Colors.Transparent);
+
+    public static readonly BindableProperty IconGlyphProperty =
+        BindableProperty.Create(nameof(IconGlyph), typeof(string), typeof(KineticListCard), string.Empty);
+
+    public static readonly BindableProperty ShowIconProperty =
+        BindableProperty.Create(nameof(ShowIcon), typeof(bool), typeof(KineticListCard), true);
+
+    public static readonly BindableProperty TitleProperty =
+        BindableProperty.Create(nameof(Title), typeof(string), typeof(KineticListCard), string.Empty);
+
+    public static readonly BindableProperty SubtitleProperty =
+        BindableProperty.Create(nameof(Subtitle), typeof(string), typeof(KineticListCard), string.Empty);
+
+    public static readonly BindableProperty SubtitleContentProperty =
+        BindableProperty.Create(nameof(SubtitleContent), typeof(View), typeof(KineticListCard), null,
+            propertyChanged: OnSubtitleContentChanged);
+
+    public static readonly BindableProperty MetaTextProperty =
+        BindableProperty.Create(nameof(MetaText), typeof(string), typeof(KineticListCard), string.Empty,
+            propertyChanged: OnMetaChanged);
+
+    public static readonly BindableProperty MetaSubtextProperty =
+        BindableProperty.Create(nameof(MetaSubtext), typeof(string), typeof(KineticListCard), string.Empty,
+            propertyChanged: OnMetaChanged);
+
+    public static readonly BindableProperty MetaColorProperty =
+        BindableProperty.Create(nameof(MetaColor), typeof(Color), typeof(KineticListCard), Colors.White);
+
+    public static readonly BindableProperty ShowChevronProperty =
+        BindableProperty.Create(nameof(ShowChevron), typeof(bool), typeof(KineticListCard), false);
+
+    public static readonly BindableProperty TapCommandProperty =
+        BindableProperty.Create(nameof(TapCommand), typeof(ICommand), typeof(KineticListCard));
+
+    public static readonly BindableProperty TapCommandParameterProperty =
+        BindableProperty.Create(nameof(TapCommandParameter), typeof(object), typeof(KineticListCard));
+
+    public Color AccentColor
+    {
+        get => (Color)GetValue(AccentColorProperty);
+        set => SetValue(AccentColorProperty, value);
+    }
+
+    public string IconGlyph
+    {
+        get => (string)GetValue(IconGlyphProperty);
+        set => SetValue(IconGlyphProperty, value);
+    }
+
+    public bool ShowIcon
+    {
+        get => (bool)GetValue(ShowIconProperty);
+        set => SetValue(ShowIconProperty, value);
+    }
+
+    public string Title
+    {
+        get => (string)GetValue(TitleProperty);
+        set => SetValue(TitleProperty, value);
+    }
+
+    public string Subtitle
+    {
+        get => (string)GetValue(SubtitleProperty);
+        set => SetValue(SubtitleProperty, value);
+    }
+
+    public View? SubtitleContent
+    {
+        get => (View?)GetValue(SubtitleContentProperty);
+        set => SetValue(SubtitleContentProperty, value);
+    }
+
+    public string MetaText
+    {
+        get => (string)GetValue(MetaTextProperty);
+        set => SetValue(MetaTextProperty, value);
+    }
+
+    public string MetaSubtext
+    {
+        get => (string)GetValue(MetaSubtextProperty);
+        set => SetValue(MetaSubtextProperty, value);
+    }
+
+    public Color MetaColor
+    {
+        get => (Color)GetValue(MetaColorProperty);
+        set => SetValue(MetaColorProperty, value);
+    }
+
+    public bool ShowChevron
+    {
+        get => (bool)GetValue(ShowChevronProperty);
+        set => SetValue(ShowChevronProperty, value);
+    }
+
+    public ICommand? TapCommand
+    {
+        get => (ICommand?)GetValue(TapCommandProperty);
+        set => SetValue(TapCommandProperty, value);
+    }
+
+    public object? TapCommandParameter
+    {
+        get => GetValue(TapCommandParameterProperty);
+        set => SetValue(TapCommandParameterProperty, value);
+    }
+
+    public bool HasMeta => !string.IsNullOrEmpty(MetaText);
+    public bool HasMetaSubtext => !string.IsNullOrEmpty(MetaSubtext);
+
+    public KineticListCard()
+    {
+        InitializeComponent();
+    }
+
+    private static void OnSubtitleContentChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is KineticListCard card)
+        {
+            var hasCustom = newValue is View;
+            card.DefaultSubtitleLabel.IsVisible = !hasCustom;
+            card.CustomSubtitleHost.IsVisible = hasCustom;
+        }
+    }
+
+    private static void OnMetaChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is KineticListCard card)
+        {
+            card.OnPropertyChanged(nameof(HasMeta));
+            card.OnPropertyChanged(nameof(HasMetaSubtext));
+        }
+    }
+}

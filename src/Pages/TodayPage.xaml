@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.TodayPage"
+               x:DataType="vm:TodayViewModel"
+               x:Name="PageRoot"
+               ShowDate="True"
+               DateText="{Binding TodayDateLabel}">
+
+    <VerticalStackLayout Padding="16,12,16,32" Spacing="{StaticResource SpaceXl}">
+
+        <!-- Hero Header -->
+        <Label Text="Recommended for today" Style="{StaticResource HeadlineLg}" />
+
+        <!-- Recommended Split Card -->
+        <Border Style="{StaticResource KineticCard}" Padding="{StaticResource HeroCardPadding}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                    <BoxView Grid.Column="0" Style="{StaticResource AccentBar}" HeightRequest="30"
+                             Color="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
+                    <Border Grid.Column="1" Style="{StaticResource CardIconBox}" WidthRequest="36" HeightRequest="36">
+                        <Label Text="{Binding RecommendedRoutine.IconGlyph}"
+                               Style="{StaticResource IconLabel}"
+                               FontSize="18"
+                               TextColor="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding RecommendedRoutine.Name}" Style="{StaticResource CardTitle}" LineBreakMode="WordWrap" />
+                        <Label Text="{Binding RecommendedRoutine.Subtitle}" Style="{StaticResource CardSubtitle}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="3" HorizontalOptions="End" VerticalOptions="Center">
+                        <Label Text="{Binding RecommendedRoutine.LastDoneLabel}" Style="{StaticResource MonoLabelSm}" FontFamily="JetBrainsMonoBold"
+                               TextColor="{DynamicResource Success}" HorizontalTextAlignment="End" />
+                        <Label Text="Recommended" FontSize="10" TextColor="{DynamicResource TextMuted}" HorizontalTextAlignment="End" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Button Text="{Binding StartRecommendedButtonText}"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding StartRecommendedCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Choose Workout Section -->
+        <VerticalStackLayout Spacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="Choose Workout" Style="{StaticResource HeadlineSm}" VerticalOptions="Center" />
+                <controls:SegmentedToggle Grid.Column="1"
+                                          FirstText="By Split"
+                                          SecondText="By Muscle"
+                                          SelectedIndex="{Binding SelectedSegmentIndex}" />
+            </Grid>
+
+            <!-- By Split List -->
+            <VerticalStackLayout IsVisible="{Binding IsBySplit}" Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding SplitRoutines}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Routine">
+                        <controls:KineticListCard
+                            AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                            IconGlyph="{Binding IconGlyph}"
+                            Title="{Binding Name}"
+                            Subtitle="{Binding Subtitle}"
+                            MetaText="{Binding LastDoneLabel}"
+                            MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                            TapCommand="{Binding SelectSplitCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
+                            TapCommandParameter="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <!-- By Muscle List -->
+            <VerticalStackLayout IsVisible="{Binding IsByMuscle}" Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding MuscleGroups}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:MuscleGroup">
+                        <controls:KineticListCard
+                            ShowIcon="False"
+                            AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                            Title="{Binding Name}"
+                            Subtitle="{Binding Subtitle}"
+                            MetaText="{Binding DaysAgoLabel}"
+                            MetaSubtext="{Binding StatusLabel}"
+                            MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                            TapCommand="{Binding SelectMuscleCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
+                            TapCommandParameter="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Empty Workout CTA -->
+        <Button Text="+  Empty Workout"
+                Style="{StaticResource SecondaryButton}"
+                Command="{Binding StartEmptyWorkoutCommand}" />
+
+    </VerticalStackLayout>
+</base:BasePage>

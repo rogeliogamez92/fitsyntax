@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FitSyntax.Controls"
+             x:Class="FitSyntax.Controls.SectionHeader"
+             x:Name="Root">
+
+    <Grid ColumnDefinitions="*,Auto" Padding="2,4,2,0">
+        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+            <Label Text="{Binding Title, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
+                   Style="{StaticResource HeadlineSm}"
+                   VerticalOptions="Center" />
+            <Label Text="{Binding Subtitle, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
+                   Style="{StaticResource MonoLabelSm}"
+                   TextColor="{DynamicResource TextSecondary}"
+                   VerticalOptions="Center"
+                   IsVisible="{Binding HasSubtitle, Source={x:Reference Root}, x:DataType=controls:SectionHeader}" />
+        </HorizontalStackLayout>
+
+        <Label Grid.Column="1"
+               Text="{Binding BadgeText, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
+               Style="{StaticResource MonoLabelSm}"
+               TextColor="{Binding BadgeColor, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
+               VerticalOptions="Center"
+               IsVisible="{Binding HasBadge, Source={x:Reference Root}, x:DataType=controls:SectionHeader}" />
+    </Grid>
+</ContentView>

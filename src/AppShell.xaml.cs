@@ -1,0 +1,18 @@
+﻿using FitSyntax.Pages;
+
+namespace FitSyntax;
+
+public partial class AppShell : Shell
+{
+    public AppShell()
+    {
+        InitializeComponent();
+        Routing.RegisterRoute("exercise-focus", typeof(ExerciseFocusPage));
+        Routing.RegisterRoute("exercise-picker", typeof(ExercisePickerPage));
+        Routing.RegisterRoute("settings", typeof(SettingsPage));
+#if WINDOWS
+        // Hide WinUI's top TabBar; BasePage renders a bottom tab bar on Windows to match Android 1:1
+        Shell.SetTabBarIsVisible(this, false);
+#endif
+    }
+}

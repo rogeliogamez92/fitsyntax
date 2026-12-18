@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:res="clr-namespace:FitSyntax.Resources"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.HistoryPage"
+               x:DataType="vm:HistoryViewModel"
+               UseScrollView="False">
+
+    <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
+        <!-- Title + List / Calendar Switcher -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <Label Text="{Binding PageHeading}" Style="{StaticResource HeadlineMd}" VerticalOptions="Center" />
+            <controls:SegmentedToggle Grid.Column="1"
+                                      FirstText="List"
+                                      SecondText="Calendar"
+                                      SelectedIndex="{Binding SelectedSegmentIndex}" />
+        </Grid>
+
+        <!-- LIST VIEW (Grouped CollectionView) -->
+        <CollectionView Grid.Row="1"
+                        IsVisible="{Binding IsListMode}"
+                        ItemsSource="{Binding GroupedHistory}"
+                        IsGrouped="True"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:WorkoutHistoryGroup">
+                    <Grid Padding="2,10,2,4" ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding GroupTitle}" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding CountLabel}" Style="{StaticResource MonoLabelSm}" TextColor="{DynamicResource Secondary}" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:WorkoutHistoryItem">
+                    <controls:KineticListCard
+                        AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                        IconGlyph="{Binding IconGlyph}"
+                        Title="{Binding Title}"
+                        Subtitle="{Binding DateLabel}"
+                        ShowChevron="True" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="24" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- CALENDAR VIEW -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsCalendarMode}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceMd}" Padding="0,0,0,28">
+                <controls:MonthCalendarView
+                    MonthLabel="{Binding MonthLabel}"
+                    WorkoutCountLabel="{Binding MonthWorkoutCountLabel}"
+                    Days="{Binding CalendarDays}"
+                    PreviousMonthCommand="{Binding PreviousMonthCommand}"
+                    NextMonthCommand="{Binding NextMonthCommand}"
+                    DaySelectedCommand="{Binding SelectDayCommand}" />
+
+                <!-- Selected Day Detail -->
+                <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
+                    <Grid ColumnDefinitions="*,Auto" Padding="2,0">
+                        <Label Text="{Binding SelectedDateHeading}" Style="{StaticResource HeadlineSm}" />
+                        <Border Grid.Column="1" Style="{StaticResource BadgePill}" BackgroundColor="{DynamicResource SurfaceContainerHigh}">
+                            <Label Text="{Binding SelectedDateBadge}" Style="{StaticResource MonoLabelSm}" TextColor="{DynamicResource TextPrimary}" />
+                        </Border>
+                    </Grid>
+
+                    <controls:KineticListCard
+                        IsVisible="{Binding HasSelectedWorkout}"
+                        AccentColor="{Binding SelectedWorkout.AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                        IconGlyph="{Binding SelectedWorkout.IconGlyph}"
+                        Title="{Binding SelectedWorkout.Title}"
+                        Subtitle="{Binding SelectedWorkout.Subtitle}"
+                        ShowChevron="True" />
+
+                    <Border IsVisible="{Binding IsRestDay}"
+                            Style="{StaticResource SubtleCard}"
+                            Padding="16,20">
+                        <VerticalStackLayout Spacing="{StaticResource SpaceXs}" HorizontalOptions="Center">
+                            <Label Text="{x:Static res:Icons.Rest}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconLg}" TextColor="{DynamicResource TextSecondary}" />
+                            <Label Text="Rest Day • No workout logged" Style="{StaticResource MonoLabelMd}" TextColor="{DynamicResource TextSecondary}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</base:BasePage>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FitSyntax.Controls"
+             xmlns:res="clr-namespace:FitSyntax.Resources"
+             x:Class="FitSyntax.Controls.MonthCalendarView"
+             x:Name="Root">
+
+    <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
+        <!-- Month Bar -->
+        <Border Style="{StaticResource SubtleCard}" Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <HorizontalStackLayout Spacing="{StaticResource SpaceMd}" VerticalOptions="Center">
+                    <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="4,2">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding PreviousMonthCommand, Source={x:Reference Root}, x:DataType=controls:MonthCalendarView}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static res:Icons.ChevronLeft}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="{DynamicResource TextSecondary}" />
+                    </Border>
+                    <Label Text="{Binding MonthLabel, Source={x:Reference Root}, x:DataType=controls:MonthCalendarView}"
+                           Style="{StaticResource CardTitle}"
+                           VerticalOptions="Center" />
+                    <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="4,2">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding NextMonthCommand, Source={x:Reference Root}, x:DataType=controls:MonthCalendarView}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="{x:Static res:Icons.ChevronRight}" Style="{StaticResource IconLabel}" FontSize="20" TextColor="{DynamicResource TextSecondary}" />
+                    </Border>
+                </HorizontalStackLayout>
+
+                <Border Grid.Column="1" Style="{StaticResource BadgePill}" StrokeShape="RoundRectangle 12" Padding="10,4">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Ellipse Fill="{DynamicResource Primary}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                        <Label Text="{Binding WorkoutCountLabel, Source={x:Reference Root}, x:DataType=controls:MonthCalendarView}"
+                               Style="{StaticResource MonoLabelSm}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Calendar 7x6 Grid -->
+        <Border Style="{StaticResource SubtleCard}" Padding="10">
+            <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
+                <Grid ColumnDefinitions="*,*,*,*,*,*,*">
+                    <Label Grid.Column="0" Text="Mo" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="1" Text="Tu" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="2" Text="We" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="3" Text="Th" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="4" Text="Fr" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="5" Text="Sa" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="6" Text="Su" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" />
+                </Grid>
+
+                <Grid x:Name="DaysGrid"
+                      ColumnDefinitions="*,*,*,*,*,*,*"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"
+                      ColumnSpacing="{StaticResource SpaceXs}"
+                      RowSpacing="{StaticResource SpaceXs}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Legend -->
+        <Grid ColumnDefinitions="*,*,*,*" Padding="6,0">
+            <HorizontalStackLayout Grid.Column="0" Spacing="5" HorizontalOptions="Center">
+                <Ellipse Fill="{DynamicResource SplitPush}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                <Label Text="Push" Style="{StaticResource MonoLabelSm}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center">
+                <Ellipse Fill="{DynamicResource SplitPull}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                <Label Text="Pull" Style="{StaticResource MonoLabelSm}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="Center">
+                <Ellipse Fill="{DynamicResource SplitLegs}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                <Label Text="Legs" Style="{StaticResource MonoLabelSm}" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="3" Spacing="5" HorizontalOptions="Center">
+                <Ellipse Fill="{DynamicResource SurfaceContainerHighest}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                <Label Text="Rest" Style="{StaticResource MonoLabelSm}" />
+            </HorizontalStackLayout>
+        </Grid>
+    </VerticalStackLayout>
+</ContentView>

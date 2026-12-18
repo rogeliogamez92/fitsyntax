@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.LiveWorkoutPage"
+               x:DataType="vm:LiveWorkoutViewModel"
+               x:Name="PageRoot"
+               ShowDate="True"
+               DateText="{Binding TodayDateLabel}">
+
+    <base:BasePage.FooterContent>
+        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
+            <Button Text="Finish Workout"
+                    Style="{StaticResource PrimaryButton}"
+                    Command="{Binding FinishWorkoutCommand}" />
+        </Grid>
+    </base:BasePage.FooterContent>
+
+    <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
+        <!-- Session Title Header -->
+        <VerticalStackLayout Spacing="{StaticResource SpaceXs}">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="ACTIVE SESSION" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource Primary}" />
+                <Label Text="{Binding ExerciseCountLabel}" Style="{StaticResource MonoLabelSm}" Grid.Column="1" />
+            </Grid>
+            <Label Text="{Binding ActiveRoutineTitle}" Style="{StaticResource HeadlineMd}" LineBreakMode="TailTruncation" />
+        </VerticalStackLayout>
+
+        <!-- Exercise Cards List -->
+        <VerticalStackLayout Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding ActiveExercises}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="models:ActiveExercise">
+                    <controls:KineticListCard
+                        AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                        IconGlyph="{Binding IconGlyph}"
+                        Title="{Binding Name}"
+                        ShowChevron="True"
+                        TapCommand="{Binding OpenExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
+                        TapCommandParameter="{Binding .}">
+                        <controls:KineticListCard.SubtitleContent>
+                            <HorizontalStackLayout Spacing="6">
+                                <Label Text="{Binding CategoryLabel}"
+                                       FontFamily="JetBrainsMonoBold"
+                                       FontSize="10"
+                                       TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                       VerticalOptions="Center" />
+                                <Label Text="•"
+                                       FontSize="10"
+                                       TextColor="{DynamicResource TextMuted}"
+                                       VerticalOptions="Center" />
+                                <Label Text="{Binding Status, Converter={StaticResource ExerciseStatusConverter}}"
+                                       FontFamily="SpaceGroteskSemiBold"
+                                       FontSize="11"
+                                       TextColor="{Binding Status, Converter={StaticResource ExerciseStatusConverter}, ConverterParameter=Color}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </controls:KineticListCard.SubtitleContent>
+                    </controls:KineticListCard>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <!-- Add Exercise Button -->
+        <Button Text="+  ADD EXERCISE"
+                Style="{StaticResource SecondaryButton}"
+                TextColor="{DynamicResource Primary}"
+                FontFamily="SpaceGroteskBold"
+                FontSize="12"
+                Command="{Binding AddExerciseCommand}" />
+    </VerticalStackLayout>
+</base:BasePage>

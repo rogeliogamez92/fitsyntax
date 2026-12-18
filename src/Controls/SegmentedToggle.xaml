@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FitSyntax.Controls"
+             x:Class="FitSyntax.Controls.SegmentedToggle"
+             x:Name="Root">
+
+    <Border BackgroundColor="{DynamicResource SurfaceCard}"
+            Stroke="{DynamicResource BorderDefault}"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 8"
+            Padding="2">
+        <HorizontalStackLayout Spacing="2">
+            <Button x:Name="FirstButton"
+                    Style="{StaticResource SegmentButton}"
+                    Text="{Binding FirstText, Source={x:Reference Root}, x:DataType=controls:SegmentedToggle}"
+                    Clicked="OnFirstClicked" />
+            <Button x:Name="SecondButton"
+                    Style="{StaticResource SegmentButton}"
+                    Text="{Binding SecondText, Source={x:Reference Root}, x:DataType=controls:SegmentedToggle}"
+                    Clicked="OnSecondClicked" />
+        </HorizontalStackLayout>
+    </Border>
+</ContentView>
