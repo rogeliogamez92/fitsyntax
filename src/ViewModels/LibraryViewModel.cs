@@ -19,7 +19,7 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     public bool IsRoutinesMode => SelectedSegmentIndex == 0;
     public string SearchPlaceholder => IsRoutinesMode ? "Search routines..." : "Search exercises...";
     public string SectionTitle => IsRoutinesMode ? "Routines" : "Exercises";
-    public string NewItemButtonText => IsRoutinesMode ? "+  New Routine" : "+  New Exercise";
+    public string NewItemButtonText => IsRoutinesMode ? "New Routine" : "New Exercise";
 
     public LibraryViewModel(IWorkoutStore store)
     {

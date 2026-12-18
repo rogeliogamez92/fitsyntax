@@ -22,7 +22,7 @@ public partial class TodayViewModel : BaseViewModel
 
     public string TodayDateLabel => _store.TodayDateLabel;
     public Routine RecommendedRoutine => _store.RecommendedRoutine;
-    public string StartRecommendedButtonText => $"▶  Start Routine ({RecommendedRoutine.ExerciseCount} Exercises)";
+    public string StartRecommendedButtonText => $"Start Routine ({RecommendedRoutine.ExerciseCount} Exercises)";
 
     public ObservableCollection<Routine> SplitRoutines => _store.SplitRoutines;
     public ObservableCollection<MuscleGroup>? VisibleMuscleGroups => _hasLoadedMuscleGroups ? _store.MuscleGroups : null;

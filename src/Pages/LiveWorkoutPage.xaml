@@ -4,6 +4,7 @@
                xmlns:base="clr-namespace:FitSyntax.Pages.Base"
                xmlns:controls="clr-namespace:FitSyntax.Controls"
                xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:res="clr-namespace:FitSyntax.Resources"
                xmlns:vm="clr-namespace:FitSyntax.ViewModels"
                x:Class="FitSyntax.Pages.LiveWorkoutPage"
                x:DataType="vm:LiveWorkoutViewModel"
@@ -55,11 +56,14 @@
         </VerticalStackLayout>
 
         <!-- Add Exercise Button -->
-        <Button Text="+  ADD EXERCISE"
-                Style="{StaticResource SecondaryButton}"
-                TextColor="{DynamicResource Primary}"
-                FontFamily="SpaceGroteskBold"
-                FontSize="12"
-                Command="{Binding AddExerciseCommand}" />
+        <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding AddExerciseCommand}" />
+            </Border.GestureRecognizers>
+            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                <Label Text="Add Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
     </VerticalStackLayout>
 </base:BasePage>

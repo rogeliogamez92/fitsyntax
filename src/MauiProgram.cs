@@ -23,7 +23,6 @@ public static class MauiProgram
                 fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
                 fonts.AddFont("SpaceGrotesk-SemiBold.ttf", "SpaceGroteskSemiBold");
                 fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
-                fonts.AddFont("JetBrainsMono-Regular.ttf", "JetBrainsMonoRegular");
                 fonts.AddFont("JetBrainsMono-Medium.ttf", "JetBrainsMonoMedium");
                 fonts.AddFont("JetBrainsMono-SemiBold.ttf", "JetBrainsMonoSemiBold");
                 fonts.AddFont("JetBrainsMono-Bold.ttf", "JetBrainsMonoBold");

@@ -25,8 +25,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <VerticalStackLayout Grid.Column="0" Spacing="2">
                             <Label Text="Backup &amp; Restore"
-                                   Style="{StaticResource HeadlineSm}"
-                                   FontSize="15" />
+                                   Style="{StaticResource CardTitle}" />
                             <Label Text="Export a .json backup to Google Drive or local storage, or restore from an existing file."
                                    Style="{StaticResource CardSubtitle}" />
                         </VerticalStackLayout>
@@ -76,8 +75,7 @@
                 <VerticalStackLayout Spacing="12">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Application Logs"
-                               Style="{StaticResource HeadlineSm}"
-                               FontSize="15" />
+                               Style="{StaticResource CardTitle}" />
                         <Label Text="Export rolling diagnostic logs to share or inspect if you run into an issue."
                                Style="{StaticResource CardSubtitle}" />
                     </VerticalStackLayout>

@@ -4,6 +4,7 @@
                xmlns:base="clr-namespace:FitSyntax.Pages.Base"
                xmlns:controls="clr-namespace:FitSyntax.Controls"
                xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:res="clr-namespace:FitSyntax.Resources"
                xmlns:vm="clr-namespace:FitSyntax.ViewModels"
                x:Class="FitSyntax.Pages.ExercisePickerPage"
                x:DataType="vm:ExercisePickerViewModel"
@@ -17,12 +18,15 @@
 
     <base:BasePage.FooterContent>
         <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <Button Text="+  Create Custom Exercise"
-                    Style="{StaticResource SecondaryButton}"
-                    TextColor="{DynamicResource Primary}"
-                    FontFamily="SpaceGroteskBold"
-                    FontSize="12"
-                    Command="{Binding CreateCustomExerciseCommand}" />
+            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CreateCustomExerciseCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                    <Label Text="Create Custom Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
         </Grid>
     </base:BasePage.FooterContent>
 

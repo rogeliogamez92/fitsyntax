@@ -4,6 +4,7 @@
                xmlns:base="clr-namespace:FitSyntax.Pages.Base"
                xmlns:controls="clr-namespace:FitSyntax.Controls"
                xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:res="clr-namespace:FitSyntax.Resources"
                xmlns:vm="clr-namespace:FitSyntax.ViewModels"
                x:Class="FitSyntax.Pages.LibraryPage"
                x:DataType="vm:LibraryViewModel"
@@ -12,9 +13,18 @@
 
     <base:BasePage.FooterContent>
         <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <Button Text="{Binding NewItemButtonText}"
-                    Style="{StaticResource PrimaryButton}"
-                    Command="{Binding NewRoutineCommand}" />
+            <Border BackgroundColor="{DynamicResource Primary}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 10"
+                    HeightRequest="44">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NewRoutineCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" TextColor="{DynamicResource OnPrimary}" />
+                    <Label Text="{Binding NewItemButtonText}" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource OnPrimary}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
         </Grid>
     </base:BasePage.FooterContent>
 
