@@ -18,6 +18,7 @@ param(
     [string]$Text = "",
     [string]$Placeholder = "",
     [switch]$Exact,
+    [switch]$Clear,
     [int]$Index = 0,
     [double]$Y = 300,
     [int]$TimeoutMs = 5000
@@ -227,7 +228,8 @@ switch ($Action) {
     }
 
     "type" {
-        $payload = @{ cmd = "type"; text = $Text }
+        $value = if ($Clear) { "" } else { $Text }
+        $payload = @{ cmd = "type"; text = $value }
         if (-not [string]::IsNullOrWhiteSpace($Placeholder)) {
             $payload["placeholder"] = $Placeholder
         }

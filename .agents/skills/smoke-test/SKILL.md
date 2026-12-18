@@ -42,7 +42,7 @@ FitSyntax has **4 root tabs** (rendered in `BasePage`'s Windows bottom tab bar) 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .agents\skills\smoke-test\scripts\win-ui-driver.ps1 run
    ```
-4. **Preserve local data (optional for destructive flows):** FitSyntax persists data to `fitsyntax-data.json` under `FileSystem.AppDataDirectory`. If running flows that call `Finish Workout` or create custom routines/exercises, copy `fitsyntax-data.json` to a temporary backup before launching and restore it after `stop`.
+4. **Preserve local data (optional for destructive flows):** FitSyntax persists data to `%LOCALAPPDATA%\User Name\com.fitsyntax.app\Data\fitsyntax-data.json` (unpackaged Windows MAUI). Before running flows that call `Finish Workout` or create custom items, copy that file to `$env:TEMP\fitsyntax-data.backup.json` and restore it after `stop`.
 
 ## 2. Background UI Driver Commands
 
@@ -69,12 +69,16 @@ powershell -ExecutionPolicy Bypass -File $d nav -Route ".."
 powershell -ExecutionPolicy Bypass -File $d tap -Text "By Muscle"
 powershell -ExecutionPolicy Bypass -File $d tap -Text "Exercises" -Exact
 powershell -ExecutionPolicy Bypass -File $d type -Text "Bench" -Placeholder "Search"
+powershell -ExecutionPolicy Bypass -File $d type -Clear -Placeholder "Search"
 powershell -ExecutionPolicy Bypass -File $d scroll -Y 300
 ```
 
 **Tips:**
 - Use `tree` to see every visible `Button`, `Entry`, `Label`, and tap-enabled view on the current page.
 - `tap` prefers exact text matches before substring matches; pass `-Exact` to require an exact match or `-Index <n>` to pick the Nth match.
+- Use `type -Clear -Placeholder "Search"` to clear an `Entry` (PowerShell 5.1 drops empty `-Text ""` args when invoked via `powershell -File`).
+- **Crash diagnostics:** If `FitSyntax.exe` exits unexpectedly during a run, check `$env:TEMP\fitsyntax-crash.log` — `WindowsSmokeTestBridge` automatically writes unhandled WinUI/MAUI exceptions and full stack traces there.
+- **Serilog perf check:** Inspect the latest rolling log at `%LOCALAPPDATA%\User Name\com.fitsyntax.app\Data\logs\fitsyntax-*.log` after a run to verify perf invariants (`BasePage` template built **1×** per page, `WorkoutStore` preload `<10ms`, `History` rebuilt **1×**).
 - After every major navigation or state change, capture a `screenshot` and inspect it visually with `read_file` to catch rendering bugs (clipped text, broken theme contrast, missing `FitSyntaxIcons` glyphs/tofu boxes, stray tab bars).
 
 ## 3. Smoke Test Suites
