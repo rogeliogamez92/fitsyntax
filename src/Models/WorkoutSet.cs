@@ -16,6 +16,9 @@ public partial class WorkoutSet : ObservableObject
     public partial double WeightLb { get; set; }
 
     [ObservableProperty]
+    public partial string WeightUnit { get; set; }
+
+    [ObservableProperty]
     public partial int Reps { get; set; }
 
     [ObservableProperty]
@@ -24,6 +27,7 @@ public partial class WorkoutSet : ObservableObject
     public WorkoutSet()
     {
         PrevSummary = "";
+        WeightUnit = "lbs";
     }
 
     public string WeightDisplay => WeightLb % 1 == 0

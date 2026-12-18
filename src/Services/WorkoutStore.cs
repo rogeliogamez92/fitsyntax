@@ -25,6 +25,8 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     public ObservableCollection<Routine> LibraryRoutines { get; } = new();
     public ObservableCollection<ExerciseCatalogItem> LibraryExercises { get; } = new();
 
+    public const int CurrentSchemaVersion = 2;
+
     private readonly ILogger<WorkoutStore> _logger;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private static Task<FitSyntaxBackup?>? _preloadTask;
@@ -106,7 +108,26 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             Subtitle = count == 1 ? "1 Exercise • Just now" : $"{count} Exercises • Just now",
             AccentColorHex = "#4ADE80",
             IconGlyph = Icons.Dumbbell,
-            WeekGroup = thisWeekLabel
+            WeekGroup = thisWeekLabel,
+            Exercises = ActiveExercises.Select(ex => new ActiveExercise
+            {
+                Id = ex.Id,
+                Name = ex.Name,
+                CategoryLabel = ex.CategoryLabel,
+                AccentColorHex = ex.AccentColorHex,
+                IconGlyph = ex.IconGlyph,
+                LastDoneLabel = "Today",
+                PrLabel = ex.PrLabel,
+                Sets = new ObservableCollection<WorkoutSet>(ex.Sets.Select(s => new WorkoutSet
+                {
+                    SetNumber = s.SetNumber,
+                    PrevSummary = s.PrevSummary,
+                    WeightLb = s.WeightLb,
+                    WeightUnit = s.WeightUnit,
+                    Reps = s.Reps,
+                    State = s.State
+                }))
+            }).ToList()
         });
 
         PerfLog.WorkoutFinished(_logger, ActiveRoutineTitle, count);
@@ -173,7 +194,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     {
         var backup = new FitSyntaxBackup
         {
-            SchemaVersion = 1,
+            SchemaVersion = CurrentSchemaVersion,
             ExportedAtUtc = DateTime.UtcNow,
             ActiveRoutineTitle = ActiveRoutineTitle,
             RecommendedRoutine = RecommendedRoutine,
@@ -269,7 +290,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
                 backup = ReadBackupFromDisk(LocalDataPath);
             }
 
-            if (backup is null || backup.SchemaVersion <= 0)
+            if (backup is null || backup.SchemaVersion < CurrentSchemaVersion)
             {
                 return false;
             }

@@ -59,6 +59,9 @@
 
 		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
 		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+
+		<!-- Embedded Seed Data (synchronous load on fresh install without UI-thread deadlock) -->
+		<EmbeddedResource Include="Resources\Seed\fitnotes_seed.csv" />
 	</ItemGroup>
 
 	<ItemGroup>

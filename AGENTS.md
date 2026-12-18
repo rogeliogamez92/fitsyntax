@@ -40,3 +40,12 @@
 - **CTA hierarchy & standardization:** Keep one clear primary blue CTA (`Primary` fill / `OnPrimary` text) per screen, with secondary actions using `KineticCard` / `SecondaryButton`. Make typography and spacing changes through shared tokens/styles (`src/Resources/Styles/Tokens.xaml` and `Styles.xaml`) rather than one-off per-button overrides.
 - **Typography & legibility:** Use `Space Grotesk` for headings, titles, and buttons, and `JetBrains Mono` for numbers, dates, PRs, and set tables; keep micro-labels ≥ `11–12sp` for arm's-length gym legibility.
 - **Overlays on dark surfaces:** Give floating menus/popups a dark backdrop scrim (`#66000000`) and `BorderFocus` stroke so they separate cleanly from dark `KineticCard` backgrounds underneath.
+
+## Subagent Delegation
+
+- When delegating subtasks to a subagent, always use T3 Code's `delegate_task` tool (after calling `orchestrator_capabilities` once per thread) instead of `invoke_subagent`.
+- Target configuration:
+  - `providerInstanceId`: `"antigravity"`
+  - `model`: `"gemini-helium"`
+  - `options`: `{ "thought_level": "medium" }`
+- Do not override to `high` or another model unless the user explicitly asks.

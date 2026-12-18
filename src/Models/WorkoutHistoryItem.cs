@@ -10,4 +10,5 @@ public class WorkoutHistoryItem
     public string AccentColorHex { get; set; } = "#4ADE80";
     public string IconGlyph { get; set; } = "🏋";
     public string WeekGroup { get; set; } = "";
+    public List<ActiveExercise> Exercises { get; set; } = new();
 }

@@ -2,7 +2,7 @@ namespace FitSyntax.Models;
 
 public class FitSyntaxBackup
 {
-    public int SchemaVersion { get; set; } = 1;
+    public int SchemaVersion { get; set; } = 2;
     public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
     public string ActiveRoutineTitle { get; set; } = "";
     public Routine RecommendedRoutine { get; set; } = new();
