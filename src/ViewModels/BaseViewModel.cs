@@ -37,28 +37,17 @@ public abstract partial class BaseViewModel : ObservableObject
 
     protected static Task<string?> DisplayPromptAsync(string title, string message, string accept = "OK", string cancel = "Cancel", string? placeholder = null)
     {
-        var page = Shell.Current?.CurrentPage;
-        if (page == null)
-            return Task.FromResult<string?>(null);
+        if (Shell.Current?.CurrentPage is FitSyntax.Pages.Base.BasePage basePage)
+            return basePage.ShowPromptDialogAsync(title, message, accept, cancel, placeholder);
 
-        return page.DisplayPromptAsync(title, message, accept, cancel, placeholder)!;
+        return Task.FromResult<string?>(null);
     }
 
     protected static Task<bool> DisplayAlertAsync(string title, string message, string accept, string cancel)
     {
-        var page = Shell.Current?.CurrentPage;
-        if (page == null)
-            return Task.FromResult(false);
+        if (Shell.Current?.CurrentPage is FitSyntax.Pages.Base.BasePage basePage)
+            return basePage.ShowConfirmDialogAsync(title, message, accept, cancel);
 
-        return page.DisplayAlertAsync(title, message, accept, cancel);
-    }
-
-    protected static Task<string?> DisplayActionSheetAsync(string title, string cancel, string? destruction, params string[] buttons)
-    {
-        var page = Shell.Current?.CurrentPage;
-        if (page == null)
-            return Task.FromResult<string?>(null);
-
-        return page.DisplayActionSheetAsync(title, cancel, destruction, buttons)!;
+        return Task.FromResult(false);
     }
 }

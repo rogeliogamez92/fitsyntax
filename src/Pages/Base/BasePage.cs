@@ -95,6 +95,15 @@ public class BasePage : ContentPage
 
     private bool _templateApplied;
     private Grid? _menuOverlay;
+    private Grid? _dialogOverlay;
+    private Label? _dialogTitleLabel;
+    private Label? _dialogMessageLabel;
+    private Border? _dialogInputBorder;
+    private Entry? _dialogEntry;
+    private Button? _dialogCancelButton;
+    private Button? _dialogAcceptButton;
+    private TaskCompletionSource<bool>? _confirmTcs;
+    private TaskCompletionSource<string?>? _promptTcs;
 
     public BasePage()
     {
@@ -138,12 +147,72 @@ public class BasePage : ContentPage
     {
         if (_menuOverlay != null)
             _menuOverlay.IsVisible = false;
+        DismissActiveDialog();
 #if WINDOWS
         DetachWindowsNavHandler();
 #endif
         if (BindingContext is BaseViewModel vm)
             vm.OnDisappearing();
         base.OnDisappearing();
+    }
+
+    public Task<bool> ShowConfirmDialogAsync(string title, string message, string accept = "OK", string cancel = "Cancel")
+    {
+        DismissActiveDialog();
+
+        if (_dialogOverlay == null || _dialogTitleLabel == null || _dialogMessageLabel == null
+            || _dialogInputBorder == null || _dialogCancelButton == null || _dialogAcceptButton == null)
+        {
+            return Task.FromResult(false);
+        }
+
+        _confirmTcs = new TaskCompletionSource<bool>();
+        _dialogTitleLabel.Text = title;
+        _dialogMessageLabel.Text = message;
+        _dialogMessageLabel.IsVisible = !string.IsNullOrWhiteSpace(message);
+        _dialogInputBorder.IsVisible = false;
+        _dialogCancelButton.Text = cancel;
+        _dialogAcceptButton.Text = accept;
+        _dialogOverlay.IsVisible = true;
+
+        return _confirmTcs.Task;
+    }
+
+    public Task<string?> ShowPromptDialogAsync(string title, string message, string accept = "OK", string cancel = "Cancel", string? placeholder = null)
+    {
+        DismissActiveDialog();
+
+        if (_dialogOverlay == null || _dialogTitleLabel == null || _dialogMessageLabel == null
+            || _dialogInputBorder == null || _dialogEntry == null || _dialogCancelButton == null || _dialogAcceptButton == null)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
+        _promptTcs = new TaskCompletionSource<string?>();
+        _dialogTitleLabel.Text = title;
+        _dialogMessageLabel.Text = message;
+        _dialogMessageLabel.IsVisible = !string.IsNullOrWhiteSpace(message);
+        _dialogEntry.Text = string.Empty;
+        _dialogEntry.Placeholder = placeholder ?? string.Empty;
+        _dialogInputBorder.IsVisible = true;
+        _dialogCancelButton.Text = cancel;
+        _dialogAcceptButton.Text = accept;
+        _dialogOverlay.IsVisible = true;
+        _dialogEntry.Focus();
+
+        return _promptTcs.Task;
+    }
+
+    private void DismissActiveDialog()
+    {
+        if (_dialogOverlay != null)
+            _dialogOverlay.IsVisible = false;
+
+        _confirmTcs?.TrySetResult(false);
+        _confirmTcs = null;
+
+        _promptTcs?.TrySetResult(null);
+        _promptTcs = null;
     }
 
     private static void OnLayoutPropertyChanged(BindableObject bindable, object oldValue, object newValue)
@@ -247,18 +316,156 @@ public class BasePage : ContentPage
             }
 #endif
 
+            var outerGrid = new Grid();
+            outerGrid.Add(rootGrid);
+
             if (!useSubHeader && customHeader == null)
             {
                 _menuOverlay = CreateHeaderContextMenuOverlay();
-                var outerGrid = new Grid();
-                outerGrid.Add(rootGrid);
                 outerGrid.Add(_menuOverlay);
-                return outerGrid;
+            }
+            else
+            {
+                _menuOverlay = null;
             }
 
-            _menuOverlay = null;
-            return rootGrid;
+            _dialogOverlay = CreateDialogOverlay();
+            outerGrid.Add(_dialogOverlay);
+
+            return outerGrid;
         });
+    }
+
+    private Grid CreateDialogOverlay()
+    {
+        var overlay = new Grid
+        {
+            IsVisible = false,
+            BackgroundColor = Color.FromArgb("#99000000"),
+            Padding = new Thickness(24),
+            ZIndex = 200
+        };
+
+        var dismissTap = new TapGestureRecognizer();
+        dismissTap.Tapped += (_, _) => DismissActiveDialog();
+        overlay.GestureRecognizers.Add(dismissTap);
+
+        _dialogTitleLabel = new Label
+        {
+            FontFamily = "SpaceGroteskBold",
+            FontSize = 18
+        };
+        _dialogTitleLabel.SetDynamicResource(Label.TextColorProperty, "TextPrimary");
+
+        _dialogMessageLabel = new Label
+        {
+            FontFamily = "SpaceGroteskRegular",
+            FontSize = 13,
+            LineBreakMode = LineBreakMode.WordWrap
+        };
+        _dialogMessageLabel.SetDynamicResource(Label.TextColorProperty, "TextSecondary");
+
+        _dialogEntry = new Entry
+        {
+            FontFamily = "SpaceGroteskRegular",
+            FontSize = 14,
+            HeightRequest = 40
+        };
+        _dialogEntry.SetDynamicResource(Entry.TextColorProperty, "TextPrimary");
+        _dialogEntry.SetDynamicResource(Entry.PlaceholderColorProperty, "TextMuted");
+
+        _dialogInputBorder = new Border
+        {
+            IsVisible = false,
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 8 },
+            Padding = new Thickness(10, 0),
+            Content = _dialogEntry
+        };
+        _dialogInputBorder.SetDynamicResource(Border.BackgroundColorProperty, "SurfaceCard");
+        _dialogInputBorder.SetDynamicResource(Border.StrokeProperty, "BorderDefault");
+
+        _dialogCancelButton = new Button
+        {
+            Text = "Cancel",
+            FontFamily = "SpaceGroteskSemiBold",
+            FontSize = 14,
+            CornerRadius = 10,
+            HeightRequest = 42,
+            BorderWidth = 1
+        };
+        _dialogCancelButton.SetDynamicResource(Button.BackgroundColorProperty, "SurfaceCard");
+        _dialogCancelButton.SetDynamicResource(Button.TextColorProperty, "TextPrimary");
+        _dialogCancelButton.SetDynamicResource(Button.BorderColorProperty, "BorderDefault");
+        _dialogCancelButton.Clicked += (_, _) => DismissActiveDialog();
+
+        _dialogAcceptButton = new Button
+        {
+            Text = "OK",
+            FontFamily = "SpaceGroteskBold",
+            FontSize = 14,
+            CornerRadius = 10,
+            HeightRequest = 42
+        };
+        _dialogAcceptButton.SetDynamicResource(Button.BackgroundColorProperty, "Primary");
+        _dialogAcceptButton.SetDynamicResource(Button.TextColorProperty, "OnPrimary");
+        _dialogAcceptButton.Clicked += (_, _) =>
+        {
+            overlay.IsVisible = false;
+            if (_confirmTcs != null)
+            {
+                var tcs = _confirmTcs;
+                _confirmTcs = null;
+                tcs.TrySetResult(true);
+            }
+            else if (_promptTcs != null)
+            {
+                var tcs = _promptTcs;
+                _promptTcs = null;
+                tcs.TrySetResult(_dialogEntry?.Text);
+            }
+        };
+
+        var buttonGrid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star)
+            },
+            ColumnSpacing = 10
+        };
+        buttonGrid.Add(_dialogCancelButton, 0, 0);
+        buttonGrid.Add(_dialogAcceptButton, 1, 0);
+
+        var card = new Border
+        {
+            VerticalOptions = LayoutOptions.Center,
+            HorizontalOptions = LayoutOptions.Fill,
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            Padding = new Thickness(18),
+            Shadow = new Shadow
+            {
+                Brush = Brush.Black,
+                Offset = new Point(0, 8),
+                Radius = 20,
+                Opacity = 0.45f
+            },
+            Content = new VerticalStackLayout
+            {
+                Spacing = 12,
+                Children = { _dialogTitleLabel, _dialogMessageLabel, _dialogInputBorder, buttonGrid }
+            }
+        };
+        card.SetDynamicResource(Border.BackgroundColorProperty, "SurfaceElevated");
+        card.SetDynamicResource(Border.StrokeProperty, "BorderFocus");
+
+        // Swallow taps on the card so they don't dismiss via the backdrop
+        card.GestureRecognizers.Add(new TapGestureRecognizer());
+
+        overlay.Add(card);
+        return overlay;
     }
 
     private Grid CreateHeaderContextMenuOverlay()

@@ -83,18 +83,15 @@ public partial class SettingsViewModel : BaseViewModel
             return;
         }
 
-        if (Shell.Current is not null)
-        {
-            var confirm = await Shell.Current.DisplayAlertAsync(
-                "Import Backup",
-                "This will replace your current routines, history, and exercises with the selected backup file. Continue?",
-                "Import",
-                "Cancel");
+        var confirm = await DisplayAlertAsync(
+            "Import Backup",
+            "This will replace your current routines, history, and exercises with the selected backup file. Continue?",
+            "Import",
+            "Cancel");
 
-            if (!confirm)
-            {
-                return;
-            }
+        if (!confirm)
+        {
+            return;
         }
 
         IsBusy = true;

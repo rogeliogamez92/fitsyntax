@@ -137,8 +137,8 @@
                         <TapGestureRecognizer Command="{Binding NextExerciseCommand}" />
                     </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
-                        <Label Text="Next Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
                         <Label Text="{x:Static res:Icons.ChevronRight}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                        <Label Text="Next Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </Border>
             </Grid>

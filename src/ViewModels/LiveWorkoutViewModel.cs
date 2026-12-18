@@ -16,6 +16,11 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     [ObservableProperty]
     public partial string ExerciseCountLabel { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsSwapSheetOpen { get; set; }
+
+    public ObservableCollection<string> SwapRoutineOptions { get; } = new();
+
     public string TodayDateLabel => _store.TodayDateLabel;
     public string ActiveRoutineTitle => _store.ActiveRoutineTitle;
     public ObservableCollection<ActiveExercise> ActiveExercises => _store.ActiveExercises;
@@ -86,20 +91,35 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     }
 
     [RelayCommand]
-    private async Task SwapRoutineAsync()
+    private void SwapRoutine()
     {
+        SwapRoutineOptions.Clear();
         var options = _store.SplitRoutines
             .Select(r => r.Name)
             .Concat(_store.LibraryRoutines.Select(r => r.Name))
             .Append("Custom Empty Workout")
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
-        var selected = await DisplayActionSheetAsync("Swap Routine", "Cancel", null, options);
-        if (string.IsNullOrWhiteSpace(selected) || selected == "Cancel")
+        foreach (var option in options)
+            SwapRoutineOptions.Add(option);
+
+        IsSwapSheetOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseSwapSheet()
+    {
+        IsSwapSheetOpen = false;
+    }
+
+    [RelayCommand]
+    private void SelectSwapRoutine(string? routineName)
+    {
+        IsSwapSheetOpen = false;
+        if (string.IsNullOrWhiteSpace(routineName))
             return;
 
-        _store.StartRoutine(selected);
+        _store.StartRoutine(routineName);
     }
 
     public void Dispose()
