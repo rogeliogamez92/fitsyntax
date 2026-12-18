@@ -33,3 +33,10 @@
   - Compile them into `src/Resources/Fonts/FitSyntaxIcons.ttf` (registered as `"FitSyntaxIcons"` in `src/MauiProgram.cs`) and expose their Unicode codepoints in `src/Resources/Icons.cs`.
   - Always reference icons via `Icons.*` with `FontFamily="FitSyntaxIcons"` (or the `IconLabel` style) so they tint dynamically with theme resources.
 - **Fitness-first metaphors:** Use workout/training concepts and names (e.g., `Flame`, `Dumbbell`, `Trophy`, `Bolt`) rather than media/music metaphors (avoid "Play").
+
+## UI & Style Conventions
+
+- **Phone-height fit (`360 × 780 dp`):** Minimize unnecessary scrolling where content can fit comfortably (e.g., compact 2-column grids or paired secondary CTAs), without artificially stretching sparse screens like Settings.
+- **CTA hierarchy & standardization:** Keep one clear primary blue CTA (`Primary` fill / `OnPrimary` text) per screen, with secondary actions using `KineticCard` / `SecondaryButton`. Make typography and spacing changes through shared tokens/styles (`src/Resources/Styles/Tokens.xaml` and `Styles.xaml`) rather than one-off per-button overrides.
+- **Typography & legibility:** Use `Space Grotesk` for headings, titles, and buttons, and `JetBrains Mono` for numbers, dates, PRs, and set tables; keep micro-labels ≥ `11–12sp` for arm's-length gym legibility.
+- **Overlays on dark surfaces:** Give floating menus/popups a dark backdrop scrim (`#66000000`) and `BorderFocus` stroke so they separate cleanly from dark `KineticCard` backgrounds underneath.
