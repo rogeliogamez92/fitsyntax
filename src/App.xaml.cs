@@ -5,10 +5,10 @@ namespace FitSyntax;
 
 public partial class App : Application
 {
-    public App(IThemeService themeService, ILogger<App> logger)
+    public App(ILogger<App> logger)
     {
         InitializeComponent();
-        themeService.Initialize();
+        UserAppTheme = AppTheme.Dark;
 #if DEBUG
         PerfLog.AppStarted(logger, "Debug", DeviceInfo.Current.Platform.ToString());
 #else

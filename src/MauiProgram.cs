@@ -30,7 +30,6 @@ public static class MauiProgram
             });
 
         // Services
-        builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<IWorkoutStore, WorkoutStore>();
         builder.Services.AddSingleton<IBackupService, BackupService>();
         builder.Services.AddSingleton<ILogExportService, LogExportService>();

@@ -61,22 +61,26 @@
         </Border>
 
         <!-- Legend -->
-        <Grid ColumnDefinitions="*,*,*,*" Padding="6,0">
-            <HorizontalStackLayout Grid.Column="0" Spacing="5" HorizontalOptions="Center">
+        <Grid ColumnDefinitions="*,*,*,*,*" Padding="2,0">
+            <HorizontalStackLayout Grid.Column="0" Spacing="4" HorizontalOptions="Center">
                 <Ellipse Fill="{DynamicResource SplitPush}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
-                <Label Text="Push" Style="{StaticResource MonoLabelSm}" />
+                <Label Text="Push" Style="{StaticResource MonoLabelSm}" FontSize="11" />
             </HorizontalStackLayout>
-            <HorizontalStackLayout Grid.Column="1" Spacing="5" HorizontalOptions="Center">
+            <HorizontalStackLayout Grid.Column="1" Spacing="4" HorizontalOptions="Center">
                 <Ellipse Fill="{DynamicResource SplitPull}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
-                <Label Text="Pull" Style="{StaticResource MonoLabelSm}" />
+                <Label Text="Pull" Style="{StaticResource MonoLabelSm}" FontSize="11" />
             </HorizontalStackLayout>
-            <HorizontalStackLayout Grid.Column="2" Spacing="5" HorizontalOptions="Center">
+            <HorizontalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="Center">
                 <Ellipse Fill="{DynamicResource SplitLegs}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
-                <Label Text="Legs" Style="{StaticResource MonoLabelSm}" />
+                <Label Text="Legs" Style="{StaticResource MonoLabelSm}" FontSize="11" />
             </HorizontalStackLayout>
-            <HorizontalStackLayout Grid.Column="3" Spacing="5" HorizontalOptions="Center">
+            <HorizontalStackLayout Grid.Column="3" Spacing="4" HorizontalOptions="Center">
+                <Ellipse Fill="{DynamicResource SplitPosterior}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
+                <Label Text="KB" Style="{StaticResource MonoLabelSm}" FontSize="11" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Grid.Column="4" Spacing="4" HorizontalOptions="Center">
                 <Ellipse Fill="{DynamicResource SurfaceContainerHighest}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
-                <Label Text="Rest" Style="{StaticResource MonoLabelSm}" />
+                <Label Text="Rest" Style="{StaticResource MonoLabelSm}" FontSize="11" />
             </HorizontalStackLayout>
         </Grid>
     </VerticalStackLayout>

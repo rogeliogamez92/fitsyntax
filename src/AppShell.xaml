@@ -6,6 +6,7 @@
     xmlns:pages="clr-namespace:FitSyntax.Pages"
     xmlns:res="clr-namespace:FitSyntax.Resources"
     Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False"
     Title="FitSyntax">
 
     <TabBar>

@@ -108,35 +108,40 @@
 
         <!-- Action Buttons -->
         <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
-            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+            <Border BackgroundColor="{DynamicResource Primary}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 10"
+                    HeightRequest="46">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding NextSetCommand}" />
                 </Border.GestureRecognizers>
                 <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label Text="{x:Static res:Icons.CheckCircle}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
-                    <Label Text="Next Set" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                    <Label Text="{x:Static res:Icons.CheckCircle}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" TextColor="{DynamicResource OnPrimary}" />
+                    <Label Text="Next Set" FontFamily="SpaceGroteskBold" FontSize="15" TextColor="{DynamicResource OnPrimary}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
 
-            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding AddSetCommand}" />
-                </Border.GestureRecognizers>
-                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
-                    <Label Text="Add Set" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Border>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceSm}">
+                <Border Grid.Column="0" Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AddSetCommand}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                        <Label Text="Add Set" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
 
-            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding NextExerciseCommand}" />
-                </Border.GestureRecognizers>
-                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label Text="{x:Static res:Icons.ChevronRight}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
-                    <Label Text="Next Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Border>
+                <Border Grid.Column="1" Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding NextExerciseCommand}" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="Next Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                        <Label Text="{x:Static res:Icons.ChevronRight}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
         </VerticalStackLayout>
 
     </VerticalStackLayout>

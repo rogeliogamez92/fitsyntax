@@ -6,7 +6,7 @@
              x:Class="FitSyntax.Controls.SubPageHeaderBar"
              x:Name="Root">
 
-    <Grid Padding="{StaticResource PageHeaderPadding}" ColumnDefinitions="Auto,*" ColumnSpacing="10" BackgroundColor="{DynamicResource SurfaceBase}">
+    <Grid HeightRequest="62" Padding="16,10,16,10" ColumnDefinitions="Auto,*" ColumnSpacing="10" BackgroundColor="{DynamicResource SurfaceBase}">
         <Border Grid.Column="0"
                 WidthRequest="34"
                 HeightRequest="34"

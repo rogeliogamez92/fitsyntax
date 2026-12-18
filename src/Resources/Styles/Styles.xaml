@@ -59,7 +59,7 @@
 
     <Style x:Key="MonoLabelSm" TargetType="Label">
         <Setter Property="FontFamily" Value="JetBrainsMonoMedium" />
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
     </Style>
 
@@ -71,7 +71,7 @@
 
     <Style x:Key="TableHeaderLabel" TargetType="Label">
         <Setter Property="FontFamily" Value="JetBrainsMonoBold" />
-        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontSize" Value="11" />
         <Setter Property="TextColor" Value="{DynamicResource TextMuted}" />
     </Style>
 
@@ -325,7 +325,7 @@
         <Setter Property="FontFamily" Value="SpaceGroteskSemiBold" />
         <Setter Property="FontSize" Value="11" />
         <Setter Property="HeightRequest" Value="30" />
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Padding" Value="10,0" />
         <Setter Property="CornerRadius" Value="15" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>

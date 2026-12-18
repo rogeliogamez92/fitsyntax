@@ -166,11 +166,17 @@ public class BasePage : ContentPage
 
         ControlTemplate = new ControlTemplate(() =>
         {
+            // Fixed deterministic Row 0 height prevents Android's initial layout pass from
+            // flashing Row 1 (body) at Y=0 behind the header before Row 0 finishes measuring.
+            var headerRowHeight = customHeader != null
+                ? GridLength.Auto
+                : new GridLength(useSubHeader ? 62 : 56);
+
             var rootGrid = new Grid
             {
                 RowDefinitions =
                 {
-                    new RowDefinition(GridLength.Auto),
+                    new RowDefinition(headerRowHeight),
                     new RowDefinition(GridLength.Star),
                     new RowDefinition(GridLength.Auto),
                     new RowDefinition(GridLength.Auto)
@@ -207,6 +213,7 @@ public class BasePage : ContentPage
                 headerView = appHeader;
             }
 
+            headerView.ZIndex = 1;
             rootGrid.Add(headerView, 0, 0);
 
             // Row 1: Body
@@ -243,14 +250,13 @@ public class BasePage : ContentPage
             if (!useSubHeader && customHeader == null)
             {
                 _menuOverlay = CreateHeaderContextMenuOverlay();
-                Grid.SetRowSpan(_menuOverlay, 4);
-                rootGrid.Add(_menuOverlay, 0, 0);
-            }
-            else
-            {
-                _menuOverlay = null;
+                var outerGrid = new Grid();
+                outerGrid.Add(rootGrid);
+                outerGrid.Add(_menuOverlay);
+                return outerGrid;
             }
 
+            _menuOverlay = null;
             return rootGrid;
         });
     }
@@ -260,7 +266,7 @@ public class BasePage : ContentPage
         var overlay = new Grid
         {
             IsVisible = false,
-            BackgroundColor = Colors.Transparent,
+            BackgroundColor = Color.FromArgb("#66000000"),
             ZIndex = 100
         };
 
@@ -318,7 +324,7 @@ public class BasePage : ContentPage
             }
         };
         menuCard.SetDynamicResource(Border.BackgroundColorProperty, "SurfaceElevated");
-        menuCard.SetDynamicResource(Border.StrokeProperty, "BorderDefault");
+        menuCard.SetDynamicResource(Border.StrokeProperty, "BorderFocus");
 
         overlay.Add(menuCard);
         return overlay;

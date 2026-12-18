@@ -6,7 +6,7 @@
              x:Class="FitSyntax.Controls.AppHeaderBar"
              x:Name="Root">
 
-    <Grid Padding="{StaticResource PageHeaderPadding}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" BackgroundColor="{DynamicResource SurfaceBase}">
+    <Grid HeightRequest="56" Padding="16,12,16,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" BackgroundColor="{DynamicResource SurfaceBase}">
         <HorizontalStackLayout Spacing="{StaticResource SpaceSm}" VerticalOptions="Center">
             <Label Text="FitSyntax"
                    Style="{StaticResource HeadlineSm}"

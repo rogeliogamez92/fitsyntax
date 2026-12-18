@@ -79,23 +79,53 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
 
-            <!-- By Muscle List (lazily populated on first toggle to keep cold start light) -->
-            <VerticalStackLayout IsVisible="{Binding IsByMuscle}" Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding VisibleMuscleGroups}">
+            <!-- By Muscle 2-Column Grid (fits all 6 muscle groups + Empty Workout without scrolling) -->
+            <FlexLayout IsVisible="{Binding IsByMuscle}"
+                        Wrap="Wrap"
+                        JustifyContent="SpaceBetween"
+                        AlignContent="Start"
+                        BindableLayout.ItemsSource="{Binding VisibleMuscleGroups}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:MuscleGroup">
-                        <controls:KineticListCard
-                            ShowIcon="False"
-                            AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                            Title="{Binding Name}"
-                            Subtitle="{Binding Subtitle}"
-                            MetaText="{Binding DaysAgoLabel}"
-                            MetaSubtext="{Binding StatusLabel}"
-                            MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                            TapCommand="{Binding SelectMuscleCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
-                            TapCommandParameter="{Binding .}" />
+                        <Border Style="{StaticResource KineticCard}"
+                                FlexLayout.Basis="48.5%"
+                                HeightRequest="64"
+                                Margin="0,0,0,8"
+                                Padding="10,10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectMuscleCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <BoxView Grid.Column="0"
+                                         Style="{StaticResource AccentBar}"
+                                         HeightRequest="34"
+                                         Color="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}"
+                                           Style="{StaticResource CardTitle}"
+                                           FontSize="14"
+                                           LineBreakMode="TailTruncation" />
+                                    <HorizontalStackLayout Spacing="5">
+                                        <Label Text="{Binding DaysAgoLabel}"
+                                               Style="{StaticResource MonoLabelSm}"
+                                               FontFamily="JetBrainsMonoBold"
+                                               TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
+                                        <Label Text="·"
+                                               Style="{StaticResource MonoLabelSm}"
+                                               TextColor="{DynamicResource TextMuted}" />
+                                        <Label Text="{Binding StatusLabel}"
+                                               Style="{StaticResource MonoLabelSm}"
+                                               FontSize="11"
+                                               TextColor="{DynamicResource TextMuted}"
+                                               LineBreakMode="TailTruncation" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
                     </DataTemplate>
                 </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+            </FlexLayout>
         </VerticalStackLayout>
 
         <!-- Empty Workout CTA -->
