@@ -1,12 +1,16 @@
-# FitSyntax
+<p align="center">
+  <img src="docs/banner.svg" alt="FitSyntax — Fast, dark-first workout tracking for Android" width="100%" />
+</p>
 
-**Fast, dark-first workout tracking for Android — built with .NET 10 MAUI.**
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/.NET_MAUI-Android-3DDC84?style=flat-square&logo=android&logoColor=white" alt=".NET MAUI Android" />
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" />
+</p>
 
-No clutter, no account walls, no squinting in the gym. Open the app, start your recommended split, log sets with big thumb-friendly steppers, and track personal records offline.
-
-![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet&logoColor=white)
-![MAUI](https://img.shields.io/badge/.NET_MAUI-Android-3DDC84?style=flat-square&logo=android&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
+<p align="center">
+  No clutter, no account walls, no squinting in the gym. Open the app, start your recommended split, log sets with big thumb-friendly steppers, and track personal records offline.
+</p>
 
 ---
 

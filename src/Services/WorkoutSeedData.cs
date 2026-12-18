@@ -39,6 +39,39 @@ internal static class WorkoutSeedData
     private static readonly Lazy<Dictionary<string, LatestExerciseSnapshot>> LatestByExerciseLazy =
         new(() => BuildExerciseSnapshots(SeedRowsLazy.Value));
 
+    private static readonly (string Name, string Category)[] DefaultExerciseCatalog =
+    [
+        ("Back Extension", "Back"),
+        ("Barbell Deadlift", "Legs"),
+        ("Barbell Squat", "Legs"),
+        ("Bulgarian Split Squat", "Legs"),
+        ("Cable Curl", "Biceps"),
+        ("Chest Press Machine", "Chest"),
+        ("Deadlift", "Back"),
+        ("Dumbbell Hammer Curl", "Biceps"),
+        ("Dumbbell Kick Back", "Triceps"),
+        ("Dumbbell Overhead Triceps Extension", "Triceps"),
+        ("EZ-Bar Curl", "Biceps"),
+        ("Good Morning", "Back"),
+        ("Hip Thrust", "Legs"),
+        ("Incline Dumbbell Bench Press", "Chest"),
+        ("Kettlebell Swings", "Kettlebell"),
+        ("Lat Machine", "Back"),
+        ("Lateral Dumbbell Raise", "Shoulders"),
+        ("Leg Extension Machine", "Legs"),
+        ("Leg Extension Single", "Legs"),
+        ("Leg Press", "Legs"),
+        ("Rear Delt Machine", "Back"),
+        ("Rope Push Down", "Triceps"),
+        ("Seated Cable Row", "Back"),
+        ("Seated Leg Curl Machine", "Legs"),
+        ("Seated Machine Fly", "Chest"),
+        ("Seated Row Machine", "Back"),
+        ("Shoulder Press Machine", "Shoulders"),
+        ("Upright Row", "Back"),
+        ("V-Bar Push Down", "Triceps")
+    ];
+
     private static readonly RoutineTemplate[] DefaultRoutines =
     [
         new(
@@ -47,14 +80,14 @@ internal static class WorkoutSeedData
             Category: "Push",
             AccentColorHex: "#FB923C",
             IconGlyph: Icons.SportsGymnastics,
-            LastDoneLabel: "Today",
+            LastDoneLabel: "--",
             Exercises:
             [
-                new("Chest Press Machine", "Chest", 70, [12, 12, 8, 8], "#FB923C", Icons.Machine, "2d ago"),
-                new("Seated Machine Fly", "Chest", 20, [10, 10, 10, 10], "#FB923C", Icons.Machine, "2d ago"),
-                new("Incline Dumbbell Bench Press", "Chest", 15, [12, 12, 12, 12], "#FB923C", Icons.Dumbbell, "2d ago"),
-                new("V-Bar Push Down", "Triceps", 20, [12, 12, 9, 12], "#F9E2AF", Icons.Machine, "2d ago"),
-                new("Dumbbell Kick Back", "Triceps", 5, [12, 12, 12, 12], "#F9E2AF", Icons.Dumbbell, "2d ago")
+                new("Chest Press Machine", "Chest", 0, [10, 10, 10, 10], "#FB923C", Icons.Machine, "--"),
+                new("Seated Machine Fly", "Chest", 0, [10, 10, 10, 10], "#FB923C", Icons.Machine, "--"),
+                new("Incline Dumbbell Bench Press", "Chest", 0, [10, 10, 10, 10], "#FB923C", Icons.Dumbbell, "--"),
+                new("V-Bar Push Down", "Triceps", 0, [10, 10, 10, 10], "#F9E2AF", Icons.Machine, "--"),
+                new("Dumbbell Kick Back", "Triceps", 0, [10, 10, 10, 10], "#F9E2AF", Icons.Dumbbell, "--")
             ]),
         new(
             Id: "legs-kettlebell",
@@ -62,13 +95,13 @@ internal static class WorkoutSeedData
             Category: "Legs",
             AccentColorHex: "#C084FC",
             IconGlyph: Icons.Kettlebell,
-            LastDoneLabel: "2d ago",
+            LastDoneLabel: "--",
             Exercises:
             [
-                new("Barbell Deadlift", "Legs", 50, [12, 12, 10, 12], "#4ADE80", Icons.Barbell, "2d ago"),
-                new("Bulgarian Split Squat", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Bodyweight, "2d ago"),
-                new("Hip Thrust", "Legs", 90, [12, 12, 12, 12], "#4ADE80", Icons.Barbell, "2d ago"),
-                new("Kettlebell Swings", "Kettlebell", 30, [20, 20, 20, 20], "#C084FC", Icons.Kettlebell, "2d ago")
+                new("Barbell Deadlift", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Barbell, "--"),
+                new("Bulgarian Split Squat", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Bodyweight, "--"),
+                new("Hip Thrust", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Barbell, "--"),
+                new("Kettlebell Swings", "Kettlebell", 0, [15, 15, 15, 15], "#C084FC", Icons.Kettlebell, "--")
             ]),
         new(
             Id: "back-biceps",
@@ -76,14 +109,14 @@ internal static class WorkoutSeedData
             Category: "Pull",
             AccentColorHex: "#60A5FA",
             IconGlyph: Icons.Rowing,
-            LastDoneLabel: "4d ago",
+            LastDoneLabel: "--",
             Exercises:
             [
-                new("Lat Machine", "Back", 70, [12, 12, 12, 12], "#60A5FA", Icons.Machine, "4d ago"),
-                new("Rear Delt Machine", "Back", 20, [10, 8, 8, 8], "#60A5FA", Icons.Machine, "4d ago"),
-                new("Seated Row Machine", "Back", 70, [10, 9, 8, 5], "#60A5FA", Icons.Rowing, "4d ago"),
-                new("Upright Row", "Back", 15, [12, 12, 12, 12], "#60A5FA", Icons.Barbell, "4d ago"),
-                new("Cable Curl", "Biceps", 20, [10, 10, 7, 7], "#F9E2AF", Icons.Machine, "4d ago")
+                new("Lat Machine", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Machine, "--"),
+                new("Rear Delt Machine", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Machine, "--"),
+                new("Seated Row Machine", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Rowing, "--"),
+                new("Upright Row", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Barbell, "--"),
+                new("Cable Curl", "Biceps", 0, [10, 10, 10, 10], "#F9E2AF", Icons.Machine, "--")
             ]),
         new(
             Id: "legs-shoulders-back",
@@ -91,14 +124,14 @@ internal static class WorkoutSeedData
             Category: "Legs",
             AccentColorHex: "#4ADE80",
             IconGlyph: Icons.Barbell,
-            LastDoneLabel: "6d ago",
+            LastDoneLabel: "--",
             Exercises:
             [
-                new("Barbell Squat", "Legs", 30, [10, 10, 9, 10], "#4ADE80", Icons.Barbell, "6d ago"),
-                new("Shoulder Press Machine", "Shoulders", 80, [12, 12, 12, 12], "#C084FC", Icons.Machine, "6d ago"),
-                new("Back Extension", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Bodyweight, "6d ago"),
-                new("Lateral Dumbbell Raise", "Shoulders", 10, [12, 12, 12, 12], "#C084FC", Icons.Dumbbell, "6d ago"),
-                new("Leg Press", "Legs", 115, [10, 10, 10, 10], "#4ADE80", Icons.Machine, "6d ago")
+                new("Barbell Squat", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Barbell, "--"),
+                new("Shoulder Press Machine", "Shoulders", 0, [10, 10, 10, 10], "#C084FC", Icons.Machine, "--"),
+                new("Back Extension", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Bodyweight, "--"),
+                new("Lateral Dumbbell Raise", "Shoulders", 0, [10, 10, 10, 10], "#C084FC", Icons.Dumbbell, "--"),
+                new("Leg Press", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Machine, "--")
             ])
     ];
 
@@ -198,6 +231,25 @@ internal static class WorkoutSeedData
             addedExercises.Add(name);
         }
 
+        foreach (var (name, category) in DefaultExerciseCatalog)
+        {
+            if (!addedExercises.Add(name))
+                continue;
+
+            var visuals = FitNotesSeedLoader.GetExerciseVisuals(name, category);
+            store.LibraryExercises.Add(new ExerciseCatalogItem
+            {
+                Id = $"e{idx++}",
+                Name = name,
+                Subtitle = category,
+                AccentColorHex = visuals.AccentColorHex,
+                IconGlyph = visuals.IconGlyph,
+                LastDoneLabel = "--",
+                Category = category,
+                PrLabel = "--"
+            });
+        }
+
         foreach (var routine in DefaultRoutines)
         {
             foreach (var ex in routine.Exercises)
@@ -205,17 +257,16 @@ internal static class WorkoutSeedData
                 if (!addedExercises.Add(ex.Name))
                     continue;
 
-                var prText = FitNotesSeedLoader.FormatPrLabel(ex.WeightLb, "lbs", ex.SetReps.Max());
                 store.LibraryExercises.Add(new ExerciseCatalogItem
                 {
                     Id = $"e{idx++}",
                     Name = ex.Name,
-                    Subtitle = $"{ex.MuscleGroup} • {prText.Replace("PR: ", "PR ", StringComparison.Ordinal)}",
+                    Subtitle = ex.MuscleGroup,
                     AccentColorHex = ex.AccentColorHex,
                     IconGlyph = ex.IconGlyph,
-                    LastDoneLabel = ex.LastDoneLabel,
+                    LastDoneLabel = "--",
                     Category = ex.MuscleGroup,
-                    PrLabel = prText
+                    PrLabel = "--"
                 });
             }
         }
@@ -261,15 +312,15 @@ internal static class WorkoutSeedData
             }
             else
             {
-                lastDone = ex.LastDoneLabel;
-                prLabel = FitNotesSeedLoader.FormatPrLabel(ex.WeightLb, "lbs", ex.SetReps.Max());
+                lastDone = "--";
+                prLabel = "--";
                 for (int s = 0; s < ex.SetReps.Length; s++)
                 {
                     var reps = ex.SetReps[s];
                     sets.Add(new WorkoutSet
                     {
                         SetNumber = s + 1,
-                        PrevSummary = FitNotesSeedLoader.FormatPrevSummary(ex.WeightLb, reps),
+                        PrevSummary = "--",
                         WeightLb = ex.WeightLb,
                         WeightUnit = "lbs",
                         Reps = reps,

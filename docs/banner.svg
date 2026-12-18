@@ -1,0 +1,105 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FitSyntax — Fast, dark-first workout tracking for Android">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D0D17" />
+      <stop offset="55%" stop-color="#12121C" />
+      <stop offset="100%" stop-color="#151524" />
+    </linearGradient>
+
+    <radialGradient id="glowBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(215 160) rotate(90) scale(210 260)">
+      <stop offset="0%" stop-color="#89B4FA" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#89B4FA" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="glowMint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(990 160) rotate(90) scale(220 300)">
+      <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#4ADE80" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#89B4FA" />
+      <stop offset="50%" stop-color="#4ADE80" />
+      <stop offset="100%" stop-color="#C084FC" />
+    </linearGradient>
+
+    <linearGradient id="badgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1D1D2C" />
+      <stop offset="100%" stop-color="#13131F" />
+    </linearGradient>
+
+    <clipPath id="cardClip">
+      <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="22" />
+    </clipPath>
+
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.028" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <!-- Base Background -->
+    <rect width="1200" height="320" fill="url(#bgGrad)" />
+    <rect width="1200" height="320" fill="url(#grid)" />
+
+    <!-- Ambient Glows -->
+    <rect width="1200" height="320" fill="url(#glowBlue)" />
+    <rect width="1200" height="320" fill="url(#glowMint)" />
+
+    <!-- Subtle Top Brand Accent Line -->
+    <rect x="0" y="0" width="1200" height="3" fill="url(#accentBar)" opacity="0.85" />
+
+    <!-- Logo Badge -->
+    <rect x="88" y="76" width="168" height="168" rx="34" fill="url(#badgeGrad)" stroke="#2E324B" stroke-width="1.5" />
+
+    <!-- Exact FitSyntax Logo -->
+    <g transform="translate(172, 160) scale(0.145) translate(-500, -500)">
+      <!-- Outer Periwinkle Brackets -->
+      <path fill="#89B4FA" d="M 134 320 L 188 320 L 116 500 L 188 680 L 134 680 Q 118 680 112 665 L 52 515 Q 46 500 52 485 L 112 335 Q 118 320 134 320 Z" />
+      <path fill="#89B4FA" d="M 866 320 L 812 320 L 884 500 L 812 680 L 866 680 Q 882 680 888 665 L 948 515 Q 954 500 948 485 L 888 335 Q 882 320 866 320 Z" />
+      <!-- Middle White/Silver Plates -->
+      <path fill="#F1F5F9" d="M 264 254 L 340 254 L 242 500 L 340 746 L 264 746 Q 252 746 247 735 L 156 500 L 247 265 Q 252 254 264 254 Z" />
+      <path fill="#F1F5F9" d="M 736 254 L 660 254 L 758 500 L 660 746 L 736 746 Q 748 746 753 735 L 844 500 L 753 265 Q 748 254 736 254 Z" />
+      <!-- Inner Kinetic Mint Brackets -->
+      <path fill="#4ADE80" d="M 378 254 L 448 428 L 396 428 L 377 382 L 330 500 L 377 618 L 396 572 L 448 572 L 378 746 L 280 500 Z" />
+      <path fill="#4ADE80" d="M 622 254 L 552 428 L 604 428 L 623 382 L 670 500 L 623 618 L 604 572 L 552 572 L 622 746 L 720 500 Z" />
+      <!-- Center Barbell Bar -->
+      <path fill="#F1F5F9" d="M 384 464 L 616 464 L 632 500 L 616 536 L 384 536 L 368 500 Z" />
+    </g>
+
+    <!-- Wordmark & Tagline -->
+    <text x="304" y="150" font-family="'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="76" font-weight="700" letter-spacing="-2">
+      <tspan fill="#F8FAFC">Fit</tspan><tspan fill="#89B4FA">Syntax</tspan>
+    </text>
+
+    <text x="306" y="196" font-family="'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="24" font-weight="400" fill="#CBD5E1">
+      Fast, dark-first workout tracking for Android
+    </text>
+
+    <text x="306" y="234" font-family="'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace" font-size="14" font-weight="500" letter-spacing="1.2" fill="#94A3B8">
+      // .NET 10 MAUI  &#183;  OFFLINE-FIRST  &#183;  PROFILED AOT
+    </text>
+
+    <!-- Right-side Minimal Split Palette Accent Card -->
+    <g transform="translate(946, 92)" opacity="0.92">
+      <rect x="0" y="0" width="166" height="136" rx="18" fill="#161622" stroke="#262638" stroke-width="1.2" />
+      <rect x="20" y="24" width="4" height="16" rx="2" fill="#FB923C" />
+      <text x="34" y="37" font-family="'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#CBD5E1">Push</text>
+      <rect x="118" y="26" width="28" height="12" rx="6" fill="#FB923C" fill-opacity="0.22" />
+
+      <rect x="20" y="50" width="4" height="16" rx="2" fill="#60A5FA" />
+      <text x="34" y="63" font-family="'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#CBD5E1">Pull</text>
+      <rect x="104" y="52" width="42" height="12" rx="6" fill="#60A5FA" fill-opacity="0.22" />
+
+      <rect x="20" y="76" width="4" height="16" rx="2" fill="#4ADE80" />
+      <text x="34" y="89" font-family="'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#CBD5E1">Legs</text>
+      <rect x="96" y="78" width="50" height="12" rx="6" fill="#4ADE80" fill-opacity="0.22" />
+
+      <rect x="20" y="102" width="4" height="16" rx="2" fill="#C084FC" />
+      <text x="34" y="115" font-family="'JetBrains Mono', 'Cascadia Mono', ui-monospace, Consolas, monospace" font-size="13" fill="#CBD5E1">KB</text>
+      <rect x="112" y="104" width="34" height="12" rx="6" fill="#C084FC" fill-opacity="0.22" />
+    </g>
+  </g>
+
+  <!-- Crisp Outer Border -->
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="22" stroke="#262638" stroke-width="1.5" fill="none" />
+</svg>
