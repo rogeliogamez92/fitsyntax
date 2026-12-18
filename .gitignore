@@ -1,0 +1,39 @@
+# .NET / MAUI build outputs
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.binlog
+TestResults/
+*.trx
+*.coverage
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.DotSettings.user
+*.swp
+*.swo
+
+# Android packaging & signing secrets
+*.apk
+*.aab
+*.keystore
+*.jks
+*.idsig
+local.properties
+
+# Local app exports & diagnostic logs
+fitsyntax-*.log
+fitsyntax-data.json
+*.tmp
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
