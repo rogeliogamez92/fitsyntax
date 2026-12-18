@@ -105,6 +105,32 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
     }
 
     [RelayCommand]
+    private void NextSet()
+    {
+        if (Exercise == null || Exercise.Sets.Count == 0) return;
+
+        if (ActiveSet == null)
+        {
+            SelectSet(Exercise.Sets[0]);
+            return;
+        }
+
+        var idx = Exercise.Sets.IndexOf(ActiveSet);
+        ActiveSet.State = SetState.Completed;
+
+        if (idx >= 0 && idx + 1 < Exercise.Sets.Count)
+        {
+            var next = Exercise.Sets[idx + 1];
+            next.State = SetState.Active;
+            ActiveSet = next;
+        }
+        else
+        {
+            OnPropertyChanged(nameof(ActiveSetLabel));
+        }
+    }
+
+    [RelayCommand]
     private void AddSet()
     {
         if (Exercise == null) return;
@@ -161,13 +187,10 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
     {
         if (Exercise != null)
         {
-            Exercise.Status = ExerciseStatus.Completed;
             var idx = _store.ActiveExercises.IndexOf(Exercise);
             if (idx >= 0 && idx + 1 < _store.ActiveExercises.Count)
             {
                 var next = _store.ActiveExercises[idx + 1];
-                if (next.Status == ExerciseStatus.Upcoming)
-                    next.Status = ExerciseStatus.InProgress;
                 LoadExercise(next.Id);
                 return;
             }

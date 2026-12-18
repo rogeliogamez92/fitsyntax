@@ -86,10 +86,20 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     }
 
     [RelayCommand]
-    private async Task FinishWorkoutAsync()
+    private async Task SwapRoutineAsync()
     {
-        _store.FinishWorkout();
-        await NavigateToAsync("//history");
+        var options = _store.SplitRoutines
+            .Select(r => r.Name)
+            .Concat(_store.LibraryRoutines.Select(r => r.Name))
+            .Append("Custom Empty Workout")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var selected = await DisplayActionSheetAsync("Swap Routine", "Cancel", null, options);
+        if (string.IsNullOrWhiteSpace(selected) || selected == "Cancel")
+            return;
+
+        _store.StartRoutine(selected);
     }
 
     public void Dispose()

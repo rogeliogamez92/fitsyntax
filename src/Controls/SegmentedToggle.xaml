@@ -9,7 +9,9 @@
             Stroke="{DynamicResource BorderDefault}"
             StrokeThickness="1"
             StrokeShape="RoundRectangle 8"
-            Padding="2">
+            Padding="2"
+            VerticalOptions="Center"
+            HorizontalOptions="End">
         <HorizontalStackLayout Spacing="2">
             <Button x:Name="FirstButton"
                     Style="{StaticResource SegmentButton}"

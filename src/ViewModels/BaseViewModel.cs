@@ -52,4 +52,13 @@ public abstract partial class BaseViewModel : ObservableObject
 
         return page.DisplayAlertAsync(title, message, accept, cancel);
     }
+
+    protected static Task<string?> DisplayActionSheetAsync(string title, string cancel, string? destruction, params string[] buttons)
+    {
+        var page = Shell.Current?.CurrentPage;
+        if (page == null)
+            return Task.FromResult<string?>(null);
+
+        return page.DisplayActionSheetAsync(title, cancel, destruction, buttons)!;
+    }
 }

@@ -29,7 +29,7 @@
         </Tab>
         <Tab Title="Library" Route="library">
             <Tab.Icon>
-                <FontImageSource FontFamily="FitSyntaxIcons" Glyph="{x:Static res:Icons.Folder}" Size="22" />
+                <FontImageSource FontFamily="FitSyntaxIcons" Glyph="{x:Static res:Icons.List}" Size="22" />
             </Tab.Icon>
             <ShellContent ContentTemplate="{DataTemplate pages:LibraryPage}" />
         </Tab>

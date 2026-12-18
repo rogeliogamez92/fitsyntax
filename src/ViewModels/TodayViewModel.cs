@@ -10,6 +10,8 @@ public partial class TodayViewModel : BaseViewModel
 {
     private readonly IWorkoutStore _store;
 
+    private bool _hasLoadedMuscleGroups;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBySplit))]
     [NotifyPropertyChangedFor(nameof(IsByMuscle))]
@@ -23,7 +25,16 @@ public partial class TodayViewModel : BaseViewModel
     public string StartRecommendedButtonText => $"▶  Start Routine ({RecommendedRoutine.ExerciseCount} Exercises)";
 
     public ObservableCollection<Routine> SplitRoutines => _store.SplitRoutines;
-    public ObservableCollection<MuscleGroup> MuscleGroups => _store.MuscleGroups;
+    public ObservableCollection<MuscleGroup>? VisibleMuscleGroups => _hasLoadedMuscleGroups ? _store.MuscleGroups : null;
+
+    partial void OnSelectedSegmentIndexChanged(int value)
+    {
+        if (value == 1 && !_hasLoadedMuscleGroups)
+        {
+            _hasLoadedMuscleGroups = true;
+            OnPropertyChanged(nameof(VisibleMuscleGroups));
+        }
+    }
 
     public TodayViewModel(IWorkoutStore store)
     {

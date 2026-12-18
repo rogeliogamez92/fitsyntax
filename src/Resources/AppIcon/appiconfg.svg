@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
-    <g transform="translate(228,228) scale(0.32) translate(-500,-500)">
+    <g transform="translate(228,228) scale(0.22) translate(-500,-500)">
         <!-- Outer Periwinkle Brackets -->
         <path fill="#89B4FA" d="M 134 320 L 188 320 L 116 500 L 188 680 L 134 680 Q 118 680 112 665 L 52 515 Q 46 500 52 485 L 112 335 Q 118 320 134 320 Z" />
         <path fill="#89B4FA" d="M 866 320 L 812 320 L 884 500 L 812 680 L 866 680 Q 882 680 888 665 L 948 515 Q 954 500 948 485 L 888 335 Q 882 320 866 320 Z" />

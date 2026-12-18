@@ -1,9 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitSyntax.Models;
 using FitSyntax.Services;
+using Microsoft.Extensions.Logging;
 
 namespace FitSyntax.ViewModels;
 
@@ -22,8 +24,10 @@ public class WorkoutHistoryGroup : ObservableCollection<WorkoutHistoryItem>
 public partial class HistoryViewModel : BaseViewModel, IDisposable
 {
     private readonly IWorkoutStore _store;
+    private readonly ILogger<HistoryViewModel> _logger;
     private DateTime _currentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private bool _isSubscribed;
+    private bool _needsRefreshOnAppear;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsListMode))]
@@ -56,16 +60,19 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     public WorkoutHistoryItem? SelectedWorkout => SelectedDay?.Workout;
 
     public ObservableCollection<WorkoutHistoryGroup> GroupedHistory { get; } = new();
-    public ObservableCollection<CalendarDay> CalendarDays { get; } = new();
 
-    public HistoryViewModel(IWorkoutStore store)
+    [ObservableProperty]
+    public partial IList<CalendarDay> CalendarDays { get; set; }
+
+    public HistoryViewModel(IWorkoutStore store, ILogger<HistoryViewModel> logger)
     {
         _store = store;
+        _logger = logger;
         Title = "History";
         MonthLabel = string.Empty;
         MonthWorkoutCountLabel = string.Empty;
-        LoadGroupedHistory();
-        BuildMonthCalendar();
+        CalendarDays = Array.Empty<CalendarDay>();
+        RebuildAll();
     }
 
     public override void OnAppearing()
@@ -76,19 +83,31 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
             _isSubscribed = true;
         }
 
-        LoadGroupedHistory();
-        BuildMonthCalendar();
+        if (_needsRefreshOnAppear)
+        {
+            _needsRefreshOnAppear = false;
+            RebuildAll();
+        }
     }
 
     public override void OnDisappearing()
     {
         Unsubscribe();
+        _needsRefreshOnAppear = true;
     }
 
     private void OnHistoryItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        RebuildAll();
+    }
+
+    private void RebuildAll()
+    {
+        var sw = Stopwatch.StartNew();
         LoadGroupedHistory();
         BuildMonthCalendar();
+        sw.Stop();
+        PerfLog.HistoryRebuilt(_logger, sw.Elapsed.TotalMilliseconds, GroupedHistory.Count, CalendarDays.Count);
     }
 
     private void Unsubscribe()
@@ -117,7 +136,7 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
 
     private void BuildMonthCalendar()
     {
-        CalendarDays.Clear();
+        var days = new List<CalendarDay>(42);
         MonthLabel = _currentMonth.ToString("MMMM yyyy");
 
         var firstOfMonth = new DateTime(_currentMonth.Year, _currentMonth.Month, 1);
@@ -131,7 +150,7 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
         for (int i = leadingDays - 1; i >= 0; i--)
         {
             int dayNum = daysInPrevMonth - i;
-            CalendarDays.Add(new CalendarDay
+            days.Add(new CalendarDay
             {
                 DayNumber = dayNum,
                 Date = new DateTime(prevMonth.Year, prevMonth.Month, dayNum),
@@ -159,14 +178,14 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
             if (defaultSelected == null && workout != null)
                 defaultSelected = model;
 
-            CalendarDays.Add(model);
+            days.Add(model);
         }
 
         var nextMonth = firstOfMonth.AddMonths(1);
         int trailingDay = 1;
-        while (CalendarDays.Count % 7 != 0)
+        while (days.Count % 7 != 0)
         {
-            CalendarDays.Add(new CalendarDay
+            days.Add(new CalendarDay
             {
                 DayNumber = trailingDay,
                 Date = new DateTime(nextMonth.Year, nextMonth.Month, trailingDay),
@@ -177,11 +196,19 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
 
         MonthWorkoutCountLabel = workoutCount == 1 ? "1 Workout" : $"{workoutCount} Workouts";
 
-        var targetSelection = defaultSelected ?? CalendarDays.FirstOrDefault(d => d.IsCurrentMonth);
+        var targetSelection = defaultSelected ?? days.FirstOrDefault(d => d.IsCurrentMonth);
         if (targetSelection != null)
-            SelectDay(targetSelection);
+        {
+            targetSelection.IsSelected = true;
+            SelectedDay = targetSelection;
+        }
         else
+        {
             SelectedDay = null;
+        }
+
+        // Single batch assignment so MonthCalendarView refreshes its 42 cells once
+        CalendarDays = days;
     }
 
     [RelayCommand]

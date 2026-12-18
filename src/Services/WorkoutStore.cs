@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FitSyntax.Models;
 using FitSyntax.Resources;
+using Microsoft.Extensions.Logging;
 
 namespace FitSyntax.Services;
 
@@ -22,23 +25,39 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     public ObservableCollection<Routine> LibraryRoutines { get; } = new();
     public ObservableCollection<ExerciseCatalogItem> LibraryExercises { get; } = new();
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNameCaseInsensitive = true
-    };
+    private readonly ILogger<WorkoutStore> _logger;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
+    private static Task<FitSyntaxBackup?>? _preloadTask;
 
     private static string LocalDataPath =>
         Path.Combine(FileSystem.AppDataDirectory, "fitsyntax-data.json");
 
-    public WorkoutStore()
+    /// <summary>
+    /// Starts reading and deserializing local data on a background thread as early as
+    /// MauiProgram.CreateMauiApp() so it overlaps with MAUI &amp; Shell initialization.
+    /// </summary>
+    public static void StartEarlyPreload()
     {
+        if (_preloadTask is not null)
+            return;
+
+        var path = LocalDataPath;
+        _preloadTask = Task.Run(() => ReadBackupFromDisk(path));
+    }
+
+    public WorkoutStore(ILogger<WorkoutStore> logger)
+    {
+        _logger = logger;
         ActiveRoutineTitle = "Chest & Triceps";
-        if (!TryLoadLocal())
+        var sw = Stopwatch.StartNew();
+        var loadedFromDisk = TryLoadLocal();
+        if (!loadedFromDisk)
         {
             WorkoutSeedData.Populate(this);
             SaveLocal();
         }
+        sw.Stop();
+        PerfLog.StoreLoaded(_logger, sw.Elapsed.TotalMilliseconds, loadedFromDisk ? "disk" : "seed", LibraryExercises.Count, HistoryItems.Count);
     }
 
     internal static DateTime GetWeekStart(DateTime date) =>
@@ -67,7 +86,6 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         for (int i = 0; i < ActiveExercises.Count; i++)
         {
             var ex = ActiveExercises[i];
-            ex.Status = i == 0 ? ExerciseStatus.InProgress : ExerciseStatus.Upcoming;
             for (int s = 0; s < ex.Sets.Count; s++)
                 ex.Sets[s].State = s == 0 ? SetState.Active : SetState.Upcoming;
         }
@@ -91,7 +109,9 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             WeekGroup = thisWeekLabel
         });
 
+        PerfLog.WorkoutFinished(_logger, ActiveRoutineTitle, count);
         StartRoutine(ActiveRoutineTitle);
+        SaveLocal();
     }
 
     public void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = Icons.Dumbbell)
@@ -102,7 +122,6 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             CategoryLabel = category.ToUpperInvariant(),
             AccentColorHex = accentHex,
             IconGlyph = iconGlyph,
-            Status = ExerciseStatus.Upcoming,
             LastDoneLabel = "New",
             PrLabel = "PR: --",
             Sets = new ObservableCollection<WorkoutSet>
@@ -117,6 +136,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
 
     public void AddLibraryRoutine(string name, string category)
     {
+        var resolvedCategory = string.IsNullOrWhiteSpace(category) || category == "All" ? "Upper" : category;
         LibraryRoutines.Insert(0, new Routine
         {
             Id = Guid.NewGuid().ToString("N"),
@@ -125,8 +145,9 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             AccentColorHex = "#89B4FA",
             IconGlyph = Icons.Dumbbell,
             LastDoneLabel = "New",
-            Category = string.IsNullOrWhiteSpace(category) || category == "All" ? "Upper" : category,
-            ExerciseCount = 4
+            Category = resolvedCategory,
+            ExerciseCount = 4,
+            ExerciseCategories = [resolvedCategory]
         });
         SaveLocal();
     }
@@ -164,14 +185,14 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             LibraryExercises = LibraryExercises.ToList()
         };
 
-        return JsonSerializer.Serialize(backup, JsonOptions);
+        return JsonSerializer.Serialize(backup, FitSyntaxJsonContext.Default.FitSyntaxBackup);
     }
 
     public bool TryImportBackupJson(string json, out string? errorMessage)
     {
         try
         {
-            var backup = JsonSerializer.Deserialize<FitSyntaxBackup>(json, JsonOptions);
+            var backup = JsonSerializer.Deserialize(json, FitSyntaxJsonContext.Default.FitSyntaxBackup);
             if (backup is null || backup.SchemaVersion <= 0)
             {
                 errorMessage = "Invalid or unrecognized FitSyntax backup file.";
@@ -192,34 +213,62 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
 
     public void SaveLocal()
     {
+        string json;
         try
         {
-            var json = ExportBackupJson();
-            var dir = Path.GetDirectoryName(LocalDataPath);
-            if (!string.IsNullOrEmpty(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
-
-            File.WriteAllText(LocalDataPath, json);
+            json = ExportBackupJson();
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore local persistence write failures to avoid crashing UI actions
+            PerfLog.StorePersistenceFailed(_logger, "serialize", ex);
+            return;
         }
+
+        _ = Task.Run(async () =>
+        {
+            var sw = Stopwatch.StartNew();
+            await _saveLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var dir = Path.GetDirectoryName(LocalDataPath);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                }
+
+                var tempPath = LocalDataPath + ".tmp";
+                var bytes = Encoding.UTF8.GetBytes(json);
+                await File.WriteAllBytesAsync(tempPath, bytes).ConfigureAwait(false);
+                File.Move(tempPath, LocalDataPath, overwrite: true);
+                sw.Stop();
+                PerfLog.StoreSaved(_logger, sw.Elapsed.TotalMilliseconds, bytes.Length);
+            }
+            catch (Exception ex)
+            {
+                PerfLog.StorePersistenceFailed(_logger, "write", ex);
+            }
+            finally
+            {
+                _saveLock.Release();
+            }
+        });
     }
 
     private bool TryLoadLocal()
     {
         try
         {
-            if (!File.Exists(LocalDataPath))
+            FitSyntaxBackup? backup;
+            var preload = Interlocked.Exchange(ref _preloadTask, null);
+            if (preload is not null)
             {
-                return false;
+                backup = preload.GetAwaiter().GetResult();
+            }
+            else
+            {
+                backup = ReadBackupFromDisk(LocalDataPath);
             }
 
-            var json = File.ReadAllText(LocalDataPath);
-            var backup = JsonSerializer.Deserialize<FitSyntaxBackup>(json, JsonOptions);
             if (backup is null || backup.SchemaVersion <= 0)
             {
                 return false;
@@ -231,6 +280,22 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         catch
         {
             return false;
+        }
+    }
+
+    private static FitSyntaxBackup? ReadBackupFromDisk(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return null;
+
+            using var stream = File.OpenRead(path);
+            return JsonSerializer.Deserialize(stream, FitSyntaxJsonContext.Default.FitSyntaxBackup);
+        }
+        catch
+        {
+            return null;
         }
     }
 

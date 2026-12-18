@@ -11,14 +11,6 @@
                ShowDate="True"
                DateText="{Binding TodayDateLabel}">
 
-    <base:BasePage.FooterContent>
-        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <Button Text="Finish Workout"
-                    Style="{StaticResource PrimaryButton}"
-                    Command="{Binding FinishWorkoutCommand}" />
-        </Grid>
-    </base:BasePage.FooterContent>
-
     <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
         <!-- Session Title Header -->
         <VerticalStackLayout Spacing="{StaticResource SpaceXs}">
@@ -26,7 +18,17 @@
                 <Label Text="ACTIVE SESSION" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource Primary}" />
                 <Label Text="{Binding ExerciseCountLabel}" Style="{StaticResource MonoLabelSm}" Grid.Column="1" />
             </Grid>
-            <Label Text="{Binding ActiveRoutineTitle}" Style="{StaticResource HeadlineMd}" LineBreakMode="TailTruncation" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label Text="{Binding ActiveRoutineTitle}" Style="{StaticResource HeadlineMd}" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                <Button Grid.Column="1"
+                        Text="Swap"
+                        Style="{StaticResource SecondaryButton}"
+                        FontSize="12"
+                        HeightRequest="32"
+                        Padding="12,0"
+                        VerticalOptions="Center"
+                        Command="{Binding SwapRoutineCommand}" />
+            </Grid>
         </VerticalStackLayout>
 
         <!-- Exercise Cards List -->
@@ -41,22 +43,11 @@
                         TapCommand="{Binding OpenExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
                         TapCommandParameter="{Binding .}">
                         <controls:KineticListCard.SubtitleContent>
-                            <HorizontalStackLayout Spacing="6">
-                                <Label Text="{Binding CategoryLabel}"
-                                       FontFamily="JetBrainsMonoBold"
-                                       FontSize="10"
-                                       TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                       VerticalOptions="Center" />
-                                <Label Text="•"
-                                       FontSize="10"
-                                       TextColor="{DynamicResource TextMuted}"
-                                       VerticalOptions="Center" />
-                                <Label Text="{Binding Status, Converter={StaticResource ExerciseStatusConverter}}"
-                                       FontFamily="SpaceGroteskSemiBold"
-                                       FontSize="11"
-                                       TextColor="{Binding Status, Converter={StaticResource ExerciseStatusConverter}, ConverterParameter=Color}"
-                                       VerticalOptions="Center" />
-                            </HorizontalStackLayout>
+                            <Label Text="{Binding CategoryLabel}"
+                                   FontFamily="JetBrainsMonoBold"
+                                   FontSize="10"
+                                   TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                   VerticalOptions="Center" />
                         </controls:KineticListCard.SubtitleContent>
                     </controls:KineticListCard>
                 </DataTemplate>

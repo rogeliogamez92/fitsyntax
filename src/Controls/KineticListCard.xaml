@@ -12,7 +12,7 @@
                                   CommandParameter="{Binding TapCommandParameter, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
         </Border.GestureRecognizers>
 
-        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="10">
             <!-- Accent Bar -->
             <BoxView Grid.Column="0"
                      Style="{StaticResource AccentBar}"
@@ -42,30 +42,31 @@
                              IsVisible="False" />
             </VerticalStackLayout>
 
-            <!-- Trailing Meta / Chevron -->
-            <HorizontalStackLayout Grid.Column="3" Spacing="6" VerticalOptions="Center">
-                <VerticalStackLayout x:Name="MetaStack"
-                                     HorizontalOptions="End"
-                                     VerticalOptions="Center"
-                                     IsVisible="{Binding HasMeta, Source={x:Reference Root}, x:DataType=controls:KineticListCard}">
-                    <Label Text="{Binding MetaText, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
-                           Style="{StaticResource MonoLabelSm}"
-                           FontFamily="JetBrainsMonoBold"
-                           TextColor="{Binding MetaColor, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
-                           HorizontalTextAlignment="End" />
-                    <Label Text="{Binding MetaSubtext, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
-                           FontSize="10"
-                           TextColor="{DynamicResource TextMuted}"
-                           HorizontalTextAlignment="End"
-                           IsVisible="{Binding HasMetaSubtext, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
-                </VerticalStackLayout>
-
-                <Label Text="{x:Static res:Icons.ChevronRight}"
-                       Style="{StaticResource IconLabel}"
-                       FontSize="20"
+            <!-- Trailing Meta -->
+            <VerticalStackLayout x:Name="MetaStack"
+                                 Grid.Column="3"
+                                 HorizontalOptions="End"
+                                 VerticalOptions="Center"
+                                 IsVisible="{Binding HasMeta, Source={x:Reference Root}, x:DataType=controls:KineticListCard}">
+                <Label Text="{Binding MetaText, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                       Style="{StaticResource MonoLabelSm}"
+                       FontFamily="JetBrainsMonoBold"
+                       TextColor="{Binding MetaColor, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                       HorizontalTextAlignment="End" />
+                <Label Text="{Binding MetaSubtext, Source={x:Reference Root}, x:DataType=controls:KineticListCard}"
+                       FontSize="10"
                        TextColor="{DynamicResource TextMuted}"
-                       IsVisible="{Binding ShowChevron, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
-            </HorizontalStackLayout>
+                       HorizontalTextAlignment="End"
+                       IsVisible="{Binding HasMetaSubtext, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
+            </VerticalStackLayout>
+
+            <!-- Trailing Chevron -->
+            <Label Grid.Column="4"
+                   Text="{x:Static res:Icons.ChevronRight}"
+                   Style="{StaticResource IconLabel}"
+                   FontSize="20"
+                   TextColor="{DynamicResource TextMuted}"
+                   IsVisible="{Binding ShowChevron, Source={x:Reference Root}, x:DataType=controls:KineticListCard}" />
         </Grid>
     </Border>
 </ContentView>

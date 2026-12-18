@@ -66,5 +66,56 @@
                    FontSize="11"
                    Margin="4,2,4,0" />
         </VerticalStackLayout>
+
+        <!-- Diagnostics & Logs Section -->
+        <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
+            <controls:SectionHeader Title="Diagnostics"
+                                    Subtitle="· App logs &amp; troubleshooting" />
+
+            <Border Style="{StaticResource KineticCard}" Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Application Logs"
+                               Style="{StaticResource HeadlineSm}"
+                               FontSize="15" />
+                        <Label Text="Export rolling diagnostic logs to share or inspect if you run into an issue."
+                               Style="{StaticResource CardSubtitle}" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="6">
+                            <Label Text="Stored:"
+                                   Style="{StaticResource MonoLabelSm}"
+                                   TextColor="{DynamicResource TextSecondary}" />
+                            <Label Text="{Binding LogSummaryLabel}"
+                                   Style="{StaticResource MonoLabelSm}"
+                                   TextColor="{DynamicResource Primary}" />
+                        </HorizontalStackLayout>
+                        <Label Grid.Column="1"
+                               Text="{Binding LogLevelModeLabel}"
+                               Style="{StaticResource MonoLabelSm}"
+                               TextColor="{DynamicResource TextMuted}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Button Grid.Column="0"
+                                Text="Export Logs"
+                                Style="{StaticResource PrimaryButton}"
+                                Command="{Binding ExportLogsCommand}"
+                                IsEnabled="{Binding IsNotBusy}" />
+                        <Button Grid.Column="1"
+                                Text="Clear Logs"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ClearLogsCommand}"
+                                IsEnabled="{Binding IsNotBusy}" />
+                    </Grid>
+
+                    <Label Text="{Binding LogStatusMessage}"
+                           Style="{StaticResource MonoLabelSm}"
+                           TextColor="{DynamicResource TextSecondary}"
+                           IsVisible="{Binding HasLogStatusMessage}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
     </VerticalStackLayout>
 </base:BasePage>

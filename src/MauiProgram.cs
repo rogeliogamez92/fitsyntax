@@ -2,6 +2,8 @@
 using FitSyntax.Services;
 using FitSyntax.ViewModels;
 using Microsoft.Extensions.Logging;
+using Serilog;
+using Serilog.Events;
 
 namespace FitSyntax;
 
@@ -9,6 +11,9 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        // Overlap local JSON disk read + deserialization with MAUI & Shell initialization
+        WorkoutStore.StartEarlyPreload();
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -29,6 +34,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<IWorkoutStore, WorkoutStore>();
         builder.Services.AddSingleton<IBackupService, BackupService>();
+        builder.Services.AddSingleton<ILogExportService, LogExportService>();
 
         // ViewModels
         builder.Services.AddTransient<TodayViewModel>();
@@ -48,9 +54,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ExercisePickerPage>();
         builder.Services.AddTransient<SettingsPage>();
 
-#if DEBUG
-        builder.Logging.AddDebug();
-#endif
+        ConfigureSerilog(builder);
 
 #if ANDROID
         Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
@@ -60,5 +64,32 @@ public static class MauiProgram
 #endif
 
         return builder.Build();
+    }
+
+    private static void ConfigureSerilog(MauiAppBuilder builder)
+    {
+        var logPath = Path.Combine(FileSystem.AppDataDirectory, "logs", "fitsyntax-.log");
+
+        var logConfig = new LoggerConfiguration()
+#if DEBUG
+            .MinimumLevel.Debug()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .WriteTo.Debug(outputTemplate: "[{Timestamp:HH:mm:ss.fff} {Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}")
+#else
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+#endif
+            .WriteTo.Async(a => a.File(
+                logPath,
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: 7,
+                fileSizeLimitBytes: 2 * 1024 * 1024,
+                rollOnFileSizeLimit: true,
+                shared: true,
+                outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}"));
+
+        Log.Logger = logConfig.CreateLogger();
+        builder.Logging.ClearProviders();
+        builder.Logging.AddSerilog(Log.Logger, dispose: true);
     }
 }

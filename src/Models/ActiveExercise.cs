@@ -1,9 +1,8 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FitSyntax.Models;
 
-public partial class ActiveExercise : ObservableObject
+public class ActiveExercise
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
@@ -12,9 +11,6 @@ public partial class ActiveExercise : ObservableObject
     public string IconGlyph { get; set; } = "🏋";
     public string LastDoneLabel { get; set; } = "4d ago";
     public string PrLabel { get; set; } = "PR: 160lb × 8";
-
-    [ObservableProperty]
-    public partial ExerciseStatus Status { get; set; }
 
     public ObservableCollection<WorkoutSet> Sets { get; set; } = new();
 }

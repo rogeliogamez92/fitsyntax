@@ -56,19 +56,20 @@ public sealed class ThemeService : IThemeService
 
         var merged = app.Resources.MergedDictionaries;
         var existingTheme = merged.FirstOrDefault(d => d is DarkTheme || d is LightTheme);
-        ResourceDictionary newTheme = resolved == AppTheme.Light ? new LightTheme() : new DarkTheme();
+        var wantsLight = resolved == AppTheme.Light;
 
         if (existingTheme != null)
         {
-            if (existingTheme.GetType() != newTheme.GetType())
+            var isAlreadyMatch = wantsLight ? existingTheme is LightTheme : existingTheme is DarkTheme;
+            if (!isAlreadyMatch)
             {
                 merged.Remove(existingTheme);
-                merged.Add(newTheme);
+                merged.Add(wantsLight ? new LightTheme() : new DarkTheme());
             }
         }
         else
         {
-            merged.Add(newTheme);
+            merged.Add(wantsLight ? new LightTheme() : new DarkTheme());
         }
 
         ActiveTheme = resolved;

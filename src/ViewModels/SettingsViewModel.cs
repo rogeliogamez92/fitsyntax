@@ -7,6 +7,7 @@ namespace FitSyntax.ViewModels;
 public partial class SettingsViewModel : BaseViewModel
 {
     private readonly IBackupService _backupService;
+    private readonly ILogExportService _logExportService;
 
     [ObservableProperty]
     public partial string LastBackupLabel { get; set; }
@@ -17,11 +18,35 @@ public partial class SettingsViewModel : BaseViewModel
     [ObservableProperty]
     public partial bool HasStatusMessage { get; set; }
 
-    public SettingsViewModel(IBackupService backupService)
+    [ObservableProperty]
+    public partial string LogSummaryLabel { get; set; }
+
+    [ObservableProperty]
+    public partial string LogStatusMessage { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasLogStatusMessage { get; set; }
+
+    public string LogLevelModeLabel =>
+#if DEBUG
+        "Debug (verbose)";
+#else
+        "Info+ (release)";
+#endif
+
+    public SettingsViewModel(IBackupService backupService, ILogExportService logExportService)
     {
         _backupService = backupService;
+        _logExportService = logExportService;
         LastBackupLabel = _backupService.LastBackupLabel;
         StatusMessage = string.Empty;
+        LogSummaryLabel = _logExportService.LogSummaryLabel;
+        LogStatusMessage = string.Empty;
+    }
+
+    public override void OnAppearing()
+    {
+        LogSummaryLabel = _logExportService.LogSummaryLabel;
     }
 
     [RelayCommand]
@@ -86,5 +111,40 @@ public partial class SettingsViewModel : BaseViewModel
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private async Task ExportLogsAsync()
+    {
+        if (IsBusy)
+            return;
+
+        IsBusy = true;
+        try
+        {
+            var result = await _logExportService.ExportLogsAsync();
+            LogSummaryLabel = _logExportService.LogSummaryLabel;
+            if (!result.Cancelled)
+            {
+                LogStatusMessage = result.Message;
+                HasLogStatusMessage = true;
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void ClearLogs()
+    {
+        if (IsBusy)
+            return;
+
+        var result = _logExportService.ClearLogs();
+        LogSummaryLabel = _logExportService.LogSummaryLabel;
+        LogStatusMessage = result.Message;
+        HasLogStatusMessage = true;
     }
 }

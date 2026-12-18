@@ -20,22 +20,15 @@ public partial class AppHeaderBar : ContentView
         set => SetValue(DateTextProperty, value);
     }
 
+    public event EventHandler? MenuRequested;
+
     public AppHeaderBar()
     {
         InitializeComponent();
     }
 
-    private async void OnMenuTapped(object? sender, TappedEventArgs e)
+    private void OnMenuTapped(object? sender, TappedEventArgs e)
     {
-        if (Shell.Current is null)
-        {
-            return;
-        }
-
-        var choice = await Shell.Current.DisplayActionSheetAsync(null, "Cancel", null, "Settings");
-        if (choice == "Settings")
-        {
-            await Shell.Current.GoToAsync("settings");
-        }
+        MenuRequested?.Invoke(this, EventArgs.Empty);
     }
 }

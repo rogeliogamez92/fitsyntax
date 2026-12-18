@@ -90,6 +90,7 @@ internal static class WorkoutSeedData
     public static void Populate(WorkoutStore store)
     {
         var primary = DefaultRoutines[0];
+        var primaryCategories = GetDistinctExerciseCategories(primary);
         store.RecommendedRoutine = new Routine
         {
             Id = "rec-1",
@@ -99,13 +100,15 @@ internal static class WorkoutSeedData
             IconGlyph = primary.IconGlyph,
             LastDoneLabel = primary.LastDoneLabel,
             Category = primary.Category,
-            ExerciseCount = primary.Exercises.Length
+            ExerciseCount = primary.Exercises.Length,
+            ExerciseCategories = [.. primaryCategories]
         };
 
         // Today — Choose Workout (By Split) & Library — Routines
         foreach (var routine in DefaultRoutines)
         {
             var subtitle = $"{routine.Exercises.Length} Exercises";
+            var exerciseCategories = GetDistinctExerciseCategories(routine);
             store.SplitRoutines.Add(new Routine
             {
                 Id = routine.Id,
@@ -115,7 +118,8 @@ internal static class WorkoutSeedData
                 IconGlyph = routine.IconGlyph,
                 LastDoneLabel = routine.LastDoneLabel,
                 Category = routine.Category,
-                ExerciseCount = routine.Exercises.Length
+                ExerciseCount = routine.Exercises.Length,
+                ExerciseCategories = [.. exerciseCategories]
             });
 
             store.LibraryRoutines.Add(new Routine
@@ -127,7 +131,8 @@ internal static class WorkoutSeedData
                 IconGlyph = routine.IconGlyph,
                 LastDoneLabel = routine.LastDoneLabel,
                 Category = routine.Category,
-                ExerciseCount = routine.Exercises.Length
+                ExerciseCount = routine.Exercises.Length,
+                ExerciseCategories = [.. exerciseCategories]
             });
         }
 
@@ -232,7 +237,6 @@ internal static class WorkoutSeedData
                 CategoryLabel = ex.MuscleGroup.ToUpperInvariant(),
                 AccentColorHex = ex.AccentColorHex,
                 IconGlyph = ex.IconGlyph,
-                Status = i == 0 ? ExerciseStatus.InProgress : ExerciseStatus.Upcoming,
                 LastDoneLabel = ex.LastDoneLabel,
                 PrLabel = FormatPrLabel(ex.WeightLb, ex.SetReps.Max()),
                 Sets = sets
@@ -241,6 +245,20 @@ internal static class WorkoutSeedData
 
         return result;
     }
+
+    public static IReadOnlyList<string> GetExerciseCategoriesForRoutine(string routineName)
+    {
+        var template = DefaultRoutines.FirstOrDefault(r =>
+            r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase));
+
+        return template is null ? [] : GetDistinctExerciseCategories(template);
+    }
+
+    private static List<string> GetDistinctExerciseCategories(RoutineTemplate routine) =>
+        routine.Exercises
+            .Select(e => e.MuscleGroup)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
     private static string FormatPrevSummary(double weightLb, int reps) =>
         weightLb == 0 ? $"BW × {reps}" : $"{weightLb:0.##} × {reps}";

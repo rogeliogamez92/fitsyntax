@@ -16,14 +16,6 @@
                SubPageSubtitle="{Binding RoutineSubtitle}"
                BackCommand="{Binding GoBackCommand}">
 
-    <base:BasePage.FooterContent>
-        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <Button Text="Next Exercise  →"
-                    Style="{StaticResource PillButton}"
-                    Command="{Binding NextExerciseCommand}" />
-        </Grid>
-    </base:BasePage.FooterContent>
-
     <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
 
         <!-- Last & PR Strip -->
@@ -34,12 +26,10 @@
                     <Label Text="LAST:" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
                     <Label Text="{Binding LastDoneLabel}" Style="{StaticResource MonoLabelMd}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
-                <Border Grid.Column="1" Style="{StaticResource BadgePill}">
-                    <HorizontalStackLayout Spacing="{StaticResource SpaceXs}">
-                        <Label Text="{x:Static res:Icons.Trophy}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Success}" />
-                        <Label Text="{Binding PrLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Success}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
+                <HorizontalStackLayout Grid.Column="1" Spacing="{StaticResource SpaceXs}" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.Trophy}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Success}" />
+                    <Label Text="{Binding PrLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Success}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
             </Grid>
         </Border>
 
@@ -98,14 +88,14 @@
                                     <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
                                         <Ellipse Fill="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Dot}"
                                                  WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
-                                        <Label Text="{Binding SetNumber}" FontFamily="JetBrainsMonoBold" FontSize="13"
+                                        <Label Text="{Binding SetNumber}" FontFamily="JetBrainsMonoBold" FontSize="16"
                                                TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}" />
                                     </HorizontalStackLayout>
-                                    <Label Grid.Column="1" Text="{Binding PrevSummary}" Style="{StaticResource MonoLabelSm}" VerticalOptions="Center" />
-                                    <Label Grid.Column="2" Text="{Binding WeightDisplay}" FontFamily="JetBrainsMonoBold" FontSize="13"
+                                    <Label Grid.Column="1" Text="{Binding PrevSummary}" Style="{StaticResource MonoLabelSm}" FontSize="14" VerticalOptions="Center" />
+                                    <Label Grid.Column="2" Text="{Binding WeightDisplay}" FontFamily="JetBrainsMonoBold" FontSize="16"
                                            TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}"
                                            HorizontalTextAlignment="Center" VerticalOptions="Center" />
-                                    <Label Grid.Column="3" Text="{Binding Reps}" FontFamily="JetBrainsMonoBold" FontSize="13"
+                                    <Label Grid.Column="3" Text="{Binding Reps}" FontFamily="JetBrainsMonoBold" FontSize="16"
                                            TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}"
                                            HorizontalTextAlignment="End" VerticalOptions="Center" />
                                 </Grid>
@@ -116,10 +106,38 @@
             </VerticalStackLayout>
         </Border>
 
-        <!-- Add Set Button -->
-        <Button Text="+  Add Set"
-                Style="{StaticResource SecondaryButton}"
-                Command="{Binding AddSetCommand}" />
+        <!-- Action Buttons -->
+        <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
+            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NextSetCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.CheckCircle}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                    <Label Text="Next Set" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddSetCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                    <Label Text="Add Set" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NextExerciseCommand}" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="{x:Static res:Icons.ChevronRight}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
+                    <Label Text="Next Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </VerticalStackLayout>
 
     </VerticalStackLayout>
 </base:BasePage>

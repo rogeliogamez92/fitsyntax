@@ -15,7 +15,6 @@
 
             <converters:HexToColorConverter x:Key="HexToColorConverter" />
             <converters:SetStateToColorsConverter x:Key="SetStateToColorsConverter" />
-            <converters:ExerciseStatusConverter x:Key="ExerciseStatusConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

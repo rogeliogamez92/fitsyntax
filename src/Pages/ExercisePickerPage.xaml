@@ -27,6 +27,7 @@
     </base:BasePage.FooterContent>
 
     <CollectionView ItemsSource="{Binding FilteredItems}"
+                    ItemSizingStrategy="MeasureFirstItem"
                     SelectionMode="None"
                     Margin="16,0,16,0">
         <CollectionView.ItemsLayout>

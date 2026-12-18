@@ -22,8 +22,8 @@
 
     <!-- Text Hierarchy -->
     <Color x:Key="TextPrimary">#F8FAFC</Color>
-    <Color x:Key="TextSecondary">#94A3B8</Color>
-    <Color x:Key="TextMuted">#64748B</Color>
+    <Color x:Key="TextSecondary">#CBD5E1</Color>
+    <Color x:Key="TextMuted">#94A3B8</Color>
 
     <!-- Brand & Actions -->
     <Color x:Key="Primary">#89B4FA</Color>

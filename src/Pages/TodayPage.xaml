@@ -13,9 +13,6 @@
 
     <VerticalStackLayout Padding="16,12,16,32" Spacing="{StaticResource SpaceXl}">
 
-        <!-- Hero Header -->
-        <Label Text="Recommended for today" Style="{StaticResource HeadlineLg}" />
-
         <!-- Recommended Split Card -->
         <Border Style="{StaticResource KineticCard}" Padding="{StaticResource HeroCardPadding}">
             <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
@@ -72,8 +69,8 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
 
-            <!-- By Muscle List -->
-            <VerticalStackLayout IsVisible="{Binding IsByMuscle}" Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding MuscleGroups}">
+            <!-- By Muscle List (lazily populated on first toggle to keep cold start light) -->
+            <VerticalStackLayout IsVisible="{Binding IsByMuscle}" Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding VisibleMuscleGroups}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:MuscleGroup">
                         <controls:KineticListCard

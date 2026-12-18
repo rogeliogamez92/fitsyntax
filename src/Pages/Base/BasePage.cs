@@ -1,6 +1,9 @@
 using System.Windows.Input;
 using FitSyntax.Controls;
+using FitSyntax.Services;
 using FitSyntax.ViewModels;
+using Microsoft.Extensions.Logging;
+using Microsoft.Maui.Controls.Shapes;
 
 namespace FitSyntax.Pages.Base;
 
@@ -90,14 +93,39 @@ public class BasePage : ContentPage
         set => SetValue(UseScrollViewProperty, value);
     }
 
+    private bool _templateApplied;
+    private Grid? _menuOverlay;
+
     public BasePage()
     {
         Shell.SetNavBarIsVisible(this, false);
-        ApplyShellTemplate();
+    }
+
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        if (propertyName == nameof(Content) && !_templateApplied)
+        {
+            ApplyShellTemplate();
+        }
+    }
+
+    protected override void OnParentSet()
+    {
+        base.OnParentSet();
+        if (Parent != null && !_templateApplied)
+        {
+            ApplyShellTemplate();
+        }
     }
 
     protected override void OnAppearing()
     {
+        if (!_templateApplied)
+        {
+            ApplyShellTemplate();
+        }
+
         base.OnAppearing();
 #if WINDOWS
         AttachWindowsNavHandler();
@@ -108,6 +136,8 @@ public class BasePage : ContentPage
 
     protected override void OnDisappearing()
     {
+        if (_menuOverlay != null)
+            _menuOverlay.IsVisible = false;
 #if WINDOWS
         DetachWindowsNavHandler();
 #endif
@@ -118,15 +148,21 @@ public class BasePage : ContentPage
 
     private static void OnLayoutPropertyChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        if (bindable is BasePage page)
+        if (bindable is BasePage page && page._templateApplied)
             page.ApplyShellTemplate();
     }
 
     private void ApplyShellTemplate()
     {
+        _templateApplied = true;
         var useScroll = UseScrollView;
         var useSubHeader = UseSubPageHeader;
         var customHeader = HeaderContent;
+
+        if (IPlatformApplication.Current?.Services.GetService<ILogger<BasePage>>() is { } logger)
+        {
+            PerfLog.PageTemplateBuilt(logger, GetType().Name, useSubHeader, useScroll);
+        }
 
         ControlTemplate = new ControlTemplate(() =>
         {
@@ -163,6 +199,11 @@ public class BasePage : ContentPage
                 var appHeader = new AppHeaderBar();
                 appHeader.SetBinding(AppHeaderBar.ShowDateProperty, new Binding(nameof(ShowDate), source: RelativeBindingSource.TemplatedParent));
                 appHeader.SetBinding(AppHeaderBar.DateTextProperty, new Binding(nameof(DateText), source: RelativeBindingSource.TemplatedParent));
+                appHeader.MenuRequested += (_, _) =>
+                {
+                    if (_menuOverlay != null)
+                        _menuOverlay.IsVisible = !_menuOverlay.IsVisible;
+                };
                 headerView = appHeader;
             }
 
@@ -199,8 +240,88 @@ public class BasePage : ContentPage
             }
 #endif
 
+            if (!useSubHeader && customHeader == null)
+            {
+                _menuOverlay = CreateHeaderContextMenuOverlay();
+                Grid.SetRowSpan(_menuOverlay, 4);
+                rootGrid.Add(_menuOverlay, 0, 0);
+            }
+            else
+            {
+                _menuOverlay = null;
+            }
+
             return rootGrid;
         });
+    }
+
+    private Grid CreateHeaderContextMenuOverlay()
+    {
+        var overlay = new Grid
+        {
+            IsVisible = false,
+            BackgroundColor = Colors.Transparent,
+            ZIndex = 100
+        };
+
+        var dismissTap = new TapGestureRecognizer();
+        dismissTap.Tapped += (_, _) => overlay.IsVisible = false;
+        overlay.GestureRecognizers.Add(dismissTap);
+
+        var settingsLabel = new Label
+        {
+            Text = "Settings",
+            FontFamily = "SpaceGroteskMedium",
+            FontSize = 14,
+            VerticalOptions = LayoutOptions.Center
+        };
+        settingsLabel.SetDynamicResource(Label.TextColorProperty, "TextPrimary");
+
+        var settingsItem = new Border
+        {
+            BackgroundColor = Colors.Transparent,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 6 },
+            Padding = new Thickness(12, 10),
+            Content = settingsLabel
+        };
+
+        var settingsTap = new TapGestureRecognizer();
+        settingsTap.Tapped += async (_, _) =>
+        {
+            overlay.IsVisible = false;
+            if (Shell.Current != null)
+                await Shell.Current.GoToAsync("settings");
+        };
+        settingsItem.GestureRecognizers.Add(settingsTap);
+
+        var menuCard = new Border
+        {
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Start,
+            Margin = new Thickness(0, 52, 16, 0),
+            MinimumWidthRequest = 160,
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            Padding = new Thickness(4),
+            Shadow = new Shadow
+            {
+                Brush = Brush.Black,
+                Offset = new Point(0, 6),
+                Radius = 16,
+                Opacity = 0.35f
+            },
+            Content = new VerticalStackLayout
+            {
+                Spacing = 2,
+                Children = { settingsItem }
+            }
+        };
+        menuCard.SetDynamicResource(Border.BackgroundColorProperty, "SurfaceElevated");
+        menuCard.SetDynamicResource(Border.StrokeProperty, "BorderDefault");
+
+        overlay.Add(menuCard);
+        return overlay;
     }
 
 #if WINDOWS
@@ -233,7 +354,7 @@ public class BasePage : ContentPage
             ("//start", "Start", FitSyntax.Resources.Icons.Flame),
             ("//live", "Live Log", FitSyntax.Resources.Icons.Dumbbell),
             ("//history", "History", FitSyntax.Resources.Icons.History),
-            ("//library", "Library", FitSyntax.Resources.Icons.Folder),
+            ("//library", "Library", FitSyntax.Resources.Icons.List),
         };
 
         var barGrid = new Grid

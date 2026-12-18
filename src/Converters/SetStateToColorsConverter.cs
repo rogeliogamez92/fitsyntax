@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using FitSyntax.Models;
 using FitSyntax.Services;
@@ -6,6 +7,7 @@ namespace FitSyntax.Converters;
 
 public class SetStateToColorsConverter : IValueConverter
 {
+    private static readonly ConcurrentDictionary<Color, SolidColorBrush> BrushCache = new();
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         Color color;
@@ -45,7 +47,7 @@ public class SetStateToColorsConverter : IValueConverter
         }
 
         return typeof(Brush).IsAssignableFrom(targetType)
-            ? new SolidColorBrush(color)
+            ? BrushCache.GetOrAdd(color, static c => new SolidColorBrush(c))
             : color;
     }
 
