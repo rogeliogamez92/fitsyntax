@@ -18,35 +18,22 @@
 
     <base:BasePage.FooterContent>
         <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding CreateCustomExerciseCommand}" />
-                </Border.GestureRecognizers>
-                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
-                    <Label Text="Create Custom Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Border>
+            <controls:KineticButton IconGlyph="{x:Static res:Icons.Add}"
+                                    Text="Create Custom Exercise"
+                                    Command="{Binding CreateCustomExerciseCommand}" />
         </Grid>
     </base:BasePage.FooterContent>
 
-    <CollectionView ItemsSource="{Binding FilteredItems}"
-                    ItemSizingStrategy="MeasureFirstItem"
-                    SelectionMode="None"
-                    Margin="16,0,16,0">
-        <CollectionView.ItemsLayout>
-            <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
-        </CollectionView.ItemsLayout>
+    <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
+        <!-- Search -->
+        <Border Grid.Row="0" Style="{StaticResource SearchBorder}">
+            <Entry Style="{StaticResource SearchEntry}"
+                   Placeholder="Search exercises..."
+                   Text="{Binding SearchQuery, Mode=TwoWay}" />
+        </Border>
 
-        <CollectionView.Header>
-            <VerticalStackLayout Padding="0,4,0,10" Spacing="{StaticResource SpaceMd}">
-                <!-- Search -->
-                <Border Style="{StaticResource SearchBorder}">
-                    <Entry Style="{StaticResource SearchEntry}"
-                           Placeholder="Search exercises..."
-                           Text="{Binding SearchQuery, Mode=TwoWay}" />
-                </Border>
-
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="0,0,0,16" Spacing="{StaticResource SpaceMd}">
                 <!-- Category Filter Chips -->
                 <controls:FilterChipBar ItemsSource="{Binding Categories}"
                                         SelectedItem="{Binding SelectedCategory}" />
@@ -55,25 +42,25 @@
                 <controls:SectionHeader Title="Exercises"
                                         Subtitle="· Tap to add to workout"
                                         BadgeText="{Binding TotalCountLabel}" />
+
+                <!-- Items List (exact same VerticalStackLayout + SpaceSm as Start & Live Log) -->
+                <VerticalStackLayout Spacing="{StaticResource SpaceSm}"
+                                     BindableLayout.ItemsSource="{Binding FilteredItems}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:ExerciseCatalogItem">
+                            <controls:KineticListCard
+                                AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                IconGlyph="{Binding IconGlyph}"
+                                Title="{Binding Name}"
+                                Subtitle="{Binding Subtitle}"
+                                MetaText="{Binding LastDoneLabel}"
+                                MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                TapCommand="{Binding SelectExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:ExercisePickerViewModel}}, x:DataType=vm:ExercisePickerViewModel}"
+                                TapCommandParameter="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
-        </CollectionView.Header>
-
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="models:ExerciseCatalogItem">
-                <controls:KineticListCard
-                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                    IconGlyph="{Binding IconGlyph}"
-                    Title="{Binding Name}"
-                    Subtitle="{Binding Subtitle}"
-                    MetaText="{Binding LastDoneLabel}"
-                    MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                    TapCommand="{Binding SelectExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:ExercisePickerViewModel}}, x:DataType=vm:ExercisePickerViewModel}"
-                    TapCommandParameter="{Binding .}" />
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-
-        <CollectionView.Footer>
-            <BoxView HeightRequest="16" Color="Transparent" />
-        </CollectionView.Footer>
-    </CollectionView>
+        </ScrollView>
+    </Grid>
 </base:BasePage>

@@ -21,6 +21,11 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
 
     public ObservableCollection<string> SwapRoutineOptions { get; } = new();
 
+    public bool HasActiveSession => _store.HasActiveSession;
+    public bool HasNoActiveSession => !_store.HasActiveSession;
+    public bool CanSaveAsRoutine => _store.HasActiveSession && _store.HasModifiedExercises && _store.ActiveExercises.Count > 0;
+    public string RoutineSheetTitle => _store.HasActiveSession ? "Swap Routine" : "Start Routine";
+
     public string TodayDateLabel => _store.TodayDateLabel;
     public string ActiveRoutineTitle => _store.ActiveRoutineTitle;
     public ObservableCollection<ActiveExercise> ActiveExercises => _store.ActiveExercises;
@@ -42,8 +47,7 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
             _isSubscribed = true;
         }
 
-        UpdateExerciseCount();
-        OnPropertyChanged(nameof(ActiveRoutineTitle));
+        NotifySessionStateChanged();
     }
 
     public override void OnDisappearing()
@@ -62,13 +66,29 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
 
     private void OnActiveExercisesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        UpdateExerciseCount();
+        NotifySessionStateChanged();
     }
 
     private void OnStorePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(IWorkoutStore.ActiveRoutineTitle))
-            OnPropertyChanged(nameof(ActiveRoutineTitle));
+        if (e.PropertyName is nameof(IWorkoutStore.ActiveRoutineTitle)
+            or nameof(IWorkoutStore.HasActiveSession)
+            or nameof(IWorkoutStore.HasModifiedExercises)
+            or null
+            or "")
+        {
+            NotifySessionStateChanged();
+        }
+    }
+
+    private void NotifySessionStateChanged()
+    {
+        OnPropertyChanged(nameof(ActiveRoutineTitle));
+        OnPropertyChanged(nameof(HasActiveSession));
+        OnPropertyChanged(nameof(HasNoActiveSession));
+        OnPropertyChanged(nameof(CanSaveAsRoutine));
+        OnPropertyChanged(nameof(RoutineSheetTitle));
+        UpdateExerciseCount();
     }
 
     private void UpdateExerciseCount()
@@ -88,6 +108,69 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     private async Task AddExerciseAsync()
     {
         await NavigateToAsync("exercise-picker");
+    }
+
+    [RelayCommand]
+    private async Task RenameRoutineAsync()
+    {
+        var newName = await DisplayPromptAsync(
+            "Rename Workout",
+            "Enter a new name for this workout:",
+            "Rename",
+            "Cancel",
+            ActiveRoutineTitle);
+
+        if (!string.IsNullOrWhiteSpace(newName))
+            _store.RenameActiveRoutine(newName);
+    }
+
+    [RelayCommand]
+    private async Task SaveAsRoutineAsync()
+    {
+        if (!CanSaveAsRoutine)
+            return;
+
+        var name = await DisplayPromptAsync(
+            "Save as Routine",
+            "Save this modified exercise list as a routine:",
+            "Save",
+            "Cancel",
+            ActiveRoutineTitle);
+
+        if (!string.IsNullOrWhiteSpace(name))
+            _store.SaveActiveAsNewRoutine(name);
+    }
+
+    [RelayCommand]
+    private async Task DeleteCurrentRoutineAsync()
+    {
+        if (!HasActiveSession)
+            return;
+
+        var confirmed = await DisplayAlertAsync(
+            "Delete Routine",
+            $"Discard \"{ActiveRoutineTitle}\" and clear the current session?",
+            "Delete",
+            "Cancel");
+
+        if (confirmed)
+            _store.ClearActiveSession();
+    }
+
+    [RelayCommand]
+    private async Task DeleteExerciseAsync(ActiveExercise? exercise)
+    {
+        if (exercise == null)
+            return;
+
+        var confirmed = await DisplayAlertAsync(
+            "Delete Exercise",
+            $"Remove \"{exercise.Name}\" from this workout?",
+            "Delete",
+            "Cancel");
+
+        if (confirmed)
+            _store.RemoveExerciseFromSession(exercise);
     }
 
     [RelayCommand]
@@ -113,11 +196,23 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     }
 
     [RelayCommand]
-    private void SelectSwapRoutine(string? routineName)
+    private async Task SelectSwapRoutineAsync(string? routineName)
     {
         IsSwapSheetOpen = false;
         if (string.IsNullOrWhiteSpace(routineName))
             return;
+
+        if (_store.HasActiveSession)
+        {
+            var confirmed = await DisplayAlertAsync(
+                "Swap Routine",
+                $"Switch to \"{routineName}\"? Your current active session will be replaced.",
+                "Swap",
+                "Cancel");
+
+            if (!confirmed)
+                return;
+        }
 
         _store.StartRoutine(routineName);
     }

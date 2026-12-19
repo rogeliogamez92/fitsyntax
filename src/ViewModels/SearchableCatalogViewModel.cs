@@ -13,10 +13,10 @@ public abstract partial class SearchableCatalogViewModel<TItem> : BaseViewModel,
     private readonly bool _isInitializing;
 
     public IReadOnlyList<string> Categories { get; } =
-        ["All", "Push", "Pull", "Legs", "Shoulders", "Upper", "Arms", "Cardio"];
+        ["Chest", "Back", "Legs", "Shoulders", "Biceps", "Triceps", "Kettlebell"];
 
     [ObservableProperty]
-    public partial string SelectedCategory { get; set; }
+    public partial string? SelectedCategory { get; set; }
 
     [ObservableProperty]
     public partial string SearchQuery { get; set; }
@@ -30,7 +30,7 @@ public abstract partial class SearchableCatalogViewModel<TItem> : BaseViewModel,
     protected SearchableCatalogViewModel()
     {
         _isInitializing = true;
-        SelectedCategory = "All";
+        SelectedCategory = null;
         SearchQuery = string.Empty;
         TotalCountLabel = string.Empty;
         FilteredItems = Array.Empty<TItem>();
@@ -39,7 +39,7 @@ public abstract partial class SearchableCatalogViewModel<TItem> : BaseViewModel,
 
     protected abstract IEnumerable<TItem> GetSourceItems();
 
-    partial void OnSelectedCategoryChanged(string value)
+    partial void OnSelectedCategoryChanged(string? value)
     {
         if (_isInitializing) return;
         RefreshFilteredItems();
@@ -55,7 +55,7 @@ public abstract partial class SearchableCatalogViewModel<TItem> : BaseViewModel,
     {
         var sw = Stopwatch.StartNew();
         var query = SearchQuery?.Trim() ?? string.Empty;
-        var category = SelectedCategory ?? "All";
+        var category = SelectedCategory;
 
         var list = GetSourceItems()
             .Where(item =>
@@ -72,13 +72,13 @@ public abstract partial class SearchableCatalogViewModel<TItem> : BaseViewModel,
 
         if (IPlatformApplication.Current?.Services.GetService<ILogger<SearchableCatalogViewModel<TItem>>>() is { } logger)
         {
-            PerfLog.CatalogFiltered(logger, GetType().Name, sw.Elapsed.TotalMilliseconds, query, category, list.Count);
+            PerfLog.CatalogFiltered(logger, GetType().Name, sw.Elapsed.TotalMilliseconds, query, category ?? "All", list.Count);
         }
     }
 
-    protected virtual bool MatchesCategory(TItem item, string filterCategory)
+    protected virtual bool MatchesCategory(TItem item, string? filterCategory)
     {
-        if (filterCategory.Equals("All", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(filterCategory))
             return true;
 
         if (CategoryMatchesFilter(item.Category, filterCategory))
@@ -104,26 +104,12 @@ public abstract partial class SearchableCatalogViewModel<TItem> : BaseViewModel,
         if (itemCategory.Equals(filterCategory, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        return filterCategory.ToLowerInvariant() switch
-        {
-            "push" => itemCategory.Equals("Chest", StringComparison.OrdinalIgnoreCase)
-                   || itemCategory.Equals("Triceps", StringComparison.OrdinalIgnoreCase)
-                   || itemCategory.Equals("Shoulders", StringComparison.OrdinalIgnoreCase),
-            "pull" => itemCategory.Equals("Back", StringComparison.OrdinalIgnoreCase)
-                   || itemCategory.Equals("Biceps", StringComparison.OrdinalIgnoreCase),
-            "arms" => itemCategory.Equals("Triceps", StringComparison.OrdinalIgnoreCase)
-                   || itemCategory.Equals("Biceps", StringComparison.OrdinalIgnoreCase),
-            "upper" => itemCategory.Equals("Chest", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Back", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Shoulders", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Triceps", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Biceps", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Arms", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Push", StringComparison.OrdinalIgnoreCase)
-                    || itemCategory.Equals("Pull", StringComparison.OrdinalIgnoreCase),
-            "cardio" => itemCategory.Equals("Kettlebell", StringComparison.OrdinalIgnoreCase),
-            _ => false
-        };
+        if (itemCategory.Equals("Arms", StringComparison.OrdinalIgnoreCase) &&
+            (filterCategory.Equals("Biceps", StringComparison.OrdinalIgnoreCase) ||
+             filterCategory.Equals("Triceps", StringComparison.OrdinalIgnoreCase)))
+            return true;
+
+        return false;
     }
 
     private void DebounceSearch()

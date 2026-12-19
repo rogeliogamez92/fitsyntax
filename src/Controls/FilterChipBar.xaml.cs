@@ -69,8 +69,9 @@ public partial class FilterChipBar : ContentView
             };
             btn.Clicked += (_, _) =>
             {
-                SelectedItem = text;
-                SelectionChangedCommand?.Execute(text);
+                var next = string.Equals(SelectedItem, text, StringComparison.OrdinalIgnoreCase) ? null : text;
+                SelectedItem = next;
+                SelectionChangedCommand?.Execute(next);
             };
             ChipsStack.Children.Add(btn);
         }
@@ -84,10 +85,25 @@ public partial class FilterChipBar : ContentView
         {
             if (child is Button btn)
             {
-                bool active = string.Equals(btn.Text, SelectedItem, StringComparison.OrdinalIgnoreCase);
-                btn.SetDynamicResource(Button.BackgroundColorProperty, active ? "SurfaceIconBox" : "SurfaceElevated");
-                btn.SetDynamicResource(Button.TextColorProperty, active ? "TextPrimary" : "TextSecondary");
-                btn.FontFamily = active ? "SpaceGroteskBold" : "SpaceGroteskSemiBold";
+                bool active = !string.IsNullOrWhiteSpace(SelectedItem)
+                    && string.Equals(btn.Text, SelectedItem, StringComparison.OrdinalIgnoreCase);
+
+                if (active)
+                {
+                    btn.SetDynamicResource(Button.BackgroundColorProperty, "Primary");
+                    btn.SetDynamicResource(Button.TextColorProperty, "OnPrimary");
+                    btn.SetDynamicResource(Button.BorderColorProperty, "Primary");
+                    btn.BorderWidth = 1;
+                    btn.FontFamily = "SpaceGroteskBold";
+                }
+                else
+                {
+                    btn.SetDynamicResource(Button.BackgroundColorProperty, "SurfaceElevated");
+                    btn.SetDynamicResource(Button.TextColorProperty, "TextSecondary");
+                    btn.SetDynamicResource(Button.BorderColorProperty, "BorderDefault");
+                    btn.BorderWidth = 1;
+                    btn.FontFamily = "SpaceGroteskSemiBold";
+                }
             }
         }
     }

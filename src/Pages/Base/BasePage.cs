@@ -28,6 +28,12 @@ public class BasePage : ContentPage
     public static readonly BindableProperty BackCommandProperty =
         BindableProperty.Create(nameof(BackCommand), typeof(ICommand), typeof(BasePage));
 
+    public static readonly BindableProperty ShowSubPageMenuProperty =
+        BindableProperty.Create(nameof(ShowSubPageMenu), typeof(bool), typeof(BasePage), false);
+
+    public static readonly BindableProperty SubPageMenuCommandProperty =
+        BindableProperty.Create(nameof(SubPageMenuCommand), typeof(ICommand), typeof(BasePage));
+
     public static readonly BindableProperty HeaderContentProperty =
         BindableProperty.Create(nameof(HeaderContent), typeof(View), typeof(BasePage), null,
             propertyChanged: OnLayoutPropertyChanged);
@@ -73,6 +79,18 @@ public class BasePage : ContentPage
     {
         get => (ICommand?)GetValue(BackCommandProperty);
         set => SetValue(BackCommandProperty, value);
+    }
+
+    public bool ShowSubPageMenu
+    {
+        get => (bool)GetValue(ShowSubPageMenuProperty);
+        set => SetValue(ShowSubPageMenuProperty, value);
+    }
+
+    public ICommand? SubPageMenuCommand
+    {
+        get => (ICommand?)GetValue(SubPageMenuCommandProperty);
+        set => SetValue(SubPageMenuCommandProperty, value);
     }
 
     public View? HeaderContent
@@ -267,6 +285,8 @@ public class BasePage : ContentPage
                 subHeader.SetBinding(SubPageHeaderBar.TitleProperty, new Binding(nameof(SubPageTitle), source: RelativeBindingSource.TemplatedParent));
                 subHeader.SetBinding(SubPageHeaderBar.SubtitleProperty, new Binding(nameof(SubPageSubtitle), source: RelativeBindingSource.TemplatedParent));
                 subHeader.SetBinding(SubPageHeaderBar.BackCommandProperty, new Binding(nameof(BackCommand), source: RelativeBindingSource.TemplatedParent));
+                subHeader.SetBinding(SubPageHeaderBar.ShowMenuProperty, new Binding(nameof(ShowSubPageMenu), source: RelativeBindingSource.TemplatedParent));
+                subHeader.SetBinding(SubPageHeaderBar.MenuCommandProperty, new Binding(nameof(SubPageMenuCommand), source: RelativeBindingSource.TemplatedParent));
                 headerView = subHeader;
             }
             else
@@ -442,7 +462,7 @@ public class BasePage : ContentPage
         {
             VerticalOptions = LayoutOptions.Center,
             HorizontalOptions = LayoutOptions.Fill,
-            StrokeThickness = 1,
+            StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
             Padding = new Thickness(18),
             Shadow = new Shadow
@@ -459,7 +479,6 @@ public class BasePage : ContentPage
             }
         };
         card.SetDynamicResource(Border.BackgroundColorProperty, "SurfaceElevated");
-        card.SetDynamicResource(Border.StrokeProperty, "BorderFocus");
 
         // Swallow taps on the card so they don't dismiss via the backdrop
         card.GestureRecognizers.Add(new TapGestureRecognizer());
@@ -514,7 +533,7 @@ public class BasePage : ContentPage
             VerticalOptions = LayoutOptions.Start,
             Margin = new Thickness(0, 52, 16, 0),
             MinimumWidthRequest = 160,
-            StrokeThickness = 1,
+            StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = 10 },
             Padding = new Thickness(4),
             Shadow = new Shadow
@@ -531,7 +550,6 @@ public class BasePage : ContentPage
             }
         };
         menuCard.SetDynamicResource(Border.BackgroundColorProperty, "SurfaceElevated");
-        menuCard.SetDynamicResource(Border.StrokeProperty, "BorderFocus");
 
         overlay.Add(menuCard);
         return overlay;

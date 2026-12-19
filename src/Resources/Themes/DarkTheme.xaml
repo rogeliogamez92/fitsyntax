@@ -37,7 +37,7 @@
 
     <!-- Split Category Tokens -->
     <Color x:Key="SplitLegs">#4ADE80</Color>
-    <Color x:Key="SplitPull">#60A5FA</Color>
+    <Color x:Key="SplitPull">#2DD4BF</Color>
     <Color x:Key="SplitPosterior">#C084FC</Color>
     <Color x:Key="SplitPush">#FB923C</Color>
     <Color x:Key="SplitArms">#F9E2AF</Color>

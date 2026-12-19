@@ -7,6 +7,8 @@ namespace FitSyntax.Services;
 public interface IWorkoutStore : INotifyPropertyChanged
 {
     string ActiveRoutineTitle { get; set; }
+    bool HasActiveSession { get; }
+    bool HasModifiedExercises { get; }
     string TodayDateLabel { get; }
     Routine RecommendedRoutine { get; }
 
@@ -18,10 +20,16 @@ public interface IWorkoutStore : INotifyPropertyChanged
     ObservableCollection<ExerciseCatalogItem> LibraryExercises { get; }
 
     void StartRoutine(string routineName);
+    void ClearActiveSession();
+    void RenameActiveRoutine(string newName);
+    void RemoveExerciseFromSession(ActiveExercise exercise);
+    Routine SaveActiveAsNewRoutine(string name);
     void FinishWorkout();
-    void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = "\ueb43");
+    void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = "\ue908");
     void AddLibraryRoutine(string name, string category);
     void AddLibraryExercise(string name, string category);
+    IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName);
+    ExerciseCatalogItem? FindCatalogExercise(string exerciseName);
 
     string ExportBackupJson();
     bool TryImportBackupJson(string json, out string? errorMessage);

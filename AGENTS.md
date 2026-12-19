@@ -39,7 +39,12 @@
 - **Phone-height fit (`360 × 780 dp`):** Minimize unnecessary scrolling where content can fit comfortably (e.g., compact 2-column grids or paired secondary CTAs), without artificially stretching sparse screens like Settings.
 - **CTA hierarchy & standardization:** Keep one clear primary blue CTA (`Primary` fill / `OnPrimary` text) per screen, with secondary actions using `KineticCard` / `SecondaryButton`. Make typography and spacing changes through shared tokens/styles (`src/Resources/Styles/Tokens.xaml` and `Styles.xaml`) rather than one-off per-button overrides.
 - **Typography & legibility:** Use `Space Grotesk` for headings, titles, and buttons, and `JetBrains Mono` for numbers, dates, PRs, and set tables; keep micro-labels ≥ `11–12sp` for arm's-length gym legibility.
-- **Overlays on dark surfaces:** Give floating menus/popups a dark backdrop scrim (`#66000000`) and `BorderFocus` stroke so they separate cleanly from dark `KineticCard` backgrounds underneath.
+- **Canonical shared UI primitives:** Always reuse these 4 controls instead of hand-rolling per-screen equivalents:
+  - `KineticButton` (`IsPrimary`, `IconGlyph`, `Text`, `Command`, `CommandParameter`) — single standard `44dp` rounded-10 icon+text CTA button (primary blue fill / `OnPrimary` text vs. `KineticCard` secondary).
+  - `PageTitleBar` (`Title`, `TitleCommand`, `TitleIconGlyph`, `TrailingContent`) — standardized `38dp` root page header row using `HeadlineMd` with top body padding `6` (`PageBodyPadding` / `16,6,16,...`), so titles sit at the exact same Y position and size across all tabs and states.
+  - `EmptyStateCard` (`IconGlyph`, `Title`, `Subtitle`) — centered `SubtleCard` (`Padding="20,24"`, `28sp` `TextMuted` icon, `HeadlineSm` title, optional `CardSubtitle`).
+  - `KineticListCard` (`MinimumHeightRequest="64"`, canonical `42dp` header row, `Padding="12,10"`, `1dp` `BorderDefault`, `SpaceSm` = `8dp` between items) — all list items across Start (including the Recommended hero card via `ExtraContent`), Live Log (including the Swap sheet), History, Library, and Exercise Picker.
+- **Overlays on dark surfaces:** Give floating menus, popups, dialogs, and bottom sheets a dark backdrop scrim (`#66000000` / `#99000000`), elevated surface (`SurfaceElevated`), and soft shadow with `StrokeThickness="0"` (no bright `BorderFocus` border).
 
 ## Subagent Delegation
 

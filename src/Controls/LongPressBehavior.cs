@@ -26,6 +26,7 @@ public class LongPressBehavior : Behavior<View>
 
 #if ANDROID
     private Android.Views.View? _androidView;
+    private Android.Views.GestureDetector? _gestureDetector;
 #elif WINDOWS
     private Microsoft.UI.Xaml.UIElement? _windowsView;
     private CancellationTokenSource? _holdCts;
@@ -78,8 +79,10 @@ public class LongPressBehavior : Behavior<View>
         if (view.Handler?.PlatformView is Android.Views.View androidView)
         {
             _androidView = androidView;
-            _androidView.LongClickable = true;
-            _androidView.LongClick += OnAndroidLongClick;
+            _gestureDetector = new Android.Views.GestureDetector(
+                androidView.Context,
+                new LongPressGestureListener(this));
+            _androidView.Touch += OnAndroidTouch;
         }
 #elif WINDOWS
         if (view.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement uiElement)
@@ -98,8 +101,13 @@ public class LongPressBehavior : Behavior<View>
 #if ANDROID
         if (_androidView != null)
         {
-            _androidView.LongClick -= OnAndroidLongClick;
+            _androidView.Touch -= OnAndroidTouch;
             _androidView = null;
+        }
+        if (_gestureDetector != null)
+        {
+            _gestureDetector.Dispose();
+            _gestureDetector = null;
         }
 #elif WINDOWS
         CancelWindowsHold();
@@ -115,10 +123,52 @@ public class LongPressBehavior : Behavior<View>
     }
 
 #if ANDROID
-    private void OnAndroidLongClick(object? sender, Android.Views.View.LongClickEventArgs e)
+    private void OnAndroidTouch(object? sender, Android.Views.View.TouchEventArgs e)
     {
-        ExecuteCommand();
-        e.Handled = true;
+        if (_gestureDetector != null && e.Event != null)
+        {
+            e.Handled = _gestureDetector.OnTouchEvent(e.Event);
+        }
+    }
+
+    private sealed class LongPressGestureListener(LongPressBehavior owner)
+        : Android.Views.GestureDetector.SimpleOnGestureListener
+    {
+        public override bool OnDown(Android.Views.MotionEvent e) => true;
+
+        public override bool OnSingleTapUp(Android.Views.MotionEvent e)
+        {
+            var handled = false;
+            if (owner._associatedView?.GestureRecognizers != null)
+            {
+                foreach (var tap in owner._associatedView.GestureRecognizers.OfType<TapGestureRecognizer>())
+                {
+                    if (tap.Command?.CanExecute(tap.CommandParameter) == true)
+                    {
+                        tap.Command.Execute(tap.CommandParameter);
+                        handled = true;
+                    }
+                }
+            }
+
+            return handled;
+        }
+
+        public override void OnLongPress(Android.Views.MotionEvent e)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                try
+                {
+                    HapticFeedback.Default.Perform(HapticFeedbackType.LongPress);
+                }
+                catch
+                {
+                }
+
+                owner.ExecuteCommand();
+            });
+        }
     }
 #elif WINDOWS
     private void OnWindowsPointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)

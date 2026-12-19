@@ -72,6 +72,12 @@ internal static class WorkoutSeedData
         ("V-Bar Push Down", "Triceps")
     ];
 
+    private static ExerciseTemplate CreateTemplate(string name, string muscleGroup, int[] setReps)
+    {
+        var visuals = FitNotesSeedLoader.GetExerciseVisuals(name, muscleGroup);
+        return new(name, muscleGroup, 0, setReps, visuals.AccentColorHex, visuals.IconGlyph, "--");
+    }
+
     private static readonly RoutineTemplate[] DefaultRoutines =
     [
         new(
@@ -79,59 +85,59 @@ internal static class WorkoutSeedData
             Name: "Chest & Triceps",
             Category: "Push",
             AccentColorHex: "#FB923C",
-            IconGlyph: Icons.SportsGymnastics,
+            IconGlyph: Icons.MuscleChest,
             LastDoneLabel: "--",
             Exercises:
             [
-                new("Chest Press Machine", "Chest", 0, [10, 10, 10, 10], "#FB923C", Icons.Machine, "--"),
-                new("Seated Machine Fly", "Chest", 0, [10, 10, 10, 10], "#FB923C", Icons.Machine, "--"),
-                new("Incline Dumbbell Bench Press", "Chest", 0, [10, 10, 10, 10], "#FB923C", Icons.Dumbbell, "--"),
-                new("V-Bar Push Down", "Triceps", 0, [10, 10, 10, 10], "#F9E2AF", Icons.Machine, "--"),
-                new("Dumbbell Kick Back", "Triceps", 0, [10, 10, 10, 10], "#F9E2AF", Icons.Dumbbell, "--")
+                CreateTemplate("Chest Press Machine", "Chest", [10, 10, 10, 10]),
+                CreateTemplate("Seated Machine Fly", "Chest", [10, 10, 10, 10]),
+                CreateTemplate("Incline Dumbbell Bench Press", "Chest", [10, 10, 10, 10]),
+                CreateTemplate("V-Bar Push Down", "Triceps", [10, 10, 10, 10]),
+                CreateTemplate("Dumbbell Kick Back", "Triceps", [10, 10, 10, 10])
             ]),
         new(
             Id: "legs-kettlebell",
             Name: "Legs & Kettlebell",
             Category: "Legs",
-            AccentColorHex: "#C084FC",
-            IconGlyph: Icons.Kettlebell,
+            AccentColorHex: "#4ADE80",
+            IconGlyph: Icons.MuscleLegs,
             LastDoneLabel: "--",
             Exercises:
             [
-                new("Barbell Deadlift", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Barbell, "--"),
-                new("Bulgarian Split Squat", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Bodyweight, "--"),
-                new("Hip Thrust", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Barbell, "--"),
-                new("Kettlebell Swings", "Kettlebell", 0, [15, 15, 15, 15], "#C084FC", Icons.Kettlebell, "--")
+                CreateTemplate("Barbell Deadlift", "Legs", [10, 10, 10, 10]),
+                CreateTemplate("Bulgarian Split Squat", "Legs", [10, 10, 10, 10]),
+                CreateTemplate("Hip Thrust", "Legs", [10, 10, 10, 10]),
+                CreateTemplate("Kettlebell Swings", "Kettlebell", [15, 15, 15, 15])
             ]),
         new(
             Id: "back-biceps",
             Name: "Back & Biceps",
             Category: "Pull",
-            AccentColorHex: "#60A5FA",
-            IconGlyph: Icons.Rowing,
+            AccentColorHex: "#2DD4BF",
+            IconGlyph: Icons.MuscleBack,
             LastDoneLabel: "--",
             Exercises:
             [
-                new("Lat Machine", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Machine, "--"),
-                new("Rear Delt Machine", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Machine, "--"),
-                new("Seated Row Machine", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Rowing, "--"),
-                new("Upright Row", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Barbell, "--"),
-                new("Cable Curl", "Biceps", 0, [10, 10, 10, 10], "#F9E2AF", Icons.Machine, "--")
+                CreateTemplate("Lat Machine", "Back", [10, 10, 10, 10]),
+                CreateTemplate("Rear Delt Machine", "Back", [10, 10, 10, 10]),
+                CreateTemplate("Seated Row Machine", "Back", [10, 10, 10, 10]),
+                CreateTemplate("Upright Row", "Back", [10, 10, 10, 10]),
+                CreateTemplate("Cable Curl", "Biceps", [10, 10, 10, 10])
             ]),
         new(
             Id: "legs-shoulders-back",
             Name: "Legs, Shoulders & Back",
             Category: "Legs",
             AccentColorHex: "#4ADE80",
-            IconGlyph: Icons.Barbell,
+            IconGlyph: Icons.MuscleLegs,
             LastDoneLabel: "--",
             Exercises:
             [
-                new("Barbell Squat", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Barbell, "--"),
-                new("Shoulder Press Machine", "Shoulders", 0, [10, 10, 10, 10], "#C084FC", Icons.Machine, "--"),
-                new("Back Extension", "Back", 0, [10, 10, 10, 10], "#60A5FA", Icons.Bodyweight, "--"),
-                new("Lateral Dumbbell Raise", "Shoulders", 0, [10, 10, 10, 10], "#C084FC", Icons.Dumbbell, "--"),
-                new("Leg Press", "Legs", 0, [10, 10, 10, 10], "#4ADE80", Icons.Machine, "--")
+                CreateTemplate("Barbell Squat", "Legs", [10, 10, 10, 10]),
+                CreateTemplate("Shoulder Press Machine", "Shoulders", [10, 10, 10, 10]),
+                CreateTemplate("Back Extension", "Back", [10, 10, 10, 10]),
+                CreateTemplate("Lateral Dumbbell Raise", "Shoulders", [10, 10, 10, 10]),
+                CreateTemplate("Leg Press", "Legs", [10, 10, 10, 10])
             ])
     ];
 
@@ -143,17 +149,19 @@ internal static class WorkoutSeedData
 
         var primary = DefaultRoutines[0];
         var primaryCategories = GetDistinctExerciseCategories(primary);
+        var primaryVisuals = FitNotesSeedLoader.GetMajorityVisuals(primary.Exercises.Select(e => e.MuscleGroup));
         store.RecommendedRoutine = new Routine
         {
             Id = "rec-1",
             Name = primary.Name,
             Subtitle = $"{primary.Exercises.Length} Exercises • 4 Sets Each",
-            AccentColorHex = primary.AccentColorHex,
-            IconGlyph = primary.IconGlyph,
+            AccentColorHex = primaryVisuals.AccentColorHex,
+            IconGlyph = primaryVisuals.IconGlyph,
             LastDoneLabel = GetRoutineLastDoneLabel(primary, snapshots, today),
             Category = primary.Category,
             ExerciseCount = primary.Exercises.Length,
-            ExerciseCategories = [.. primaryCategories]
+            ExerciseCategories = [.. primaryCategories],
+            ExerciseNames = primary.Exercises.Select(e => e.Name).ToList()
         };
 
         // Today — Choose Workout (By Split) & Library — Routines
@@ -161,6 +169,7 @@ internal static class WorkoutSeedData
         {
             var subtitle = $"{routine.Exercises.Length} Exercises";
             var exerciseCategories = GetDistinctExerciseCategories(routine);
+            var routineVisuals = FitNotesSeedLoader.GetMajorityVisuals(routine.Exercises.Select(e => e.MuscleGroup));
             var lastDone = GetRoutineLastDoneLabel(routine, snapshots, today);
 
             store.SplitRoutines.Add(new Routine
@@ -168,12 +177,13 @@ internal static class WorkoutSeedData
                 Id = routine.Id,
                 Name = routine.Name,
                 Subtitle = subtitle,
-                AccentColorHex = routine.AccentColorHex,
-                IconGlyph = routine.IconGlyph,
+                AccentColorHex = routineVisuals.AccentColorHex,
+                IconGlyph = routineVisuals.IconGlyph,
                 LastDoneLabel = lastDone,
                 Category = routine.Category,
                 ExerciseCount = routine.Exercises.Length,
-                ExerciseCategories = [.. exerciseCategories]
+                ExerciseCategories = [.. exerciseCategories],
+                ExerciseNames = routine.Exercises.Select(e => e.Name).ToList()
             });
 
             store.LibraryRoutines.Add(new Routine
@@ -181,12 +191,13 @@ internal static class WorkoutSeedData
                 Id = $"lib-{routine.Id}",
                 Name = routine.Name,
                 Subtitle = subtitle,
-                AccentColorHex = routine.AccentColorHex,
-                IconGlyph = routine.IconGlyph,
+                AccentColorHex = routineVisuals.AccentColorHex,
+                IconGlyph = routineVisuals.IconGlyph,
                 LastDoneLabel = lastDone,
                 Category = routine.Category,
                 ExerciseCount = routine.Exercises.Length,
-                ExerciseCategories = [.. exerciseCategories]
+                ExerciseCategories = [.. exerciseCategories],
+                ExerciseNames = routine.Exercises.Select(e => e.Name).ToList()
             });
         }
 
@@ -364,12 +375,15 @@ internal static class WorkoutSeedData
         {
             var date = dayGroup.Key;
             var dayRows = dayGroup.OrderBy(r => r.RowOrder).ToList();
-            var distinctCategories = dayRows
-                .Select(r => r.Category)
+            var exerciseCategories = dayRows
+                .GroupBy(r => r.Exercise, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First().Category)
+                .ToList();
+            var distinctCategories = exerciseCategories
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            var (title, accentHex, iconGlyph) = FitNotesSeedLoader.InferWorkoutHeader(distinctCategories);
+            var (title, accentHex, iconGlyph) = FitNotesSeedLoader.InferWorkoutHeader(distinctCategories, exerciseCategories);
             var exercises = new List<ActiveExercise>();
             var dateKey = date.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
 
@@ -507,7 +521,7 @@ internal static class WorkoutSeedData
 
         store.MuscleGroups.Add(new MuscleGroup { Id = "chest", Name = "Chest", Subtitle = "Chest Press Machine, Seated Machine Fly, Incline DB Bench", AccentColorHex = "#FAB387", DaysAgoLabel = LastDone("Chest"), StatusLabel = StatusFor("Chest") });
         store.MuscleGroups.Add(new MuscleGroup { Id = "legs", Name = "Legs", Subtitle = "Barbell Deadlift, Bulgarian Split Squat, Hip Thrust, Squat, Leg Press", AccentColorHex = "#A1DD9C", DaysAgoLabel = LastDone("Legs"), StatusLabel = StatusFor("Legs") });
-        store.MuscleGroups.Add(new MuscleGroup { Id = "back", Name = "Back", Subtitle = "Lat Machine, Rear Delt, Seated Row, Upright Row, Back Extension", AccentColorHex = "#89B4FA", DaysAgoLabel = LastDone("Back"), StatusLabel = StatusFor("Back") });
+        store.MuscleGroups.Add(new MuscleGroup { Id = "back", Name = "Back", Subtitle = "Lat Machine, Rear Delt, Seated Row, Upright Row, Back Extension", AccentColorHex = "#2DD4BF", DaysAgoLabel = LastDone("Back"), StatusLabel = StatusFor("Back") });
         store.MuscleGroups.Add(new MuscleGroup { Id = "shoulders", Name = "Shoulders", Subtitle = "Shoulder Press Machine, Lateral Dumbbell Raise", AccentColorHex = "#D9B9FF", DaysAgoLabel = LastDone("Shoulders"), StatusLabel = StatusFor("Shoulders") });
         store.MuscleGroups.Add(new MuscleGroup { Id = "arms", Name = "Triceps & Biceps", Subtitle = "V-Bar Push Down, Rope Push Down, Kick Back, Cable Curl, Hammer Curl", AccentColorHex = "#F9E2AF", DaysAgoLabel = LastDone("Triceps", "Biceps"), StatusLabel = StatusFor("Triceps", "Biceps") });
         store.MuscleGroups.Add(new MuscleGroup { Id = "kettlebell", Name = "Kettlebell", Subtitle = "Kettlebell Swings", AccentColorHex = "#C084FC", DaysAgoLabel = LastDone("Kettlebell"), StatusLabel = StatusFor("Kettlebell") });

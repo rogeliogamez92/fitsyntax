@@ -23,6 +23,9 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
     [NotifyPropertyChangedFor(nameof(ActiveReps))]
     public partial WorkoutSet? ActiveSet { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsMenuOpen { get; set; }
+
     public string ExerciseName => Exercise?.Name ?? string.Empty;
     public string RoutineSubtitle => _store.ActiveRoutineTitle.ToUpperInvariant();
     public string LastDoneLabel => Exercise?.LastDoneLabel ?? string.Empty;
@@ -197,5 +200,54 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         }
 
         await GoBackAsync();
+    }
+
+    [RelayCommand]
+    private void ToggleMenu() => IsMenuOpen = !IsMenuOpen;
+
+    [RelayCommand]
+    private void CloseMenu() => IsMenuOpen = false;
+
+    [RelayCommand]
+    private void ResetProgress()
+    {
+        IsMenuOpen = false;
+        if (Exercise == null || Exercise.Sets.Count == 0) return;
+
+        for (int i = 0; i < Exercise.Sets.Count; i++)
+        {
+            Exercise.Sets[i].State = i == 0 ? SetState.Active : SetState.Upcoming;
+        }
+
+        ActiveSet = Exercise.Sets[0];
+        _store.SaveLocal();
+    }
+
+    [RelayCommand]
+    private async Task DeleteCurrentExerciseAsync()
+    {
+        IsMenuOpen = false;
+        if (Exercise == null) return;
+
+        var confirm = await DisplayAlertAsync(
+            "Delete Exercise",
+            $"Remove \"{Exercise.Name}\" from this workout?",
+            "Delete",
+            "Cancel");
+
+        if (!confirm) return;
+
+        _store.RemoveExerciseFromSession(Exercise);
+        await GoBackAsync();
+    }
+
+    [RelayCommand]
+    private async Task OpenExerciseHistoryAsync()
+    {
+        if (Exercise is null || string.IsNullOrWhiteSpace(Exercise.Name))
+            return;
+
+        await Shell.Current.GoToAsync(
+            $"exercise-history?exerciseName={Uri.EscapeDataString(Exercise.Name)}&showAddButton=false");
     }
 }

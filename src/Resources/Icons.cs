@@ -31,4 +31,13 @@ public static class Icons
     public const string Barbell = "\ue915";
     public const string Machine = "\ue916";
     public const string Bodyweight = "\ue917";
+    public const string MuscleChest = "\ue918";
+    public const string MuscleBack = "\ue919";
+    public const string MuscleLegs = "\ue91a";
+    public const string MuscleShoulders = "\ue91b";
+    public const string MuscleBiceps = "\ue91c";
+    public const string MuscleTriceps = "\ue91d";
+    public const string Trash = "\ue91e";
+    public const string Edit = "\ue91f";
+    public const string Save = "\ue920";
 }

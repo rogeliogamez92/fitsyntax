@@ -8,6 +8,7 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         Routing.RegisterRoute("exercise-focus", typeof(ExerciseFocusPage));
+        Routing.RegisterRoute("exercise-history", typeof(ExerciseHistoryPage));
         Routing.RegisterRoute("exercise-picker", typeof(ExercisePickerPage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
 #if WINDOWS

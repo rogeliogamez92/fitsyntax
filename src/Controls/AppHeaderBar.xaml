@@ -7,8 +7,13 @@
              x:Name="Root">
 
     <Grid HeightRequest="56" Padding="16,12,16,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" BackgroundColor="{DynamicResource SurfaceBase}">
-        <HorizontalStackLayout Spacing="{StaticResource SpaceSm}" VerticalOptions="Center">
-            <Label Text="FitSyntax"
+        <HorizontalStackLayout Spacing="0" VerticalOptions="Center">
+            <Label Text="Fit"
+                   Style="{StaticResource HeadlineSm}"
+                   TextColor="{DynamicResource TextPrimary}"
+                   FontSize="18"
+                   VerticalOptions="Center" />
+            <Label Text="Syntax"
                    Style="{StaticResource HeadlineSm}"
                    TextColor="{DynamicResource Primary}"
                    FontSize="18"

@@ -32,7 +32,7 @@ public partial class ExercisePickerViewModel : SearchableCatalogViewModel<Exerci
         var name = await DisplayPromptAsync("New Exercise", "Enter exercise name:", "Add", "Cancel", "e.g. Bulgarian Split Squats");
         if (string.IsNullOrWhiteSpace(name)) return;
 
-        _store.AddLibraryExercise(name, SelectedCategory);
+        _store.AddLibraryExercise(name, SelectedCategory ?? "Chest");
         var created = _store.LibraryExercises.FirstOrDefault();
         if (created != null)
         {

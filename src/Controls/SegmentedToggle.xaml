@@ -10,6 +10,7 @@
             StrokeThickness="1"
             StrokeShape="RoundRectangle 8"
             Padding="2"
+            HeightRequest="38"
             VerticalOptions="Center"
             HorizontalOptions="End">
         <HorizontalStackLayout Spacing="2">

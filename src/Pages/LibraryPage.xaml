@@ -9,48 +9,35 @@
                x:Class="FitSyntax.Pages.LibraryPage"
                x:DataType="vm:LibraryViewModel"
                x:Name="PageRoot"
+               ShowDate="True"
+               DateText="{Binding TodayDateLabel}"
                UseScrollView="False">
 
     <base:BasePage.FooterContent>
         <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <Border BackgroundColor="{DynamicResource Primary}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 10"
-                    HeightRequest="44">
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding NewRoutineCommand}" />
-                </Border.GestureRecognizers>
-                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                    <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" TextColor="{DynamicResource OnPrimary}" />
-                    <Label Text="{Binding NewItemButtonText}" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource OnPrimary}" VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Border>
+            <controls:KineticButton IsPrimary="True"
+                                    IconGlyph="{x:Static res:Icons.Add}"
+                                    Text="{Binding NewItemButtonText}"
+                                    Command="{Binding NewRoutineCommand}" />
         </Grid>
     </base:BasePage.FooterContent>
 
-    <CollectionView ItemsSource="{Binding FilteredItems}"
-                    ItemSizingStrategy="MeasureFirstItem"
-                    SelectionMode="None"
-                    Margin="16,0,16,0">
-        <CollectionView.ItemsLayout>
-            <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
-        </CollectionView.ItemsLayout>
+    <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
+        <!-- Search + Routines/Exercises Toggle (matches Start/Live/History 38dp header row at Y=6) -->
+        <Grid Grid.Row="0" HeightRequest="38" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
+            <Border Grid.Column="0" Style="{StaticResource SearchBorder}">
+                <Entry Style="{StaticResource SearchEntry}"
+                       Placeholder="{Binding SearchPlaceholder}"
+                       Text="{Binding SearchQuery, Mode=TwoWay}" />
+            </Border>
+            <controls:SegmentedToggle Grid.Column="1"
+                                      FirstText="Routines"
+                                      SecondText="Exercises"
+                                      SelectedIndex="{Binding SelectedSegmentIndex}" />
+        </Grid>
 
-        <CollectionView.Header>
-            <VerticalStackLayout Padding="0,4,0,10" Spacing="{StaticResource SpaceMd}">
-                <!-- Search + Routines/Exercises Toggle -->
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
-                    <Border Grid.Column="0" Style="{StaticResource SearchBorder}">
-                        <Entry Style="{StaticResource SearchEntry}"
-                               Placeholder="{Binding SearchPlaceholder}"
-                               Text="{Binding SearchQuery, Mode=TwoWay}" />
-                    </Border>
-                    <controls:SegmentedToggle Grid.Column="1"
-                                              FirstText="Routines"
-                                              SecondText="Exercises"
-                                              SelectedIndex="{Binding SelectedSegmentIndex}" />
-                </Grid>
-
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="0,0,0,16" Spacing="{StaticResource SpaceMd}">
                 <!-- Category Filter Chips -->
                 <controls:FilterChipBar ItemsSource="{Binding Categories}"
                                         SelectedItem="{Binding SelectedCategory}" />
@@ -59,25 +46,25 @@
                 <controls:SectionHeader Title="{Binding SectionTitle}"
                                         Subtitle="· Sorted by frequency"
                                         BadgeText="{Binding TotalCountLabel}" />
+
+                <!-- Items List (exact same VerticalStackLayout + SpaceSm as Start & Live Log) -->
+                <VerticalStackLayout Spacing="{StaticResource SpaceSm}"
+                                     BindableLayout.ItemsSource="{Binding FilteredItems}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:CatalogItem">
+                            <controls:KineticListCard
+                                AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                IconGlyph="{Binding IconGlyph}"
+                                Title="{Binding Name}"
+                                Subtitle="{Binding Subtitle}"
+                                MetaText="{Binding LastDoneLabel}"
+                                MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                TapCommand="{Binding SelectItemCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
+                                TapCommandParameter="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
-        </CollectionView.Header>
-
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="models:CatalogItem">
-                <controls:KineticListCard
-                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                    IconGlyph="{Binding IconGlyph}"
-                    Title="{Binding Name}"
-                    Subtitle="{Binding Subtitle}"
-                    MetaText="{Binding LastDoneLabel}"
-                    MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                    TapCommand="{Binding SelectItemCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
-                    TapCommandParameter="{Binding .}" />
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-
-        <CollectionView.Footer>
-            <BoxView HeightRequest="16" Color="Transparent" />
-        </CollectionView.Footer>
-    </CollectionView>
+        </ScrollView>
+    </Grid>
 </base:BasePage>

@@ -35,6 +35,7 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     [NotifyPropertyChangedFor(nameof(PageHeading))]
     public partial int SelectedSegmentIndex { get; set; }
 
+    public string TodayDateLabel => _store.TodayDateLabel;
     public bool IsListMode => SelectedSegmentIndex == 0;
     public bool IsCalendarMode => SelectedSegmentIndex == 1;
     public string PageHeading => IsListMode ? "Recent Workouts" : "Workout History";

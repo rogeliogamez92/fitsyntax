@@ -6,7 +6,7 @@
              x:Class="FitSyntax.Controls.SubPageHeaderBar"
              x:Name="Root">
 
-    <Grid HeightRequest="62" Padding="16,10,16,10" ColumnDefinitions="Auto,*" ColumnSpacing="10" BackgroundColor="{DynamicResource SurfaceBase}">
+    <Grid HeightRequest="62" Padding="16,10,16,10" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" BackgroundColor="{DynamicResource SurfaceBase}">
         <Border Grid.Column="0"
                 WidthRequest="34"
                 HeightRequest="34"
@@ -28,8 +28,28 @@
                    LineBreakMode="TailTruncation" />
             <Label Text="{Binding Subtitle, Source={x:Reference Root}, x:DataType=controls:SubPageHeaderBar}"
                    Style="{StaticResource TableHeaderLabel}"
-                   FontSize="10"
+                   FontSize="11"
                    LineBreakMode="TailTruncation" />
         </VerticalStackLayout>
+
+        <Border Grid.Column="2"
+                WidthRequest="32"
+                HeightRequest="32"
+                BackgroundColor="Transparent"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 8"
+                VerticalOptions="Center"
+                IsVisible="{Binding ShowMenu, Source={x:Reference Root}, x:DataType=controls:SubPageHeaderBar}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding MenuCommand, Source={x:Reference Root}, x:DataType=controls:SubPageHeaderBar}" />
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="3"
+                                 HorizontalOptions="Center"
+                                 VerticalOptions="Center">
+                <BoxView WidthRequest="3.5" HeightRequest="3.5" CornerRadius="2" Color="{DynamicResource TextSecondary}" />
+                <BoxView WidthRequest="3.5" HeightRequest="3.5" CornerRadius="2" Color="{DynamicResource TextSecondary}" />
+                <BoxView WidthRequest="3.5" HeightRequest="3.5" CornerRadius="2" Color="{DynamicResource TextSecondary}" />
+            </VerticalStackLayout>
+        </Border>
     </Grid>
 </ContentView>

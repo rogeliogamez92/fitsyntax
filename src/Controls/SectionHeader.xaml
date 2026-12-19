@@ -5,14 +5,16 @@
              x:Class="FitSyntax.Controls.SectionHeader"
              x:Name="Root">
 
-    <Grid ColumnDefinitions="*,Auto" Padding="2,4,2,0">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,4,2,0">
         <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
             <Label Text="{Binding Title, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
                    Style="{StaticResource HeadlineSm}"
+                   LineBreakMode="NoWrap"
                    VerticalOptions="Center" />
             <Label Text="{Binding Subtitle, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
                    Style="{StaticResource MonoLabelSm}"
                    TextColor="{DynamicResource TextSecondary}"
+                   LineBreakMode="TailTruncation"
                    VerticalOptions="Center"
                    IsVisible="{Binding HasSubtitle, Source={x:Reference Root}, x:DataType=controls:SectionHeader}" />
         </HorizontalStackLayout>
@@ -21,6 +23,7 @@
                Text="{Binding BadgeText, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
                Style="{StaticResource MonoLabelSm}"
                TextColor="{Binding BadgeColor, Source={x:Reference Root}, x:DataType=controls:SectionHeader}"
+               LineBreakMode="NoWrap"
                VerticalOptions="Center"
                IsVisible="{Binding HasBadge, Source={x:Reference Root}, x:DataType=controls:SectionHeader}" />
     </Grid>

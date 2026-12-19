@@ -38,6 +38,7 @@ public static class MauiProgram
         builder.Services.AddTransient<TodayViewModel>();
         builder.Services.AddTransient<LiveWorkoutViewModel>();
         builder.Services.AddTransient<ExerciseFocusViewModel>();
+        builder.Services.AddTransient<ExerciseHistoryViewModel>();
         builder.Services.AddTransient<HistoryViewModel>();
         builder.Services.AddTransient<LibraryViewModel>();
         builder.Services.AddTransient<ExercisePickerViewModel>();
@@ -47,6 +48,7 @@ public static class MauiProgram
         builder.Services.AddTransient<TodayPage>();
         builder.Services.AddTransient<LiveWorkoutPage>();
         builder.Services.AddTransient<ExerciseFocusPage>();
+        builder.Services.AddTransient<ExerciseHistoryPage>();
         builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddTransient<LibraryPage>();
         builder.Services.AddTransient<ExercisePickerPage>();
@@ -58,6 +60,14 @@ public static class MauiProgram
         Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoUnderline", (handler, view) =>
         {
             handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+            handler.PlatformView.SetPadding(0, 0, 0, 0);
+        });
+#elif WINDOWS
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("NoBorder", (handler, view) =>
+        {
+            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+            handler.PlatformView.Background = null;
+            handler.PlatformView.Padding = new Microsoft.UI.Xaml.Thickness(0);
         });
 #endif
 

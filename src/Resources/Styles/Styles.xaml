@@ -143,6 +143,8 @@
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 8" />
         <Setter Property="Padding" Value="8,0" />
+        <Setter Property="HeightRequest" Value="38" />
+        <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="SearchEntry" TargetType="Entry">
@@ -150,7 +152,9 @@
         <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
         <Setter Property="FontFamily" Value="SpaceGroteskRegular" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="HeightRequest" Value="38" />
+        <Setter Property="HeightRequest" Value="36" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="CardIconBox" TargetType="Border">
@@ -352,7 +356,7 @@
         <Setter Property="FontFamily" Value="SpaceGroteskSemiBold" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="Padding" Value="10,4" />
-        <Setter Property="HeightRequest" Value="30" />
+        <Setter Property="HeightRequest" Value="32" />
         <Setter Property="CornerRadius" Value="6" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>

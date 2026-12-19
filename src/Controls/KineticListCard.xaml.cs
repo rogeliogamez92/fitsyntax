@@ -23,6 +23,10 @@ public partial class KineticListCard : ContentView
         BindableProperty.Create(nameof(SubtitleContent), typeof(View), typeof(KineticListCard), null,
             propertyChanged: OnSubtitleContentChanged);
 
+    public static readonly BindableProperty ExtraContentProperty =
+        BindableProperty.Create(nameof(ExtraContent), typeof(View), typeof(KineticListCard), null,
+            propertyChanged: OnExtraContentChanged);
+
     public static readonly BindableProperty MetaTextProperty =
         BindableProperty.Create(nameof(MetaText), typeof(string), typeof(KineticListCard), string.Empty,
             propertyChanged: OnMetaChanged);
@@ -42,6 +46,12 @@ public partial class KineticListCard : ContentView
 
     public static readonly BindableProperty TapCommandParameterProperty =
         BindableProperty.Create(nameof(TapCommandParameter), typeof(object), typeof(KineticListCard));
+
+    public static readonly BindableProperty LongPressCommandProperty =
+        BindableProperty.Create(nameof(LongPressCommand), typeof(ICommand), typeof(KineticListCard));
+
+    public static readonly BindableProperty LongPressCommandParameterProperty =
+        BindableProperty.Create(nameof(LongPressCommandParameter), typeof(object), typeof(KineticListCard));
 
     public Color AccentColor
     {
@@ -77,6 +87,12 @@ public partial class KineticListCard : ContentView
     {
         get => (View?)GetValue(SubtitleContentProperty);
         set => SetValue(SubtitleContentProperty, value);
+    }
+
+    public View? ExtraContent
+    {
+        get => (View?)GetValue(ExtraContentProperty);
+        set => SetValue(ExtraContentProperty, value);
     }
 
     public string MetaText
@@ -115,6 +131,18 @@ public partial class KineticListCard : ContentView
         set => SetValue(TapCommandParameterProperty, value);
     }
 
+    public ICommand? LongPressCommand
+    {
+        get => (ICommand?)GetValue(LongPressCommandProperty);
+        set => SetValue(LongPressCommandProperty, value);
+    }
+
+    public object? LongPressCommandParameter
+    {
+        get => GetValue(LongPressCommandParameterProperty);
+        set => SetValue(LongPressCommandParameterProperty, value);
+    }
+
     public bool HasMeta => !string.IsNullOrEmpty(MetaText);
     public bool HasMetaSubtext => !string.IsNullOrEmpty(MetaSubtext);
 
@@ -130,6 +158,14 @@ public partial class KineticListCard : ContentView
             var hasCustom = newValue is View;
             card.DefaultSubtitleLabel.IsVisible = !hasCustom;
             card.CustomSubtitleHost.IsVisible = hasCustom;
+        }
+    }
+
+    private static void OnExtraContentChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is KineticListCard card)
+        {
+            card.ExtraContentHost.IsVisible = newValue is View;
         }
     }
 

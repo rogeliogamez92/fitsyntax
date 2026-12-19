@@ -9,7 +9,7 @@
             Stroke="{DynamicResource BorderDefault}"
             StrokeThickness="1"
             StrokeShape="RoundRectangle 10"
-            Padding="8">
+            Padding="10,8">
         <VerticalStackLayout Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
                 <Label Text="{Binding Label, Source={x:Reference Root}, x:DataType=controls:NumericStepperCard}"
@@ -20,29 +20,36 @@
                        TextColor="{DynamicResource TextSecondary}" />
             </Grid>
 
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceXs}">
+            <Entry x:Name="ValueEntry"
+                   FontFamily="JetBrainsMonoBold"
+                   FontSize="24"
+                   HeightRequest="36"
+                   TextColor="{DynamicResource Primary}"
+                   BackgroundColor="Transparent"
+                   Keyboard="Numeric"
+                   ReturnType="Done"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center"
+                   HorizontalOptions="Fill"
+                   TextChanged="OnEntryTextChanged"
+                   Completed="OnEntryCommitted"
+                   Unfocused="OnEntryCommitted" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
                 <Button Grid.Column="0"
                         Text="−"
                         Style="{StaticResource StepperButton}"
+                        WidthRequest="-1"
+                        HeightRequest="34"
+                        HorizontalOptions="Fill"
                         Clicked="OnDecreaseClicked" />
 
-                <Entry x:Name="ValueEntry"
-                       Grid.Column="1"
-                       FontFamily="JetBrainsMonoBold"
-                       FontSize="22"
-                       TextColor="{DynamicResource Primary}"
-                       BackgroundColor="Transparent"
-                       Keyboard="Numeric"
-                       ReturnType="Done"
-                       HorizontalTextAlignment="Center"
-                       VerticalOptions="Center"
-                       TextChanged="OnEntryTextChanged"
-                       Completed="OnEntryCommitted"
-                       Unfocused="OnEntryCommitted" />
-
-                <Button Grid.Column="2"
+                <Button Grid.Column="1"
                         Text="+"
                         Style="{StaticResource StepperButton}"
+                        WidthRequest="-1"
+                        HeightRequest="34"
+                        HorizontalOptions="Fill"
                         Clicked="OnIncreaseClicked" />
             </Grid>
         </VerticalStackLayout>

@@ -41,7 +41,7 @@ public class SetStateToColorsConverter : IValueConverter
                 {
                     SetState.Active => ThemeResources.GetColor("Primary", Colors.LightBlue),
                     SetState.Completed => ThemeResources.GetColor("TextPrimary", Colors.White),
-                    _ => ThemeResources.GetColor("TextMuted", Colors.Gray)
+                    _ => ThemeResources.GetColor("TextPrimary", Colors.White)
                 }
             };
         }

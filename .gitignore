@@ -27,9 +27,10 @@ TestResults/
 *.idsig
 local.properties
 
-# Local app exports & diagnostic logs
+# Local app exports, personal seed data & diagnostic logs
 fitsyntax-*.log
 fitsyntax-data.json
+src/Resources/Seed/fitnotes_seed.csv
 *.tmp
 
 # OS-generated files

@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitSyntax.Models;
@@ -6,11 +7,12 @@ using FitSyntax.Services;
 
 namespace FitSyntax.ViewModels;
 
-public partial class TodayViewModel : BaseViewModel
+public partial class TodayViewModel : BaseViewModel, IDisposable
 {
     private readonly IWorkoutStore _store;
 
     private bool _hasLoadedMuscleGroups;
+    private bool _isSubscribed;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBySplit))]
@@ -25,6 +27,7 @@ public partial class TodayViewModel : BaseViewModel
     public string StartRecommendedButtonText => $"Start Routine ({RecommendedRoutine.ExerciseCount} Exercises)";
 
     public ObservableCollection<Routine> SplitRoutines => _store.SplitRoutines;
+    public ObservableCollection<Routine> OtherSplitRoutines { get; } = new();
     public ObservableCollection<MuscleGroup>? VisibleMuscleGroups => _hasLoadedMuscleGroups ? _store.MuscleGroups : null;
 
     partial void OnSelectedSegmentIndexChanged(int value)
@@ -40,35 +43,88 @@ public partial class TodayViewModel : BaseViewModel
     {
         _store = store;
         Title = "Start";
+        RefreshOtherSplitRoutines();
     }
 
-    [RelayCommand]
-    private async Task StartRecommendedAsync()
+    public override void OnAppearing()
     {
-        _store.StartRoutine(RecommendedRoutine.Name);
+        if (!_isSubscribed)
+        {
+            _store.SplitRoutines.CollectionChanged += OnSplitRoutinesChanged;
+            _isSubscribed = true;
+        }
+
+        RefreshOtherSplitRoutines();
+    }
+
+    public override void OnDisappearing()
+    {
+        Unsubscribe();
+    }
+
+    private void OnSplitRoutinesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        RefreshOtherSplitRoutines();
+    }
+
+    private void RefreshOtherSplitRoutines()
+    {
+        OtherSplitRoutines.Clear();
+        var recommendedName = RecommendedRoutine.Name;
+        foreach (var routine in _store.SplitRoutines)
+        {
+            if (!string.Equals(routine.Name, recommendedName, StringComparison.OrdinalIgnoreCase))
+                OtherSplitRoutines.Add(routine);
+        }
+    }
+
+    private void Unsubscribe()
+    {
+        if (!_isSubscribed) return;
+
+        _store.SplitRoutines.CollectionChanged -= OnSplitRoutinesChanged;
+        _isSubscribed = false;
+    }
+
+    public void Dispose()
+    {
+        Unsubscribe();
+    }
+
+    private async Task ConfirmAndStartAsync(string routineName)
+    {
+        var message = _store.HasActiveSession
+            ? $"Start \"{routineName}\"? This will replace your current active session."
+            : $"Start \"{routineName}\"?";
+        var confirmed = await DisplayAlertAsync("Start Workout", message, "Start", "Cancel");
+        if (!confirmed) return;
+        _store.StartRoutine(routineName);
         await NavigateToAsync("//live");
     }
 
     [RelayCommand]
-    private async Task SelectSplitAsync(Routine? routine)
+    private Task StartRecommendedAsync()
     {
-        if (routine == null) return;
-        _store.StartRoutine(routine.Name);
-        await NavigateToAsync("//live");
+        return ConfirmAndStartAsync(RecommendedRoutine.Name);
     }
 
     [RelayCommand]
-    private async Task SelectMuscleAsync(MuscleGroup? muscle)
+    private Task SelectSplitAsync(Routine? routine)
     {
-        if (muscle == null) return;
-        _store.StartRoutine($"{muscle.Name} Focus");
-        await NavigateToAsync("//live");
+        if (routine == null) return Task.CompletedTask;
+        return ConfirmAndStartAsync(routine.Name);
     }
 
     [RelayCommand]
-    private async Task StartEmptyWorkoutAsync()
+    private Task SelectMuscleAsync(MuscleGroup? muscle)
     {
-        _store.StartRoutine("Custom Empty Workout");
-        await NavigateToAsync("//live");
+        if (muscle == null) return Task.CompletedTask;
+        return ConfirmAndStartAsync($"{muscle.Name} Focus");
+    }
+
+    [RelayCommand]
+    private Task StartEmptyWorkoutAsync()
+    {
+        return ConfirmAndStartAsync("Custom Empty Workout");
     }
 }

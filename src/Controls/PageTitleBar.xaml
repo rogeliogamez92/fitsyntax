@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:FitSyntax.Controls"
+             x:Class="FitSyntax.Controls.PageTitleBar"
+             x:Name="Root">
+
+    <Grid HeightRequest="38" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <Grid Grid.Column="0"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="6"
+              HorizontalOptions="Start"
+              VerticalOptions="Center">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding TitleCommand, Source={x:Reference Root}, x:DataType=controls:PageTitleBar}" />
+            </Grid.GestureRecognizers>
+
+            <Label Grid.Column="0"
+                   Text="{Binding Title, Source={x:Reference Root}, x:DataType=controls:PageTitleBar}"
+                   Style="{StaticResource HeadlineMd}"
+                   LineBreakMode="TailTruncation"
+                   VerticalOptions="Center" />
+
+            <Label Grid.Column="1"
+                   Text="{Binding TitleIconGlyph, Source={x:Reference Root}, x:DataType=controls:PageTitleBar}"
+                   Style="{StaticResource IconLabel}"
+                   FontSize="14"
+                   TextColor="{DynamicResource TextMuted}"
+                   VerticalOptions="Center"
+                   IsVisible="{Binding HasTitleIcon, Source={x:Reference Root}, x:DataType=controls:PageTitleBar}" />
+        </Grid>
+
+        <ContentView x:Name="TrailingHost"
+                     Grid.Column="1"
+                     Content="{Binding TrailingContent, Source={x:Reference Root}, x:DataType=controls:PageTitleBar}"
+                     VerticalOptions="Center"
+                     IsVisible="False" />
+    </Grid>
+</ContentView>

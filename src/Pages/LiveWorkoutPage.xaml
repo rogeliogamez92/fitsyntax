@@ -16,75 +16,127 @@
     <Grid>
         <ScrollView>
             <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
-                <!-- Session Title Header -->
-                <VerticalStackLayout Spacing="{StaticResource SpaceXs}">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="ACTIVE SESSION" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource Primary}" />
-                        <Label Text="{Binding ExerciseCountLabel}" Style="{StaticResource MonoLabelSm}" Grid.Column="1" />
-                    </Grid>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <Label Text="{Binding ActiveRoutineTitle}" Style="{StaticResource HeadlineMd}" LineBreakMode="TailTruncation" VerticalOptions="Center" />
-                        <Button Grid.Column="1"
-                                Text="Swap"
-                                Style="{StaticResource SecondaryButton}"
-                                FontSize="12"
-                                HeightRequest="32"
-                                Padding="12,0"
-                                VerticalOptions="Center"
-                                Command="{Binding SwapRoutineCommand}" />
-                    </Grid>
+                <!-- Active Session View -->
+                <VerticalStackLayout IsVisible="{Binding HasActiveSession}" Spacing="{StaticResource SpaceMd}">
+                    <!-- Standardized White Title Row -->
+                    <VerticalStackLayout Spacing="{StaticResource SpaceXs}">
+                        <controls:PageTitleBar Title="{Binding ActiveRoutineTitle}"
+                                               TitleIconGlyph="{x:Static res:Icons.Edit}"
+                                               TitleCommand="{Binding RenameRoutineCommand}">
+                            <controls:PageTitleBar.TrailingContent>
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Button Text="Swap"
+                                            Style="{StaticResource SecondaryButton}"
+                                            FontSize="12"
+                                            CornerRadius="8"
+                                            HeightRequest="32"
+                                            Padding="10,0"
+                                            VerticalOptions="Center"
+                                            Command="{Binding SwapRoutineCommand}" />
+                                    <Border BackgroundColor="{DynamicResource SurfaceCard}"
+                                            Stroke="{DynamicResource BorderDefault}"
+                                            StrokeThickness="1"
+                                            StrokeShape="RoundRectangle 8"
+                                            WidthRequest="32"
+                                            HeightRequest="32"
+                                            VerticalOptions="Center">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding DeleteCurrentRoutineCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{x:Static res:Icons.Trash}"
+                                               Style="{StaticResource IconLabel}"
+                                               FontSize="15"
+                                               TextColor="{DynamicResource Danger}" />
+                                    </Border>
+                                </HorizontalStackLayout>
+                            </controls:PageTitleBar.TrailingContent>
+                        </controls:PageTitleBar>
+
+                        <!-- Save Routine pill (shown only when exercises were modified) -->
+                        <Border IsVisible="{Binding CanSaveAsRoutine}"
+                                HorizontalOptions="Start"
+                                BackgroundColor="{DynamicResource BrandBadgeBg}"
+                                Stroke="{DynamicResource Primary}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="8,4">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SaveAsRoutineCommand}" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                                <Label Text="{x:Static res:Icons.Save}"
+                                       Style="{StaticResource IconLabel}"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource Primary}" />
+                                <Label Text="Save Routine"
+                                       FontFamily="SpaceGroteskSemiBold"
+                                       FontSize="11"
+                                       TextColor="{DynamicResource Primary}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Exercise Cards List -->
+                    <VerticalStackLayout Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding ActiveExercises}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ActiveExercise">
+                                <controls:KineticListCard
+                                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                    IconGlyph="{Binding IconGlyph}"
+                                    Title="{Binding Name}"
+                                    ShowChevron="True"
+                                    TapCommand="{Binding OpenExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
+                                    TapCommandParameter="{Binding .}"
+                                    LongPressCommand="{Binding DeleteExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
+                                    LongPressCommandParameter="{Binding .}">
+                                    <controls:KineticListCard.SubtitleContent>
+                                        <Label Text="{Binding CategoryLabel}"
+                                               FontFamily="JetBrainsMonoBold"
+                                               FontSize="12"
+                                               TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                               VerticalOptions="Center" />
+                                    </controls:KineticListCard.SubtitleContent>
+                                </controls:KineticListCard>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Add Exercise Button -->
+                    <controls:KineticButton IconGlyph="{x:Static res:Icons.Add}"
+                                            Text="Add Exercise"
+                                            Command="{Binding AddExerciseCommand}" />
                 </VerticalStackLayout>
 
-                <!-- Exercise Cards List -->
-                <VerticalStackLayout Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding ActiveExercises}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:ActiveExercise">
-                            <controls:KineticListCard
-                                AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                IconGlyph="{Binding IconGlyph}"
-                                Title="{Binding Name}"
-                                ShowChevron="True"
-                                TapCommand="{Binding OpenExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
-                                TapCommandParameter="{Binding .}">
-                                <controls:KineticListCard.SubtitleContent>
-                                    <Label Text="{Binding CategoryLabel}"
-                                           FontFamily="JetBrainsMonoBold"
-                                           FontSize="10"
-                                           TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                           VerticalOptions="Center" />
-                                </controls:KineticListCard.SubtitleContent>
-                            </controls:KineticListCard>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
+                <!-- Empty State View -->
+                <VerticalStackLayout IsVisible="{Binding HasNoActiveSession}" Spacing="{StaticResource SpaceMd}">
+                    <controls:PageTitleBar Title="Live Log" />
 
-                <!-- Add Exercise Button -->
-                <Border Style="{StaticResource KineticCard}" Padding="0" HeightRequest="44" StrokeShape="RoundRectangle 10">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding AddExerciseCommand}" />
-                    </Border.GestureRecognizers>
-                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                        <Label Text="{x:Static res:Icons.Add}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" />
-                        <Label Text="Add Exercise" FontFamily="SpaceGroteskBold" FontSize="14" TextColor="{DynamicResource TextPrimary}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
+                    <controls:EmptyStateCard IconGlyph="{x:Static res:Icons.Dumbbell}"
+                                             Title="No Active Routine"
+                                             Subtitle="Choose a routine to start logging sets." />
+
+                    <controls:KineticButton IsPrimary="True"
+                                            IconGlyph="{x:Static res:Icons.Flame}"
+                                            Text="Start Routine"
+                                            Command="{Binding SwapRoutineCommand}" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- In-App Swap Routine Sheet Overlay -->
-        <Grid IsVisible="{Binding IsSwapSheetOpen}" BackgroundColor="#99000000" ZIndex="50">
+        <!-- In-App Routine Picker / Swap Sheet Overlay -->
+        <Grid IsVisible="{Binding IsSwapSheetOpen}" BackgroundColor="#66000000" ZIndex="50">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding CloseSwapSheetCommand}" />
             </Grid.GestureRecognizers>
             <Border VerticalOptions="End"
                     BackgroundColor="{DynamicResource SurfaceElevated}"
-                    Stroke="{DynamicResource BorderDefault}"
-                    StrokeThickness="1"
+                    StrokeThickness="0"
                     StrokeShape="RoundRectangle 16,16,0,0"
                     Padding="16,16,16,20">
                 <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
                     <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Swap Routine" Style="{StaticResource HeadlineSm}" VerticalOptions="Center" />
+                        <Label Text="{Binding RoutineSheetTitle}" Style="{StaticResource HeadlineSm}" VerticalOptions="Center" />
                         <Label Grid.Column="1"
                                Text="Cancel"
                                Style="{StaticResource MonoLabelSm}"
@@ -101,16 +153,11 @@
                         <VerticalStackLayout Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding SwapRoutineOptions}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border Style="{StaticResource KineticCard}" Padding="14,12" StrokeShape="RoundRectangle 10">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding SelectSwapRoutineCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
-                                                                  CommandParameter="{Binding .}" />
-                                        </Border.GestureRecognizers>
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <Label Text="{Binding .}" Style="{StaticResource CardTitle}" VerticalOptions="Center" />
-                                            <Label Grid.Column="1" Text="{x:Static res:Icons.ChevronRight}" Style="{StaticResource IconLabel}" FontSize="{StaticResource IconSm}" TextColor="{DynamicResource TextSecondary}" />
-                                        </Grid>
-                                    </Border>
+                                    <controls:KineticListCard ShowIcon="False"
+                                                              ShowChevron="True"
+                                                              Title="{Binding .}"
+                                                              TapCommand="{Binding SelectSwapRoutineCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
+                                                              TapCommandParameter="{Binding .}" />
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>
