@@ -27,7 +27,9 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     private readonly ILogger<HistoryViewModel> _logger;
     private DateTime _currentMonth = new(DateTime.Today.Year, DateTime.Today.Month, 1);
     private bool _isSubscribed;
-    private bool _needsRefreshOnAppear;
+    private bool _calendarBuilt;
+    private int _lastHistoryCount = -1;
+    private string? _lastFirstHistoryId;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsListMode))]
@@ -39,6 +41,14 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     public bool IsListMode => SelectedSegmentIndex == 0;
     public bool IsCalendarMode => SelectedSegmentIndex == 1;
     public string PageHeading => IsListMode ? "Recent Workouts" : "Workout History";
+
+    partial void OnSelectedSegmentIndexChanged(int value)
+    {
+        if (value == 1 && !_calendarBuilt)
+        {
+            BuildMonthCalendar();
+        }
+    }
 
     [ObservableProperty]
     public partial string MonthLabel { get; set; }
@@ -84,9 +94,8 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
             _isSubscribed = true;
         }
 
-        if (_needsRefreshOnAppear)
+        if (HasHistoryChanged())
         {
-            _needsRefreshOnAppear = false;
             RebuildAll();
         }
     }
@@ -94,7 +103,13 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     public override void OnDisappearing()
     {
         Unsubscribe();
-        _needsRefreshOnAppear = true;
+    }
+
+    private bool HasHistoryChanged()
+    {
+        var count = _store.HistoryItems.Count;
+        var firstId = count > 0 ? _store.HistoryItems[0].Id : null;
+        return count != _lastHistoryCount || !string.Equals(firstId, _lastFirstHistoryId, StringComparison.Ordinal);
     }
 
     private void OnHistoryItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -105,8 +120,17 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     private void RebuildAll()
     {
         var sw = Stopwatch.StartNew();
+        _lastHistoryCount = _store.HistoryItems.Count;
+        _lastFirstHistoryId = _lastHistoryCount > 0 ? _store.HistoryItems[0].Id : null;
         LoadGroupedHistory();
-        BuildMonthCalendar();
+        if (IsCalendarMode)
+        {
+            BuildMonthCalendar();
+        }
+        else
+        {
+            _calendarBuilt = false;
+        }
         sw.Stop();
         PerfLog.HistoryRebuilt(_logger, sw.Elapsed.TotalMilliseconds, GroupedHistory.Count, CalendarDays.Count);
     }
@@ -209,6 +233,7 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
         }
 
         // Single batch assignment so MonthCalendarView refreshes its 42 cells once
+        _calendarBuilt = true;
         CalendarDays = days;
     }
 
@@ -236,5 +261,14 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
 
         tapped.IsSelected = true;
         SelectedDay = tapped;
+    }
+
+    [RelayCommand]
+    private async Task OpenWorkoutAsync(WorkoutHistoryItem? workout)
+    {
+        if (workout is null || string.IsNullOrWhiteSpace(workout.Id))
+            return;
+
+        await NavigateToAsync($"workout-history-detail?historyId={Uri.EscapeDataString(workout.Id)}");
     }
 }

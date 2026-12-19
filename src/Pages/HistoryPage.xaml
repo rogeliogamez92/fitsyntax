@@ -22,37 +22,40 @@
             </controls:PageTitleBar.TrailingContent>
         </controls:PageTitleBar>
 
-        <!-- LIST VIEW (exact same ScrollView + VerticalStackLayout SpaceSm as Start, Live Log, Library) -->
-        <ScrollView Grid.Row="1" IsVisible="{Binding IsListMode}">
-            <VerticalStackLayout Padding="0,0,0,24"
-                                 Spacing="{StaticResource SpaceMd}"
-                                 BindableLayout.ItemsSource="{Binding GroupedHistory}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="vm:WorkoutHistoryGroup">
-                        <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
-                            <Grid Padding="2,4,2,0" ColumnDefinitions="*,Auto">
-                                <Label Text="{Binding GroupTitle}" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
-                                <Label Grid.Column="1" Text="{Binding CountLabel}" Style="{StaticResource MonoLabelSm}" TextColor="{DynamicResource Secondary}" VerticalOptions="Center" />
-                            </Grid>
-
-                            <VerticalStackLayout Spacing="{StaticResource SpaceSm}"
-                                                 BindableLayout.ItemsSource="{Binding .}">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="models:WorkoutHistoryItem">
-                                        <controls:KineticListCard
-                                            AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                            IconGlyph="{Binding IconGlyph}"
-                                            Title="{Binding Title}"
-                                            Subtitle="{Binding DateLabel}"
-                                            ShowChevron="True" />
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
-        </ScrollView>
+        <!-- LIST VIEW (Virtualized Grouped CollectionView for instant load) -->
+        <CollectionView Grid.Row="1"
+                        IsVisible="{Binding IsListMode}"
+                        ItemsSource="{Binding GroupedHistory}"
+                        IsGrouped="True"
+                        ItemSizingStrategy="MeasureFirstItem"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:WorkoutHistoryGroup">
+                    <Grid Padding="2,10,2,4" ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding GroupTitle}" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding CountLabel}" Style="{StaticResource MonoLabelSm}" TextColor="{DynamicResource Secondary}" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:WorkoutHistoryItem">
+                    <controls:KineticListCard
+                        AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                        IconGlyph="{Binding IconGlyph}"
+                        Title="{Binding Title}"
+                        Subtitle="{Binding DateLabel}"
+                        ShowChevron="True"
+                        TapCommand="{Binding OpenWorkoutCommand, Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, x:DataType=vm:HistoryViewModel}"
+                        TapCommandParameter="{Binding .}" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="24" Color="Transparent" />
+            </CollectionView.Footer>
+        </CollectionView>
 
         <!-- CALENDAR VIEW -->
         <ScrollView Grid.Row="1" IsVisible="{Binding IsCalendarMode}">
@@ -80,7 +83,9 @@
                         IconGlyph="{Binding SelectedWorkout.IconGlyph}"
                         Title="{Binding SelectedWorkout.Title}"
                         Subtitle="{Binding SelectedWorkout.Subtitle}"
-                        ShowChevron="True" />
+                        ShowChevron="True"
+                        TapCommand="{Binding OpenWorkoutCommand}"
+                        TapCommandParameter="{Binding SelectedWorkout}" />
 
                     <controls:EmptyStateCard IsVisible="{Binding IsRestDay}"
                                              IconGlyph="{x:Static res:Icons.Rest}"

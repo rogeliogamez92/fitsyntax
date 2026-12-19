@@ -40,6 +40,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ExerciseFocusViewModel>();
         builder.Services.AddTransient<ExerciseHistoryViewModel>();
         builder.Services.AddTransient<HistoryViewModel>();
+        builder.Services.AddTransient<WorkoutHistoryDetailViewModel>();
         builder.Services.AddTransient<LibraryViewModel>();
         builder.Services.AddTransient<ExercisePickerViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
@@ -50,6 +51,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ExerciseFocusPage>();
         builder.Services.AddTransient<ExerciseHistoryPage>();
         builder.Services.AddTransient<HistoryPage>();
+        builder.Services.AddTransient<WorkoutHistoryDetailPage>();
         builder.Services.AddTransient<LibraryPage>();
         builder.Services.AddTransient<ExercisePickerPage>();
         builder.Services.AddTransient<SettingsPage>();

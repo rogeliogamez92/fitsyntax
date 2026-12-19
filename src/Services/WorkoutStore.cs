@@ -162,6 +162,27 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         SaveLocal();
     }
 
+    public void StartFromHistory(WorkoutHistoryItem historyItem)
+    {
+        if (historyItem.Exercises.Count == 0)
+        {
+            StartRoutine(historyItem.Title);
+            return;
+        }
+
+        ActiveRoutineTitle = historyItem.Title;
+        ActiveExercises.Clear();
+        foreach (var ex in historyItem.Exercises)
+        {
+            ActiveExercises.Add(BuildActiveExercise(ex.Name, ex.CategoryLabel));
+        }
+
+        SyncBaselineToActiveExercises();
+        HasActiveSession = true;
+        HasModifiedExercises = false;
+        SaveLocal();
+    }
+
     public void ClearActiveSession()
     {
         ActiveExercises.Clear();

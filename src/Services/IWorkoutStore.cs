@@ -20,6 +20,7 @@ public interface IWorkoutStore : INotifyPropertyChanged
     ObservableCollection<ExerciseCatalogItem> LibraryExercises { get; }
 
     void StartRoutine(string routineName);
+    void StartFromHistory(WorkoutHistoryItem historyItem);
     void ClearActiveSession();
     void RenameActiveRoutine(string newName);
     void RemoveExerciseFromSession(ActiveExercise exercise);
