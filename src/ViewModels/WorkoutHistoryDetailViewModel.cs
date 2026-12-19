@@ -63,10 +63,10 @@ public partial class WorkoutHistoryDetailViewModel : BaseViewModel, IQueryAttrib
             return;
 
         var message = _store.HasActiveSession
-            ? $"Start \"{_historyItem.Title}\"? This will replace your current active session."
-            : $"Start \"{_historyItem.Title}\"?";
+            ? "This will replace your current active session."
+            : string.Empty;
 
-        var confirmed = await DisplayAlertAsync("Start Workout", message, "Start", "Cancel");
+        var confirmed = await DisplayAlertAsync($"Start \"{_historyItem.Title}\"?", message, "Start", "Cancel");
         if (!confirmed)
             return;
 

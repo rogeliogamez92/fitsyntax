@@ -154,7 +154,7 @@ internal static class WorkoutSeedData
         {
             Id = "rec-1",
             Name = primary.Name,
-            Subtitle = $"{primary.Exercises.Length} Exercises • 4 Sets Each",
+            Subtitle = $"{primary.Exercises.Length} Exercises",
             AccentColorHex = primaryVisuals.AccentColorHex,
             IconGlyph = primaryVisuals.IconGlyph,
             LastDoneLabel = GetRoutineLastDoneLabel(primary, snapshots, today),

@@ -70,6 +70,7 @@ public static class MauiProgram
             handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
             handler.PlatformView.Background = null;
             handler.PlatformView.Padding = new Microsoft.UI.Xaml.Thickness(0);
+            handler.PlatformView.MinHeight = 0;
         });
 #endif
 

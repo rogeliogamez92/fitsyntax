@@ -593,6 +593,11 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     {
         static void NormalizeRoutine(Routine routine)
         {
+            if (routine.Subtitle.Contains("• 4 Sets Each", StringComparison.OrdinalIgnoreCase))
+            {
+                routine.Subtitle = routine.Subtitle.Replace(" • 4 Sets Each", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+            }
+
             if (routine.ExerciseCategories.Count > 0)
             {
                 var visuals = FitNotesSeedLoader.GetMajorityVisuals(routine.ExerciseCategories);

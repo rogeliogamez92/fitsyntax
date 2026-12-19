@@ -5,19 +5,22 @@ namespace FitSyntax.Controls;
 public partial class KineticListCard : ContentView
 {
     public static readonly BindableProperty AccentColorProperty =
-        BindableProperty.Create(nameof(AccentColor), typeof(Color), typeof(KineticListCard), Colors.Transparent);
+        BindableProperty.Create(nameof(AccentColor), typeof(Color), typeof(KineticListCard), Colors.Transparent,
+            propertyChanged: OnLeadingChanged);
 
     public static readonly BindableProperty IconGlyphProperty =
         BindableProperty.Create(nameof(IconGlyph), typeof(string), typeof(KineticListCard), string.Empty);
 
     public static readonly BindableProperty ShowIconProperty =
-        BindableProperty.Create(nameof(ShowIcon), typeof(bool), typeof(KineticListCard), true);
+        BindableProperty.Create(nameof(ShowIcon), typeof(bool), typeof(KineticListCard), true,
+            propertyChanged: OnLeadingChanged);
 
     public static readonly BindableProperty TitleProperty =
         BindableProperty.Create(nameof(Title), typeof(string), typeof(KineticListCard), string.Empty);
 
     public static readonly BindableProperty SubtitleProperty =
-        BindableProperty.Create(nameof(Subtitle), typeof(string), typeof(KineticListCard), string.Empty);
+        BindableProperty.Create(nameof(Subtitle), typeof(string), typeof(KineticListCard), string.Empty,
+            propertyChanged: OnSubtitleChanged);
 
     public static readonly BindableProperty SubtitleContentProperty =
         BindableProperty.Create(nameof(SubtitleContent), typeof(View), typeof(KineticListCard), null,
@@ -143,6 +146,9 @@ public partial class KineticListCard : ContentView
         set => SetValue(LongPressCommandParameterProperty, value);
     }
 
+    public bool HasAccent => AccentColor != null && AccentColor.Alpha > 0;
+    public bool HasLeading => HasAccent || ShowIcon;
+    public bool HasDefaultSubtitle => SubtitleContent is null && !string.IsNullOrEmpty(Subtitle);
     public bool HasMeta => !string.IsNullOrEmpty(MetaText);
     public bool HasMetaSubtext => !string.IsNullOrEmpty(MetaSubtext);
 
@@ -151,12 +157,29 @@ public partial class KineticListCard : ContentView
         InitializeComponent();
     }
 
+    private static void OnLeadingChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is KineticListCard card)
+        {
+            card.OnPropertyChanged(nameof(HasAccent));
+            card.OnPropertyChanged(nameof(HasLeading));
+        }
+    }
+
+    private static void OnSubtitleChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is KineticListCard card)
+        {
+            card.OnPropertyChanged(nameof(HasDefaultSubtitle));
+        }
+    }
+
     private static void OnSubtitleContentChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (bindable is KineticListCard card)
         {
             var hasCustom = newValue is View;
-            card.DefaultSubtitleLabel.IsVisible = !hasCustom;
+            card.OnPropertyChanged(nameof(HasDefaultSubtitle));
             card.CustomSubtitleHost.IsVisible = hasCustom;
         }
     }

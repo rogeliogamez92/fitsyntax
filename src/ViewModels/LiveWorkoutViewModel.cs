@@ -205,8 +205,8 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
         if (_store.HasActiveSession)
         {
             var confirmed = await DisplayAlertAsync(
-                "Swap Routine",
-                $"Switch to \"{routineName}\"? Your current active session will be replaced.",
+                $"Swap to \"{routineName}\"?",
+                "Your current active session will be replaced.",
                 "Swap",
                 "Cancel");
 

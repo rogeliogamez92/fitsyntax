@@ -25,12 +25,13 @@
     <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
         <!-- Search + Routines/Exercises Toggle (matches Start/Live/History 38dp header row at Y=6) -->
         <Grid Grid.Row="0" HeightRequest="38" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
-            <Border Grid.Column="0" Style="{StaticResource SearchBorder}">
+            <Border Grid.Column="0" Style="{StaticResource SearchBorder}" VerticalOptions="Fill">
                 <Entry Style="{StaticResource SearchEntry}"
                        Placeholder="{Binding SearchPlaceholder}"
                        Text="{Binding SearchQuery, Mode=TwoWay}" />
             </Border>
             <controls:SegmentedToggle Grid.Column="1"
+                                      VerticalOptions="Fill"
                                       FirstText="Routines"
                                       SecondText="Exercises"
                                       SelectedIndex="{Binding SelectedSegmentIndex}" />

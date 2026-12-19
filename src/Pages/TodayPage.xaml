@@ -32,8 +32,7 @@
                 Title="{Binding RecommendedRoutine.Name}"
                 Subtitle="{Binding RecommendedRoutine.Subtitle}"
                 MetaText="{Binding RecommendedRoutine.LastDoneLabel}"
-                MetaSubtext="Recommended"
-                MetaColor="{DynamicResource Success}">
+                MetaColor="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}">
                 <controls:KineticListCard.ExtraContent>
                     <controls:KineticButton IsPrimary="True"
                                             IconGlyph="{x:Static res:Icons.Flame}"

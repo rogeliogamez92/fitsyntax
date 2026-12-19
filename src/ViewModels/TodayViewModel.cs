@@ -24,7 +24,7 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
 
     public string TodayDateLabel => _store.TodayDateLabel;
     public Routine RecommendedRoutine => _store.RecommendedRoutine;
-    public string StartRecommendedButtonText => $"Start Routine ({RecommendedRoutine.ExerciseCount} Exercises)";
+    public string StartRecommendedButtonText => "Start Routine";
 
     public ObservableCollection<Routine> SplitRoutines => _store.SplitRoutines;
     public ObservableCollection<Routine> OtherSplitRoutines { get; } = new();
@@ -94,9 +94,9 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     private async Task ConfirmAndStartAsync(string routineName)
     {
         var message = _store.HasActiveSession
-            ? $"Start \"{routineName}\"? This will replace your current active session."
-            : $"Start \"{routineName}\"?";
-        var confirmed = await DisplayAlertAsync("Start Workout", message, "Start", "Cancel");
+            ? "This will replace your current active session."
+            : string.Empty;
+        var confirmed = await DisplayAlertAsync($"Start \"{routineName}\"?", message, "Start", "Cancel");
         if (!confirmed) return;
         _store.StartRoutine(routineName);
         await NavigateToAsync("//live");
