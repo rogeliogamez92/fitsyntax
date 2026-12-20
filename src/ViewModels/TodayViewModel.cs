@@ -170,7 +170,7 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private Task SelectSplitAsync(Routine? routine)
     {
-        if (routine == null) return Task.CompletedTask;
+        if (routine == null || IsRoutineSettingsOpen) return Task.CompletedTask;
         return ConfirmAndStartAsync(routine.Name);
     }
 

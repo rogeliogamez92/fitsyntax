@@ -27,6 +27,7 @@ public class LongPressBehavior : Behavior<View>
 #if ANDROID
     private Android.Views.View? _androidView;
     private Android.Views.GestureDetector? _gestureDetector;
+    private bool _longPressTriggered;
 #elif WINDOWS
     private Microsoft.UI.Xaml.UIElement? _windowsView;
     private CancellationTokenSource? _holdCts;
@@ -99,6 +100,7 @@ public class LongPressBehavior : Behavior<View>
     private void DetachPlatformHandlers()
     {
 #if ANDROID
+        _longPressTriggered = false;
         if (_androidView != null)
         {
             _androidView.Touch -= OnAndroidTouch;
@@ -125,9 +127,31 @@ public class LongPressBehavior : Behavior<View>
 #if ANDROID
     private void OnAndroidTouch(object? sender, Android.Views.View.TouchEventArgs e)
     {
-        if (_gestureDetector != null && e.Event != null)
+        if (_gestureDetector == null || e.Event == null)
+            return;
+
+        var action = e.Event.ActionMasked;
+        if (action == Android.Views.MotionEventActions.Down)
         {
-            e.Handled = _gestureDetector.OnTouchEvent(e.Event);
+            _longPressTriggered = false;
+        }
+
+        if (_longPressTriggered)
+        {
+            _gestureDetector.OnTouchEvent(e.Event);
+            e.Handled = true;
+            if (action is Android.Views.MotionEventActions.Up or Android.Views.MotionEventActions.Cancel)
+            {
+                _longPressTriggered = false;
+            }
+            return;
+        }
+
+        e.Handled = _gestureDetector.OnTouchEvent(e.Event) || _longPressTriggered;
+
+        if (action is Android.Views.MotionEventActions.Up or Android.Views.MotionEventActions.Cancel)
+        {
+            _longPressTriggered = false;
         }
     }
 
@@ -138,6 +162,9 @@ public class LongPressBehavior : Behavior<View>
 
         public override bool OnSingleTapUp(Android.Views.MotionEvent e)
         {
+            if (owner._longPressTriggered)
+                return true;
+
             var handled = false;
             if (owner._associatedView?.GestureRecognizers != null)
             {
@@ -156,6 +183,9 @@ public class LongPressBehavior : Behavior<View>
 
         public override void OnLongPress(Android.Views.MotionEvent e)
         {
+            owner._longPressTriggered = true;
+            owner._androidView?.Parent?.RequestDisallowInterceptTouchEvent(true);
+
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 try

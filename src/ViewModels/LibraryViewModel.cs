@@ -106,7 +106,7 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     [RelayCommand]
     private async Task SelectItemAsync(CatalogItem? item)
     {
-        if (item == null) return;
+        if (item == null || IsRoutineSettingsOpen) return;
 
         if (item is Routine)
         {

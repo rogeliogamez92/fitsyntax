@@ -13,17 +13,8 @@
                DateText="{Binding TodayDateLabel}"
                UseScrollView="False">
 
-    <base:BasePage.FooterContent>
-        <Grid Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
-            <controls:KineticButton IsPrimary="True"
-                                    IconGlyph="{x:Static res:Icons.Add}"
-                                    Text="{Binding NewItemButtonText}"
-                                    Command="{Binding NewRoutineCommand}" />
-        </Grid>
-    </base:BasePage.FooterContent>
-
-    <Grid>
-        <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
             <!-- Search + Routines/Exercises Toggle (matches Start/Live/History 38dp header row at Y=6) -->
             <Grid Grid.Row="0" HeightRequest="38" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
                 <Border Grid.Column="0" Style="{StaticResource SearchBorder}" VerticalOptions="Fill">
@@ -72,8 +63,17 @@
             </ScrollView>
         </Grid>
 
+        <Grid Grid.Row="1" Padding="{StaticResource PageFooterPadding}" BackgroundColor="{DynamicResource SurfaceBase}">
+            <controls:KineticButton IsPrimary="True"
+                                    IconGlyph="{x:Static res:Icons.Add}"
+                                    Text="{Binding NewItemButtonText}"
+                                    Command="{Binding NewRoutineCommand}" />
+        </Grid>
+
         <!-- Routine Settings Bottom Sheet -->
         <controls:RoutineSettingsSheet
+            Grid.RowSpan="2"
+            ZIndex="100"
             IsOpen="{Binding IsRoutineSettingsOpen}"
             RoutineName="{Binding SettingsRoutineName}"
             StatusText="{Binding SettingsRoutineStatus}"
