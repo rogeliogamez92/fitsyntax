@@ -25,6 +25,12 @@ public partial class ExerciseSettingsSheet : ContentView
     public static readonly BindableProperty DeleteCommandProperty =
         BindableProperty.Create(nameof(DeleteCommand), typeof(ICommand), typeof(ExerciseSettingsSheet));
 
+    public static readonly BindableProperty MenuVerticalOptionsProperty =
+        BindableProperty.Create(nameof(MenuVerticalOptions), typeof(LayoutOptions), typeof(ExerciseSettingsSheet), LayoutOptions.Center);
+
+    public static readonly BindableProperty MenuMarginProperty =
+        BindableProperty.Create(nameof(MenuMargin), typeof(Thickness), typeof(ExerciseSettingsSheet), new Thickness(0, 0, 16, 0));
+
     public bool IsOpen
     {
         get => (bool)GetValue(IsOpenProperty);
@@ -65,6 +71,18 @@ public partial class ExerciseSettingsSheet : ContentView
     {
         get => (ICommand?)GetValue(DeleteCommandProperty);
         set => SetValue(DeleteCommandProperty, value);
+    }
+
+    public LayoutOptions MenuVerticalOptions
+    {
+        get => (LayoutOptions)GetValue(MenuVerticalOptionsProperty);
+        set => SetValue(MenuVerticalOptionsProperty, value);
+    }
+
+    public Thickness MenuMargin
+    {
+        get => (Thickness)GetValue(MenuMarginProperty);
+        set => SetValue(MenuMarginProperty, value);
     }
 
     public ExerciseSettingsSheet()

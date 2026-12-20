@@ -30,6 +30,12 @@ public partial class RoutineSettingsSheet : ContentView
     public static readonly BindableProperty DeleteCommandProperty =
         BindableProperty.Create(nameof(DeleteCommand), typeof(ICommand), typeof(RoutineSettingsSheet));
 
+    public static readonly BindableProperty MenuVerticalOptionsProperty =
+        BindableProperty.Create(nameof(MenuVerticalOptions), typeof(LayoutOptions), typeof(RoutineSettingsSheet), LayoutOptions.Center);
+
+    public static readonly BindableProperty MenuMarginProperty =
+        BindableProperty.Create(nameof(MenuMargin), typeof(Thickness), typeof(RoutineSettingsSheet), new Thickness(0, 0, 16, 0));
+
     public bool IsOpen
     {
         get => (bool)GetValue(IsOpenProperty);
@@ -76,6 +82,18 @@ public partial class RoutineSettingsSheet : ContentView
     {
         get => (ICommand?)GetValue(DeleteCommandProperty);
         set => SetValue(DeleteCommandProperty, value);
+    }
+
+    public LayoutOptions MenuVerticalOptions
+    {
+        get => (LayoutOptions)GetValue(MenuVerticalOptionsProperty);
+        set => SetValue(MenuVerticalOptionsProperty, value);
+    }
+
+    public Thickness MenuMargin
+    {
+        get => (Thickness)GetValue(MenuMarginProperty);
+        set => SetValue(MenuMarginProperty, value);
     }
 
     public string VisibilityActionText => IsHiddenFromStart ? "Show on Start" : "Hide from Start";

@@ -201,11 +201,98 @@ public partial class WorkoutStore
         if (string.IsNullOrWhiteSpace(routineName))
             return null;
 
-        return LibraryRoutines.FirstOrDefault(r => r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-               ?? SplitRoutines.FirstOrDefault(r => r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-               ?? (RecommendedRoutine.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase)
-                   ? RecommendedRoutine
-                   : null);
+        var routine = LibraryRoutines.FirstOrDefault(r => r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
+                      ?? SplitRoutines.FirstOrDefault(r => r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
+                      ?? (RecommendedRoutine.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase)
+                          ? RecommendedRoutine
+                          : null);
+
+        if (routine is not null && routine.ExerciseNames.Count == 0)
+        {
+            if (BackfillMissingRoutineExercises(routine))
+            {
+                SaveLocal();
+            }
+        }
+
+        return routine;
+    }
+
+    private bool BackfillAllMissingRoutineExercises()
+    {
+        var anyUpdated = false;
+        var all = LibraryRoutines.Concat(SplitRoutines).ToList();
+        if (!string.IsNullOrWhiteSpace(RecommendedRoutine.Name))
+            all.Add(RecommendedRoutine);
+
+        foreach (var routine in all)
+        {
+            if (routine.ExerciseNames.Count == 0 && BackfillMissingRoutineExercises(routine))
+                anyUpdated = true;
+        }
+
+        return anyUpdated;
+    }
+
+    private bool BackfillMissingRoutineExercises(Routine routine)
+    {
+        if (string.IsNullOrWhiteSpace(routine.Name) || routine.ExerciseNames.Count > 0)
+            return false;
+
+        List<string>? candidates = null;
+
+        // 1. Matching copy in SplitRoutines / LibraryRoutines / RecommendedRoutine
+        var matching = GetMatchingRoutines(routine.Name);
+        var populatedCopy = matching.FirstOrDefault(r => r.ExerciseNames.Count > 0);
+        if (populatedCopy is not null)
+        {
+            candidates = populatedCopy.ExerciseNames.ToList();
+        }
+
+        // 2. Seed template for known routine names
+        if ((candidates is null || candidates.Count == 0)
+            && WorkoutSeedData.CreateExercisesForRoutine(routine.Name) is { Count: > 0 } seeded)
+        {
+            candidates = seeded.Select(e => e.Name).ToList();
+        }
+
+        // 3. Latest matching history entry
+        if (candidates is null || candidates.Count == 0)
+        {
+            var latestHistory = HistoryItems
+                .Where(h => h.Title.Equals(routine.Name, StringComparison.OrdinalIgnoreCase) && h.Exercises.Count > 0)
+                .OrderByDescending(h => h.Date)
+                .FirstOrDefault();
+
+            if (latestHistory is not null)
+            {
+                candidates = latestHistory.Exercises.Select(e => e.Name).ToList();
+            }
+        }
+
+        // 4. Active session if it matches this routine
+        if ((candidates is null || candidates.Count == 0)
+            && ActiveRoutineTitle.Equals(routine.Name, StringComparison.OrdinalIgnoreCase)
+            && ActiveExercises.Count > 0)
+        {
+            candidates = ActiveExercises.Select(e => e.Name).ToList();
+        }
+
+        if (candidates is null || candidates.Count == 0)
+            return false;
+
+        var updated = false;
+        foreach (var target in matching)
+        {
+            if (target.ExerciseNames.Count == 0)
+            {
+                target.ExerciseNames = [.. candidates];
+                SyncRoutineMetadataFromExercises(target);
+                updated = true;
+            }
+        }
+
+        return updated;
     }
 
     public void AddExerciseToRoutine(string routineName, string exerciseName)

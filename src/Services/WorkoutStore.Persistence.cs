@@ -206,7 +206,11 @@ public partial class WorkoutStore
                 return false;
             }
 
-            ApplyBackup(backup);
+            var repaired = ApplyBackup(backup);
+            if (repaired)
+            {
+                SaveLocal();
+            }
             return true;
         }
         catch
@@ -231,7 +235,7 @@ public partial class WorkoutStore
         }
     }
 
-    private void ApplyBackup(FitSyntaxBackup backup)
+    private bool ApplyBackup(FitSyntaxBackup backup)
     {
         ActiveRoutineTitle = backup.ActiveRoutineTitle;
         ActiveSessionDate = backup.ActiveSessionDate;
@@ -249,9 +253,11 @@ public partial class WorkoutStore
             ActiveSessionDate = DateTime.Today;
         }
 
+        var backfilled = BackfillAllMissingRoutineExercises();
         NormalizeVisuals();
         InitializeBaselineFromCurrentSession();
         RecomputeSessionState();
+        return backfilled;
     }
 
     private void NormalizeVisuals()

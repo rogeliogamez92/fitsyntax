@@ -92,7 +92,7 @@
                                     Command="{Binding NewRoutineCommand}" />
         </Grid>
 
-        <!-- Routine Settings Bottom Sheet -->
+        <!-- Routine Settings Context Menu -->
         <controls:RoutineSettingsSheet
             Grid.RowSpan="2"
             ZIndex="100"
@@ -105,7 +105,7 @@
             RenameCommand="{Binding RenameSelectedRoutineCommand}"
             DeleteCommand="{Binding DeleteSelectedRoutineCommand}" />
 
-        <!-- Exercise Settings Bottom Sheet -->
+        <!-- Exercise Settings Context Menu -->
         <controls:ExerciseSettingsSheet
             Grid.RowSpan="2"
             ZIndex="100"
@@ -117,7 +117,7 @@
             ChangeCategoryCommand="{Binding OpenCategoryPickerCommand}"
             DeleteCommand="{Binding DeleteSelectedExerciseCommand}" />
 
-        <!-- Exercise Category Picker Bottom Sheet -->
+        <!-- Exercise Category Picker Floating Menu -->
         <Grid Grid.RowSpan="2"
               ZIndex="110"
               IsVisible="{Binding IsCategoryPickerOpen}"
@@ -126,67 +126,40 @@
                 <TapGestureRecognizer Command="{Binding DismissCategoryPickerCommand}" />
             </Grid.GestureRecognizers>
 
-            <Border VerticalOptions="End"
-                    HorizontalOptions="Fill"
+            <Border HorizontalOptions="End"
+                    VerticalOptions="Center"
+                    Margin="0,0,16,0"
+                    WidthRequest="200"
                     BackgroundColor="{DynamicResource SurfaceElevated}"
                     StrokeThickness="0"
-                    Padding="16,16,16,20">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16,16,0,0" />
-                </Border.StrokeShape>
+                    StrokeShape="RoundRectangle 10"
+                    Padding="4">
                 <Border.Shadow>
-                    <Shadow Brush="Black" Offset="0,-6" Radius="20" Opacity="0.45" />
+                    <Shadow Brush="Black" Offset="0,6" Radius="16" Opacity="0.35" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>
 
-                <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
-                    <BoxView WidthRequest="36"
-                             HeightRequest="4"
-                             CornerRadius="2"
-                             Color="{DynamicResource BorderDefault}"
-                             HorizontalOptions="Center"
-                             Margin="0,0,0,4" />
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Change Category"
+                           FontFamily="SpaceGroteskSemiBold"
+                           FontSize="12"
+                           TextColor="{DynamicResource TextSecondary}"
+                           LineBreakMode="TailTruncation"
+                           MaxLines="1"
+                           Padding="12,8,12,4" />
 
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="4,0,4,4">
-                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-                            <Label Text="Change Category" Style="{StaticResource HeadlineSm}" />
-                            <Label Text="{Binding SettingsExerciseName}"
-                                   Style="{StaticResource CardSubtitle}"
-                                   FontSize="12"
-                                   TextColor="{DynamicResource TextMuted}"
-                                   LineBreakMode="TailTruncation" />
-                        </VerticalStackLayout>
-                        <Border Grid.Column="1"
-                                BackgroundColor="Transparent"
-                                StrokeThickness="0"
-                                Padding="10,6"
-                                VerticalOptions="Center">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="8" />
-                            </Border.StrokeShape>
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding DismissCategoryPickerCommand}" />
-                            </Border.GestureRecognizers>
-                            <Label Text="Close"
-                                   FontFamily="SpaceGroteskSemiBold"
-                                   FontSize="13"
-                                   TextColor="{DynamicResource TextSecondary}" />
-                        </Border>
-                    </Grid>
+                    <BoxView HeightRequest="1" Color="{DynamicResource BorderDefault}" Margin="4,0,4,2" />
 
-                    <BoxView HeightRequest="1" Color="{DynamicResource BorderSubtle}" Margin="0,2" />
-
-                    <ScrollView MaximumHeightRequest="320">
-                        <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding ExerciseCategoryOptions}">
+                    <ScrollView MaximumHeightRequest="280">
+                        <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding ExerciseCategoryOptions}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Border BackgroundColor="{DynamicResource SurfaceCard}"
-                                            Stroke="{DynamicResource BorderDefault}"
-                                            StrokeThickness="1"
-                                            StrokeShape="RoundRectangle 10"
-                                            Padding="14,12">
+                                    <Border BackgroundColor="Transparent"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 6"
+                                            Padding="12,10">
                                         <Border.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding ViewModel.SelectExerciseCategoryCommand, Source={x:Reference PageRoot}, x:DataType=pages:LibraryPage}"
                                                                   CommandParameter="{Binding .}" />
@@ -194,7 +167,8 @@
                                         <Label Text="{Binding .}"
                                                FontFamily="SpaceGroteskMedium"
                                                FontSize="14"
-                                               TextColor="{DynamicResource TextPrimary}" />
+                                               TextColor="{DynamicResource TextPrimary}"
+                                               VerticalOptions="Center" />
                                     </Border>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>

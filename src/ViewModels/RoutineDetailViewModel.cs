@@ -21,8 +21,7 @@ public partial class RoutineExerciseRow : ObservableObject
     public partial bool CanMoveDown { get; set; }
 }
 
-[QueryProperty(nameof(RoutineName), "routineName")]
-public partial class RoutineDetailViewModel : BaseViewModel, IDisposable
+public partial class RoutineDetailViewModel : BaseViewModel, IQueryAttributable, IDisposable
 {
     private readonly IWorkoutStore _store;
     private bool _isSubscribed;
@@ -78,6 +77,19 @@ public partial class RoutineDetailViewModel : BaseViewModel, IDisposable
     {
         Title = value;
         RefreshRoutine();
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        var raw = query.TryGetValue("routineName", out var val) ? val?.ToString() ?? string.Empty : string.Empty;
+        var decoded = Uri.UnescapeDataString(raw);
+        if (string.Equals(RoutineName, decoded, StringComparison.Ordinal))
+        {
+            RefreshRoutine();
+            return;
+        }
+
+        RoutineName = decoded;
     }
 
     public override void OnAppearing()

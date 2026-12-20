@@ -122,7 +122,7 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Routine Settings Bottom Sheet -->
+        <!-- Routine Settings Context Menu -->
         <controls:RoutineSettingsSheet
             IsOpen="{Binding IsRoutineSettingsOpen}"
             RoutineName="{Binding SettingsRoutineName}"

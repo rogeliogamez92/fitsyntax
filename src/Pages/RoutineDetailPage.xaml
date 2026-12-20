@@ -182,10 +182,12 @@
                                     Command="{Binding StartRoutineCommand}" />
         </Grid>
 
-        <!-- Routine Settings Bottom Sheet -->
+        <!-- Routine Settings Context Menu -->
         <controls:RoutineSettingsSheet
             Grid.RowSpan="2"
             ZIndex="100"
+            MenuVerticalOptions="Start"
+            MenuMargin="0,6,16,0"
             IsOpen="{Binding IsRoutineSettingsOpen}"
             RoutineName="{Binding RoutineName}"
             StatusText="{Binding SettingsRoutineStatus}"

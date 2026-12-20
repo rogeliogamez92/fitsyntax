@@ -14,144 +14,97 @@
             <TapGestureRecognizer Command="{Binding DismissCommand, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}" />
         </Grid.GestureRecognizers>
 
-        <!-- Bottom-docked Elevated Sheet -->
-        <Border VerticalOptions="End"
-                HorizontalOptions="Fill"
+        <!-- Compact Floating Context Menu -->
+        <Border HorizontalOptions="End"
+                VerticalOptions="{Binding MenuVerticalOptions, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
+                Margin="{Binding MenuMargin, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
+                MinimumWidthRequest="196"
+                MaximumWidthRequest="260"
                 BackgroundColor="{DynamicResource SurfaceElevated}"
                 StrokeThickness="0"
-                Padding="16,16,16,20">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="16,16,0,0" />
-            </Border.StrokeShape>
+                StrokeShape="RoundRectangle 10"
+                Padding="4">
             <Border.Shadow>
-                <Shadow Brush="Black" Offset="0,-6" Radius="20" Opacity="0.45" />
+                <Shadow Brush="Black" Offset="0,6" Radius="16" Opacity="0.35" />
             </Border.Shadow>
             <Border.GestureRecognizers>
-                <!-- Swallow taps inside sheet so backdrop doesn't dismiss -->
+                <!-- Swallow taps inside menu so backdrop doesn't dismiss -->
                 <TapGestureRecognizer />
             </Border.GestureRecognizers>
 
-            <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
-                <!-- Handle bar -->
-                <BoxView WidthRequest="36"
-                         HeightRequest="4"
-                         CornerRadius="2"
-                         Color="{DynamicResource BorderDefault}"
-                         HorizontalOptions="Center"
-                         Margin="0,0,0,4" />
+            <VerticalStackLayout Spacing="2">
+                <!-- Compact Routine Name Header -->
+                <Label Text="{Binding RoutineName, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
+                       FontFamily="SpaceGroteskSemiBold"
+                       FontSize="12"
+                       TextColor="{DynamicResource TextSecondary}"
+                       LineBreakMode="TailTruncation"
+                       MaxLines="1"
+                       Padding="12,8,12,4" />
 
-                <!-- Header -->
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="4,0,4,4">
-                    <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-                        <Label Text="{Binding RoutineName, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
-                               Style="{StaticResource HeadlineSm}"
-                               LineBreakMode="TailTruncation" />
-                        <Label Text="{Binding StatusText, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
-                               Style="{StaticResource CardSubtitle}"
-                               FontSize="12"
-                               TextColor="{DynamicResource TextMuted}"
-                               LineBreakMode="TailTruncation" />
-                    </VerticalStackLayout>
-
-                    <Border Grid.Column="1"
-                            BackgroundColor="Transparent"
-                            StrokeThickness="0"
-                            Padding="10,6"
-                            VerticalOptions="Center">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="8" />
-                        </Border.StrokeShape>
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding DismissCommand, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}" />
-                        </Border.GestureRecognizers>
-                        <Label Text="Close"
-                               FontFamily="SpaceGroteskSemiBold"
-                               FontSize="13"
-                               TextColor="{DynamicResource TextSecondary}" />
-                    </Border>
-                </Grid>
-
-                <BoxView HeightRequest="1" Color="{DynamicResource BorderSubtle}" Margin="0,2" />
+                <BoxView HeightRequest="1" Color="{DynamicResource BorderDefault}" Margin="4,0,4,2" />
 
                 <!-- Action 1: Hide from Start / Show on Start -->
                 <Border BackgroundColor="Transparent"
                         StrokeThickness="0"
-                        Padding="12,12">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="8" />
-                    </Border.StrokeShape>
+                        StrokeShape="RoundRectangle 6"
+                        Padding="12,10">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding ToggleVisibilityCommand, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}" />
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="24,*" ColumnSpacing="12">
-                        <Label Grid.Column="0"
-                               Text="{Binding VisibilityIconGlyph, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{Binding VisibilityIconGlyph, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
                                Style="{StaticResource IconLabel}"
-                               FontSize="18"
-                               TextColor="{DynamicResource TextPrimary}"
-                               VerticalOptions="Center"
-                               HorizontalOptions="Center" />
-                        <Label Grid.Column="1"
-                               Text="{Binding VisibilityActionText, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
-                               FontFamily="SpaceGroteskMedium"
                                FontSize="15"
+                               TextColor="{DynamicResource TextPrimary}" />
+                        <Label Text="{Binding VisibilityActionText, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}"
+                               FontFamily="SpaceGroteskMedium"
+                               FontSize="14"
                                TextColor="{DynamicResource TextPrimary}"
                                VerticalOptions="Center" />
-                    </Grid>
+                    </HorizontalStackLayout>
                 </Border>
 
                 <!-- Action 2: Rename Routine -->
                 <Border BackgroundColor="Transparent"
                         StrokeThickness="0"
-                        Padding="12,12">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="8" />
-                    </Border.StrokeShape>
+                        StrokeShape="RoundRectangle 6"
+                        Padding="12,10">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding RenameCommand, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}" />
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="24,*" ColumnSpacing="12">
-                        <Label Grid.Column="0"
-                               Text="{x:Static res:Icons.Edit}"
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static res:Icons.Edit}"
                                Style="{StaticResource IconLabel}"
-                               FontSize="18"
-                               TextColor="{DynamicResource TextPrimary}"
-                               VerticalOptions="Center"
-                               HorizontalOptions="Center" />
-                        <Label Grid.Column="1"
-                               Text="Rename Routine"
-                               FontFamily="SpaceGroteskMedium"
                                FontSize="15"
+                               TextColor="{DynamicResource TextPrimary}" />
+                        <Label Text="Rename Routine"
+                               FontFamily="SpaceGroteskMedium"
+                               FontSize="14"
                                TextColor="{DynamicResource TextPrimary}"
                                VerticalOptions="Center" />
-                    </Grid>
+                    </HorizontalStackLayout>
                 </Border>
 
                 <!-- Action 3: Delete Routine -->
                 <Border BackgroundColor="Transparent"
                         StrokeThickness="0"
-                        Padding="12,12">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="8" />
-                    </Border.StrokeShape>
+                        StrokeShape="RoundRectangle 6"
+                        Padding="12,10">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding DeleteCommand, Source={x:Reference Root}, x:DataType=controls:RoutineSettingsSheet}" />
                     </Border.GestureRecognizers>
-                    <Grid ColumnDefinitions="24,*" ColumnSpacing="12">
-                        <Label Grid.Column="0"
-                               Text="{x:Static res:Icons.Trash}"
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="{x:Static res:Icons.Trash}"
                                Style="{StaticResource IconLabel}"
-                               FontSize="18"
-                               TextColor="{DynamicResource Danger}"
-                               VerticalOptions="Center"
-                               HorizontalOptions="Center" />
-                        <Label Grid.Column="1"
-                               Text="Delete Routine"
-                               FontFamily="SpaceGroteskMedium"
                                FontSize="15"
+                               TextColor="{DynamicResource Danger}" />
+                        <Label Text="Delete Routine"
+                               FontFamily="SpaceGroteskMedium"
+                               FontSize="14"
                                TextColor="{DynamicResource Danger}"
                                VerticalOptions="Center" />
-                    </Grid>
+                    </HorizontalStackLayout>
                 </Border>
             </VerticalStackLayout>
         </Border>
