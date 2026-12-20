@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FitSyntax.Models;
 
-public class ActiveExercise
+public partial class ActiveExercise : ObservableObject
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
@@ -13,4 +15,12 @@ public class ActiveExercise
     public string PrLabel { get; set; } = "PR: 160lb × 8";
 
     public ObservableCollection<WorkoutSet> Sets { get; set; } = new();
+
+    [ObservableProperty]
+    [property: JsonIgnore]
+    public partial bool CanMoveUp { get; set; }
+
+    [ObservableProperty]
+    [property: JsonIgnore]
+    public partial bool CanMoveDown { get; set; }
 }

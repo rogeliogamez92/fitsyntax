@@ -4,6 +4,7 @@
                xmlns:base="clr-namespace:FitSyntax.Pages.Base"
                xmlns:controls="clr-namespace:FitSyntax.Controls"
                xmlns:models="clr-namespace:FitSyntax.Models"
+               xmlns:pages="clr-namespace:FitSyntax.Pages"
                xmlns:res="clr-namespace:FitSyntax.Resources"
                xmlns:vm="clr-namespace:FitSyntax.ViewModels"
                x:Class="FitSyntax.Pages.LiveWorkoutPage"
@@ -25,6 +26,15 @@
                                                TitleCommand="{Binding RenameRoutineCommand}">
                             <controls:PageTitleBar.TrailingContent>
                                 <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Button Text="{Binding ReorderButtonText}"
+                                            Style="{StaticResource SecondaryButton}"
+                                            FontSize="12"
+                                            CornerRadius="8"
+                                            HeightRequest="32"
+                                            Padding="10,0"
+                                            VerticalOptions="Center"
+                                            IsVisible="{Binding CanReorder}"
+                                            Command="{Binding ToggleReorderCommand}" />
                                     <Button Text="Swap"
                                             Style="{StaticResource SecondaryButton}"
                                             FontSize="12"
@@ -81,23 +91,79 @@
                     <VerticalStackLayout Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding ActiveExercises}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:ActiveExercise">
-                                <controls:KineticListCard
-                                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                    IconGlyph="{Binding IconGlyph}"
-                                    Title="{Binding Name}"
-                                    ShowChevron="True"
-                                    TapCommand="{Binding OpenExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
-                                    TapCommandParameter="{Binding .}"
-                                    LongPressCommand="{Binding DeleteExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
-                                    LongPressCommandParameter="{Binding .}">
-                                    <controls:KineticListCard.SubtitleContent>
-                                        <Label Text="{Binding CategoryLabel}"
-                                               FontFamily="JetBrainsMonoBold"
-                                               FontSize="12"
-                                               TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                               VerticalOptions="Center" />
-                                    </controls:KineticListCard.SubtitleContent>
-                                </controls:KineticListCard>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <controls:KineticListCard
+                                        Grid.Column="0"
+                                        AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                        IconGlyph="{Binding IconGlyph}"
+                                        Title="{Binding Name}"
+                                        ShowChevron="{Binding ViewModel.IsNotReordering, Source={x:Reference PageRoot}, x:DataType=pages:LiveWorkoutPage}"
+                                        TapCommand="{Binding OpenExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
+                                        TapCommandParameter="{Binding .}"
+                                        LongPressCommand="{Binding DeleteExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:LiveWorkoutViewModel}}, x:DataType=vm:LiveWorkoutViewModel}"
+                                        LongPressCommandParameter="{Binding .}">
+                                        <controls:KineticListCard.SubtitleContent>
+                                            <Label Text="{Binding CategoryLabel}"
+                                                   FontFamily="JetBrainsMonoBold"
+                                                   FontSize="12"
+                                                   TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                                   VerticalOptions="Center" />
+                                        </controls:KineticListCard.SubtitleContent>
+                                    </controls:KineticListCard>
+
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="4"
+                                                         VerticalOptions="Center"
+                                                         IsVisible="{Binding ViewModel.IsReordering, Source={x:Reference PageRoot}, x:DataType=pages:LiveWorkoutPage}">
+                                        <Border BackgroundColor="{DynamicResource SurfaceCard}"
+                                                Stroke="{DynamicResource BorderDefault}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 8"
+                                                WidthRequest="36"
+                                                HeightRequest="30"
+                                                IsEnabled="{Binding CanMoveUp}"
+                                                Opacity="1">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding CanMoveUp}" Value="False">
+                                                    <Setter Property="Opacity" Value="0.35" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ViewModel.MoveExerciseUpCommand, Source={x:Reference PageRoot}, x:DataType=pages:LiveWorkoutPage}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static res:Icons.ChevronRight}"
+                                                   Style="{StaticResource IconLabel}"
+                                                   FontSize="16"
+                                                   Rotation="-90"
+                                                   TextColor="{DynamicResource TextPrimary}" />
+                                        </Border>
+
+                                        <Border BackgroundColor="{DynamicResource SurfaceCard}"
+                                                Stroke="{DynamicResource BorderDefault}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 8"
+                                                WidthRequest="36"
+                                                HeightRequest="30"
+                                                IsEnabled="{Binding CanMoveDown}"
+                                                Opacity="1">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding CanMoveDown}" Value="False">
+                                                    <Setter Property="Opacity" Value="0.35" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ViewModel.MoveExerciseDownCommand, Source={x:Reference PageRoot}, x:DataType=pages:LiveWorkoutPage}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static res:Icons.ChevronRight}"
+                                                   Style="{StaticResource IconLabel}"
+                                                   FontSize="16"
+                                                   Rotation="90"
+                                                   TextColor="{DynamicResource TextPrimary}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>

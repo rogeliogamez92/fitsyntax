@@ -13,4 +13,10 @@ public partial class ExerciseFocusPage : BasePage
         ViewModel = viewModel;
         BindingContext = viewModel;
     }
+
+    private void OnBackgroundTapped(object? sender, TappedEventArgs e)
+    {
+        WeightStepper.UnfocusInput();
+        RepsStepper.UnfocusInput();
+    }
 }

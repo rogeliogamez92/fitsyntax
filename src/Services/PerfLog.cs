@@ -20,8 +20,32 @@ internal static partial class PerfLog
     [LoggerMessage(Level = LogLevel.Warning, Message = "Store persistence failed during {Operation}")]
     public static partial void StorePersistenceFailed(ILogger logger, string operation, Exception ex);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Workout finished: {RoutineTitle} ({ExerciseCount} exercises)")]
-    public static partial void WorkoutFinished(ILogger logger, string routineTitle, int exerciseCount);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Routine started: {RoutineTitle} ({ExerciseCount} exercises)")]
+    public static partial void RoutineStarted(ILogger logger, string routineTitle, int exerciseCount);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Set completed: {ExerciseName} #{SetNumber} ({Weight}{Unit}×{Reps})")]
+    public static partial void SetCompleted(ILogger logger, string exerciseName, int setNumber, double weight, string unit, int reps);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Set added: {ExerciseName} #{SetNumber} ({Weight}{Unit}×{Reps})")]
+    public static partial void SetAdded(ILogger logger, string exerciseName, int setNumber, double weight, string unit, int reps);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Set deleted: {ExerciseName} #{SetNumber}")]
+    public static partial void SetDeleted(ILogger logger, string exerciseName, int setNumber);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Exercise snapshot: {ExerciseName} [{SetsSummary}]")]
+    public static partial void ExerciseSnapshot(ILogger logger, string exerciseName, string setsSummary);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Active session cleared: {RoutineTitle} ({ExerciseCount} exercises)")]
+    public static partial void ActiveSessionCleared(ILogger logger, string routineTitle, int exerciseCount);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Exercise reordered: {RoutineTitle} '{ExerciseName}' ({OldIndex} -> {NewIndex})")]
+    public static partial void ExerciseReordered(ILogger logger, string routineTitle, string exerciseName, int oldIndex, int newIndex);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Workout finished: {RoutineTitle} ({ExerciseCount} exercises) | {Summary}")]
+    public static partial void WorkoutFinished(ILogger logger, string routineTitle, int exerciseCount, string summary);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Trimmed {TrimmedCount} oldest history item(s) to stay within {MaxBytes} byte limit (remaining={RemainingHistoryCount}, bytes={ByteCount})")]
+    public static partial void HistoryTrimmedForSizeLimit(ILogger logger, int trimmedCount, int remainingHistoryCount, int byteCount, int maxBytes);
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "BasePage template built for {PageType} (subHeader={UseSubHeader}, scroll={UseScroll})")]
     public static partial void PageTemplateBuilt(ILogger logger, string pageType, bool useSubHeader, bool useScroll);

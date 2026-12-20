@@ -3,12 +3,14 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitSyntax.Models;
 using FitSyntax.Services;
+using Microsoft.Extensions.Logging;
 
 namespace FitSyntax.ViewModels;
 
 public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
 {
     private readonly IWorkoutStore _store;
+    private readonly ILogger<ExerciseFocusViewModel> _logger;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ExerciseName))]
@@ -19,6 +21,8 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActiveSetLabel))]
+    [NotifyPropertyChangedFor(nameof(IsAllSetsDone))]
+    [NotifyPropertyChangedFor(nameof(HasActiveSet))]
     [NotifyPropertyChangedFor(nameof(ActiveWeightLb))]
     [NotifyPropertyChangedFor(nameof(ActiveReps))]
     public partial WorkoutSet? ActiveSet { get; set; }
@@ -32,7 +36,22 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
     public string PrLabel => Exercise?.PrLabel ?? string.Empty;
     public ObservableCollection<WorkoutSet>? Sets => Exercise?.Sets;
 
-    public string ActiveSetLabel => ActiveSet != null ? $"SET {ActiveSet.SetNumber}" : "SET 1";
+    public bool IsAllSetsDone =>
+        ActiveSet == null && Exercise != null && Exercise.Sets.Count > 0 && Exercise.Sets.All(s => s.State == SetState.Completed);
+
+    public bool HasActiveSet => !IsAllSetsDone;
+
+    public string ActiveSetLabel
+    {
+        get
+        {
+            if (ActiveSet != null)
+                return $"SET {ActiveSet.SetNumber}";
+            if (IsAllSetsDone)
+                return "ALL SETS DONE";
+            return "SET 1";
+        }
+    }
 
     public double ActiveWeightLb
     {
@@ -43,6 +62,7 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
             {
                 ActiveSet.WeightLb = Math.Max(0, value);
                 OnPropertyChanged();
+                _store.SaveLocal();
             }
         }
     }
@@ -57,13 +77,25 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
             {
                 ActiveSet.Reps = intVal;
                 OnPropertyChanged();
+                _store.SaveLocal();
             }
         }
     }
 
-    public ExerciseFocusViewModel(IWorkoutStore store)
+    public ExerciseFocusViewModel(IWorkoutStore store, ILogger<ExerciseFocusViewModel> logger)
     {
         _store = store;
+        _logger = logger;
+    }
+
+    public override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        if (Exercise is not null && Exercise.Sets.Count > 0)
+        {
+            PerfLog.ExerciseSnapshot(_logger, Exercise.Name, FormatSetsSummary(Exercise.Sets));
+        }
+        _store.SaveLocal();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -86,7 +118,9 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         }
 
         ActiveSet = Exercise.Sets.FirstOrDefault(s => s.State == SetState.Active)
-                    ?? Exercise.Sets.FirstOrDefault();
+                    ?? (Exercise.Sets.All(s => s.State == SetState.Completed) ? null : Exercise.Sets.FirstOrDefault());
+        OnPropertyChanged(nameof(IsAllSetsDone));
+        OnPropertyChanged(nameof(HasActiveSet));
     }
 
     [RelayCommand]
@@ -105,6 +139,24 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         }
 
         ActiveSet = tapped;
+        _store.SaveLocal();
+    }
+
+    private WorkoutSet CreateNewSet()
+    {
+        var last = Exercise!.Sets.LastOrDefault();
+        var nextNum = Exercise.Sets.Count + 1;
+        var newSet = new WorkoutSet
+        {
+            SetNumber = nextNum,
+            PrevSummary = _store.GetPreviousSetSummary(Exercise.Name, nextNum - 1),
+            WeightLb = last?.WeightLb ?? 45,
+            WeightUnit = last?.WeightUnit ?? "lbs",
+            Reps = last?.Reps ?? 10,
+            State = SetState.Upcoming
+        };
+        Exercise.Sets.Add(newSet);
+        return newSet;
     }
 
     [RelayCommand]
@@ -114,12 +166,33 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
 
         if (ActiveSet == null)
         {
+            if (Exercise.Sets.All(s => s.State == SetState.Completed))
+            {
+                if (Exercise.Sets.Count < 4)
+                {
+                    var added = CreateNewSet();
+                    added.State = SetState.Active;
+                    ActiveSet = added;
+                    PerfLog.SetAdded(_logger, Exercise.Name, added.SetNumber, added.WeightLb, NormalizeUnit(added.WeightUnit), added.Reps);
+                    _store.SaveLocal();
+                }
+                else
+                {
+                    OnPropertyChanged(nameof(ActiveSetLabel));
+                    OnPropertyChanged(nameof(IsAllSetsDone));
+                    OnPropertyChanged(nameof(HasActiveSet));
+                }
+                return;
+            }
+
             SelectSet(Exercise.Sets[0]);
             return;
         }
 
-        var idx = Exercise.Sets.IndexOf(ActiveSet);
-        ActiveSet.State = SetState.Completed;
+        var completed = ActiveSet;
+        var idx = Exercise.Sets.IndexOf(completed);
+        completed.State = SetState.Completed;
+        PerfLog.SetCompleted(_logger, Exercise.Name, completed.SetNumber, completed.WeightLb, NormalizeUnit(completed.WeightUnit), completed.Reps);
 
         if (idx >= 0 && idx + 1 < Exercise.Sets.Count)
         {
@@ -127,10 +200,22 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
             next.State = SetState.Active;
             ActiveSet = next;
         }
+        else if (Exercise.Sets.Count < 4)
+        {
+            var added = CreateNewSet();
+            added.State = SetState.Active;
+            ActiveSet = added;
+            PerfLog.SetAdded(_logger, Exercise.Name, added.SetNumber, added.WeightLb, NormalizeUnit(added.WeightUnit), added.Reps);
+        }
         else
         {
+            ActiveSet = null;
             OnPropertyChanged(nameof(ActiveSetLabel));
+            OnPropertyChanged(nameof(IsAllSetsDone));
+            OnPropertyChanged(nameof(HasActiveSet));
         }
+
+        _store.SaveLocal();
     }
 
     [RelayCommand]
@@ -138,17 +223,14 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
     {
         if (Exercise == null) return;
 
-        var last = Exercise.Sets.LastOrDefault();
-        var nextNum = Exercise.Sets.Count + 1;
-        var newSet = new WorkoutSet
-        {
-            SetNumber = nextNum,
-            PrevSummary = last != null ? $"{last.WeightDisplay} × {last.Reps}" : "--",
-            WeightLb = last?.WeightLb ?? 45,
-            Reps = last?.Reps ?? 10,
-            State = SetState.Upcoming
-        };
-        Exercise.Sets.Add(newSet);
+        var newSet = CreateNewSet();
+        if (ActiveSet != null && ActiveSet.State == SetState.Active)
+            ActiveSet.State = SetState.Upcoming;
+
+        newSet.State = SetState.Active;
+        ActiveSet = newSet;
+        PerfLog.SetAdded(_logger, Exercise.Name, newSet.SetNumber, newSet.WeightLb, NormalizeUnit(newSet.WeightUnit), newSet.Reps);
+        _store.SaveLocal();
     }
 
     [RelayCommand]
@@ -164,8 +246,10 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
 
         if (!confirm) return;
 
+        var deletedSetNumber = set.SetNumber;
         var wasActive = ActiveSet == set;
         Exercise.Sets.Remove(set);
+        PerfLog.SetDeleted(_logger, Exercise.Name, deletedSetNumber);
 
         for (int i = 0; i < Exercise.Sets.Count; i++)
         {
@@ -183,6 +267,8 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         {
             OnPropertyChanged(nameof(ActiveSetLabel));
         }
+
+        _store.SaveLocal();
     }
 
     [RelayCommand]
@@ -250,4 +336,22 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         await Shell.Current.GoToAsync(
             $"exercise-history?exerciseName={Uri.EscapeDataString(Exercise.Name)}&showAddButton=false");
     }
+
+    internal static string FormatSetsSummary(IEnumerable<WorkoutSet> sets)
+    {
+        return string.Join(", ", sets.Select(s =>
+        {
+            var unit = NormalizeUnit(s.WeightUnit);
+            var state = s.State switch
+            {
+                SetState.Completed => "C",
+                SetState.Active => "A",
+                _ => "U"
+            };
+            return $"#{s.SetNumber}:{s.WeightDisplay}{unit}×{s.Reps}[{state}]";
+        }));
+    }
+
+    private static string NormalizeUnit(string? unit) =>
+        string.Equals(unit, "kg", StringComparison.OrdinalIgnoreCase) ? "kg" : "lb";
 }

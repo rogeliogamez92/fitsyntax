@@ -5,8 +5,11 @@ namespace FitSyntax;
 
 public partial class App : Application
 {
-    public App(ILogger<App> logger)
+    private readonly IWorkoutStore _store;
+
+    public App(ILogger<App> logger, IWorkoutStore store)
     {
+        _store = store;
         InitializeComponent();
         UserAppTheme = AppTheme.Dark;
 #if DEBUG
@@ -19,6 +22,9 @@ public partial class App : Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var window = new Window(new AppShell());
+        window.Deactivated += (_, _) => _store.SaveLocalImmediate();
+        window.Stopped += (_, _) => _store.SaveLocalImmediate();
+        window.Destroying += (_, _) => _store.SaveLocalImmediate();
 #if WINDOWS
         // Portrait Android phone dimensions for fast local iteration without an emulator
         window.Width = 412;

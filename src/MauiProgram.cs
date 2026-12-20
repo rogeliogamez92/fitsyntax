@@ -79,7 +79,7 @@ public static class MauiProgram
 
     private static void ConfigureSerilog(MauiAppBuilder builder)
     {
-        var logPath = Path.Combine(FileSystem.AppDataDirectory, "logs", "fitsyntax-.log");
+        var logPath = Path.Combine(FileSystem.AppDataDirectory, "logs", "fitsyntax.log");
 
         var logConfig = new LoggerConfiguration()
 #if DEBUG
@@ -92,9 +92,9 @@ public static class MauiProgram
 #endif
             .WriteTo.Async(a => a.File(
                 logPath,
-                rollingInterval: RollingInterval.Day,
-                retainedFileCountLimit: 7,
-                fileSizeLimitBytes: 2 * 1024 * 1024,
+                rollingInterval: RollingInterval.Infinite,
+                retainedFileCountLimit: 2,
+                fileSizeLimitBytes: 5 * 1024 * 1024,
                 rollOnFileSizeLimit: true,
                 shared: true,
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}"));

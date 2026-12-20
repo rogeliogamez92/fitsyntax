@@ -64,6 +64,26 @@
                    Style="{StaticResource CardSubtitle}"
                    FontSize="11"
                    Margin="4,2,4,0" />
+
+            <Border Style="{StaticResource KineticCard}" Padding="16" Margin="0,4,0,0">
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Active Workout Data"
+                               Style="{StaticResource CardTitle}" />
+                        <Label Text="Clear all logged sets and progress in the current active workout. Past workout history is kept."
+                               Style="{StaticResource CardSubtitle}" />
+                    </VerticalStackLayout>
+
+                    <controls:KineticButton IconGlyph="{x:Static res:Icons.Trash}"
+                                            Text="Delete All Sets"
+                                            Command="{Binding DeleteAllSetsCommand}" />
+
+                    <Label Text="{Binding WorkoutDataStatusMessage}"
+                           Style="{StaticResource MonoLabelSm}"
+                           TextColor="{DynamicResource TextSecondary}"
+                           IsVisible="{Binding HasWorkoutDataStatusMessage}" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
 
         <!-- Diagnostics & Logs Section -->

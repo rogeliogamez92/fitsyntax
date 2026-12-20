@@ -58,6 +58,7 @@ public class BackupService : IBackupService
             RecordBackupTimestamp();
             return new BackupOperationResult(true, $"Saved backup to {file.Name}.");
 #else
+            DeleteOldCachedExports();
             var tempPath = Path.Combine(FileSystem.CacheDirectory, fileName);
             await File.WriteAllTextAsync(tempPath, json, Encoding.UTF8);
 
@@ -99,8 +100,18 @@ public class BackupService : IBackupService
             }
 
             await using var stream = await result.OpenReadAsync();
-            using var reader = new StreamReader(stream, Encoding.UTF8);
-            var json = await reader.ReadToEndAsync();
+            if (stream.CanSeek && stream.Length > WorkoutStore.MaxDataSizeBytes)
+            {
+                return new BackupOperationResult(false, "Backup file exceeds the 10 MB size limit.");
+            }
+
+            var bytes = await ReadUpToLimitAsync(stream, WorkoutStore.MaxDataSizeBytes);
+            if (bytes is null)
+            {
+                return new BackupOperationResult(false, "Backup file exceeds the 10 MB size limit.");
+            }
+
+            var json = Encoding.UTF8.GetString(bytes);
 
             if (!_store.TryImportBackupJson(json, out var error))
             {
@@ -114,6 +125,54 @@ public class BackupService : IBackupService
             return new BackupOperationResult(false, $"Import failed: {ex.Message}");
         }
     }
+
+    private static async Task<byte[]?> ReadUpToLimitAsync(Stream stream, int maxBytes)
+    {
+        using var ms = new MemoryStream();
+        var buffer = new byte[81920];
+        int totalRead = 0;
+
+        while (true)
+        {
+            int read = await stream.ReadAsync(buffer);
+            if (read == 0)
+                return ms.ToArray();
+
+            totalRead += read;
+            if (totalRead > maxBytes)
+                return null;
+
+            ms.Write(buffer, 0, read);
+        }
+    }
+
+#if !WINDOWS
+    private static void DeleteOldCachedExports()
+    {
+        try
+        {
+            var cacheDir = new DirectoryInfo(FileSystem.CacheDirectory);
+            if (!cacheDir.Exists)
+                return;
+
+            foreach (var oldFile in cacheDir.GetFiles("fitsyntax-backup-*.json"))
+            {
+                try
+                {
+                    oldFile.Delete();
+                }
+                catch
+                {
+                    // Ignore locked or stale cache files
+                }
+            }
+        }
+        catch
+        {
+            // Best-effort cleanup
+        }
+    }
+#endif
 
     private static void RecordBackupTimestamp()
     {

@@ -19,8 +19,16 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     [ObservableProperty]
     public partial bool IsSwapSheetOpen { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNotReordering))]
+    [NotifyPropertyChangedFor(nameof(ReorderButtonText))]
+    public partial bool IsReordering { get; set; }
+
     public ObservableCollection<string> SwapRoutineOptions { get; } = new();
 
+    public bool IsNotReordering => !IsReordering;
+    public string ReorderButtonText => IsReordering ? "Done" : "Reorder";
+    public bool CanReorder => _store.HasActiveSession && _store.ActiveExercises.Count > 1;
     public bool HasActiveSession => _store.HasActiveSession;
     public bool HasNoActiveSession => !_store.HasActiveSession;
     public bool CanSaveAsRoutine => _store.HasActiveSession && _store.HasModifiedExercises && _store.ActiveExercises.Count > 0;
@@ -52,6 +60,7 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
 
     public override void OnDisappearing()
     {
+        IsReordering = false;
         Unsubscribe();
     }
 
@@ -83,12 +92,28 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
 
     private void NotifySessionStateChanged()
     {
+        if (_store.ActiveExercises.Count <= 1 && IsReordering)
+            IsReordering = false;
+
+        UpdateReorderFlags();
         OnPropertyChanged(nameof(ActiveRoutineTitle));
         OnPropertyChanged(nameof(HasActiveSession));
         OnPropertyChanged(nameof(HasNoActiveSession));
+        OnPropertyChanged(nameof(CanReorder));
         OnPropertyChanged(nameof(CanSaveAsRoutine));
         OnPropertyChanged(nameof(RoutineSheetTitle));
         UpdateExerciseCount();
+    }
+
+    private void UpdateReorderFlags()
+    {
+        var count = _store.ActiveExercises.Count;
+        for (int i = 0; i < count; i++)
+        {
+            var ex = _store.ActiveExercises[i];
+            ex.CanMoveUp = i > 0;
+            ex.CanMoveDown = i < count - 1;
+        }
     }
 
     private void UpdateExerciseCount()
@@ -98,9 +123,36 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     }
 
     [RelayCommand]
-    private async Task OpenExerciseAsync(ActiveExercise? exercise)
+    private void ToggleReorder()
+    {
+        if (!CanReorder)
+        {
+            IsReordering = false;
+            return;
+        }
+
+        UpdateReorderFlags();
+        IsReordering = !IsReordering;
+    }
+
+    [RelayCommand]
+    private void MoveExerciseUp(ActiveExercise? exercise)
     {
         if (exercise == null) return;
+        _store.MoveActiveExercise(exercise, -1);
+    }
+
+    [RelayCommand]
+    private void MoveExerciseDown(ActiveExercise? exercise)
+    {
+        if (exercise == null) return;
+        _store.MoveActiveExercise(exercise, 1);
+    }
+
+    [RelayCommand]
+    private async Task OpenExerciseAsync(ActiveExercise? exercise)
+    {
+        if (exercise == null || IsReordering) return;
         await NavigateToAsync($"exercise-focus?exerciseId={Uri.EscapeDataString(exercise.Id)}");
     }
 
@@ -147,6 +199,7 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
         if (!HasActiveSession)
             return;
 
+        IsReordering = false;
         var confirmed = await DisplayAlertAsync(
             "Delete Routine",
             $"Discard \"{ActiveRoutineTitle}\" and clear the current session?",
@@ -160,7 +213,7 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private async Task DeleteExerciseAsync(ActiveExercise? exercise)
     {
-        if (exercise == null)
+        if (exercise == null || IsReordering)
             return;
 
         var confirmed = await DisplayAlertAsync(
@@ -176,6 +229,7 @@ public partial class LiveWorkoutViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private void SwapRoutine()
     {
+        IsReordering = false;
         SwapRoutineOptions.Clear();
         var options = _store.SplitRoutines
             .Select(r => r.Name)

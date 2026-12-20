@@ -22,6 +22,9 @@
     <Grid>
         <ScrollView>
             <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackgroundTapped" />
+                </VerticalStackLayout.GestureRecognizers>
 
         <!-- Last & PR Strip -->
         <Border Style="{StaticResource SubtleCard}" Padding="14,10">
@@ -50,19 +53,26 @@
         <!-- Active Set Stepper Card -->
         <Border Style="{StaticResource SubtleCard}">
             <VerticalStackLayout Spacing="10">
-                <HorizontalStackLayout Spacing="6" Padding="2,0">
+                <HorizontalStackLayout Spacing="6" Padding="2,0" IsVisible="{Binding HasActiveSet}">
                     <Ellipse Fill="{DynamicResource Primary}" WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
                     <Label Text="{Binding ActiveSetLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Primary}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
 
+                <HorizontalStackLayout Spacing="6" Padding="2,0" IsVisible="{Binding IsAllSetsDone}">
+                    <Label Text="{x:Static res:Icons.CheckCircle}" Style="{StaticResource IconLabel}" FontSize="13" TextColor="{DynamicResource Success}" VerticalOptions="Center" />
+                    <Label Text="{Binding ActiveSetLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Success}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceSm}">
-                    <controls:NumericStepperCard Grid.Column="0"
+                    <controls:NumericStepperCard x:Name="WeightStepper"
+                                                 Grid.Column="0"
                                                  Label="WEIGHT"
                                                  Unit="LB"
                                                  Value="{Binding ActiveWeightLb}"
                                                  Step="2.5"
                                                  MinValue="0" />
-                    <controls:NumericStepperCard Grid.Column="1"
+                    <controls:NumericStepperCard x:Name="RepsStepper"
+                                                 Grid.Column="1"
                                                  Label="REPS"
                                                  Unit="COUNT"
                                                  Value="{Binding ActiveReps}"
@@ -95,7 +105,8 @@
                                                                 CommandParameter="{Binding .}" />
                                 </Border.Behaviors>
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding SelectSetCommand, Source={RelativeSource AncestorType={x:Type vm:ExerciseFocusViewModel}}, x:DataType=vm:ExerciseFocusViewModel}"
+                                    <TapGestureRecognizer Tapped="OnBackgroundTapped"
+                                                          Command="{Binding SelectSetCommand, Source={RelativeSource AncestorType={x:Type vm:ExerciseFocusViewModel}}, x:DataType=vm:ExerciseFocusViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
                                 <Grid ColumnDefinitions="*,*,*,*">

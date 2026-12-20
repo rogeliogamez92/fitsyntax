@@ -1,8 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
-using System.Text;
-using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FitSyntax.Models;
 using FitSyntax.Resources;
@@ -35,25 +33,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     public const int CurrentSchemaVersion = 2;
 
     private readonly ILogger<WorkoutStore> _logger;
-    private readonly SemaphoreSlim _saveLock = new(1, 1);
     private List<string> _baselineExerciseNames = [];
-    private static Task<FitSyntaxBackup?>? _preloadTask;
-
-    private static string LocalDataPath =>
-        Path.Combine(FileSystem.AppDataDirectory, "fitsyntax-data.json");
-
-    /// <summary>
-    /// Starts reading and deserializing local data on a background thread as early as
-    /// MauiProgram.CreateMauiApp() so it overlaps with MAUI &amp; Shell initialization.
-    /// </summary>
-    public static void StartEarlyPreload()
-    {
-        if (_preloadTask is not null)
-            return;
-
-        var path = LocalDataPath;
-        _preloadTask = Task.Run(() => ReadBackupFromDisk(path));
-    }
 
     public WorkoutStore(ILogger<WorkoutStore> logger)
     {
@@ -92,6 +72,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             _baselineExerciseNames = [];
             HasActiveSession = true;
             HasModifiedExercises = false;
+            PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
             SaveLocal();
             return;
         }
@@ -104,6 +85,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             SyncBaselineToActiveExercises();
             HasActiveSession = true;
             HasModifiedExercises = false;
+            PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
             SaveLocal();
             return;
         }
@@ -122,6 +104,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             SyncBaselineToActiveExercises();
             HasActiveSession = true;
             HasModifiedExercises = false;
+            PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
             SaveLocal();
             return;
         }
@@ -145,6 +128,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             SyncBaselineToActiveExercises();
             HasActiveSession = true;
             HasModifiedExercises = false;
+            PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
             SaveLocal();
             return;
         }
@@ -159,6 +143,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         SyncBaselineToActiveExercises();
         HasActiveSession = !string.IsNullOrWhiteSpace(ActiveRoutineTitle) || ActiveExercises.Count > 0;
         HasModifiedExercises = false;
+        PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
         SaveLocal();
     }
 
@@ -180,16 +165,20 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         SyncBaselineToActiveExercises();
         HasActiveSession = true;
         HasModifiedExercises = false;
+        PerfLog.RoutineStarted(_logger, historyItem.Title, ActiveExercises.Count);
         SaveLocal();
     }
 
     public void ClearActiveSession()
     {
+        var previousTitle = ActiveRoutineTitle;
+        var previousCount = ActiveExercises.Count;
         ActiveExercises.Clear();
         ActiveRoutineTitle = string.Empty;
         _baselineExerciseNames = [];
         HasActiveSession = false;
         HasModifiedExercises = false;
+        PerfLog.ActiveSessionCleared(_logger, previousTitle, previousCount);
         SaveLocal();
     }
 
@@ -206,6 +195,42 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         {
             RecomputeSessionState();
             SaveLocal();
+        }
+    }
+
+    public void MoveActiveExercise(ActiveExercise exercise, int delta)
+    {
+        var oldIndex = ActiveExercises.IndexOf(exercise);
+        if (oldIndex < 0)
+            return;
+
+        var newIndex = oldIndex + delta;
+        if (newIndex < 0 || newIndex >= ActiveExercises.Count)
+            return;
+
+        ActiveExercises.Move(oldIndex, newIndex);
+        PerfLog.ExerciseReordered(_logger, ActiveRoutineTitle, exercise.Name, oldIndex, newIndex);
+
+        var orderedNames = ActiveExercises.Select(e => e.Name).ToList();
+        SyncRoutineOrder(orderedNames);
+        _baselineExerciseNames = orderedNames;
+        RecomputeSessionState();
+        SaveLocal();
+    }
+
+    private void SyncRoutineOrder(List<string> orderedNames)
+    {
+        if (string.IsNullOrWhiteSpace(ActiveRoutineTitle))
+            return;
+
+        var matchingRoutines = LibraryRoutines
+            .Concat(SplitRoutines)
+            .Where(r => r.Name.Equals(ActiveRoutineTitle, StringComparison.OrdinalIgnoreCase));
+
+        foreach (var routine in matchingRoutines)
+        {
+            routine.ExerciseNames = [.. orderedNames];
+            routine.ExerciseCount = orderedNames.Count;
         }
     }
 
@@ -319,9 +344,30 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             }).ToList()
         });
 
-        PerfLog.WorkoutFinished(_logger, ActiveRoutineTitle, count);
+        var summary = FormatWorkoutSummary(ActiveExercises);
+        PerfLog.WorkoutFinished(_logger, ActiveRoutineTitle, count, summary);
         StartRoutine(ActiveRoutineTitle);
         SaveLocal();
+    }
+
+    private static string FormatWorkoutSummary(IEnumerable<ActiveExercise> exercises)
+    {
+        return string.Join("; ", exercises.Select(ex =>
+        {
+            var completed = ex.Sets.Count(s => s.State == SetState.Completed);
+            var sets = string.Join(",", ex.Sets.Select(s =>
+            {
+                var unit = NormalizeDisplayUnit(s.WeightUnit);
+                var state = s.State switch
+                {
+                    SetState.Completed => "C",
+                    SetState.Active => "A",
+                    _ => "U"
+                };
+                return $"#{s.SetNumber}:{s.WeightDisplay}{unit}×{s.Reps}[{state}]";
+            }));
+            return $"{ex.Name} ({completed}/{ex.Sets.Count}): {sets}";
+        }));
     }
 
     public void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = Icons.Dumbbell)
@@ -371,6 +417,19 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             PrLabel = "PR: --"
         });
         SaveLocal();
+    }
+
+    public string GetPreviousSetSummary(string exerciseName, int setIndex)
+    {
+        if (string.IsNullOrWhiteSpace(exerciseName) || setIndex < 0)
+            return "--";
+
+        var latest = FindLatestHistoryExercise(exerciseName);
+        if (latest is null || setIndex >= latest.Value.Exercise.Sets.Count)
+            return "--";
+
+        var prev = latest.Value.Exercise.Sets[setIndex];
+        return FitNotesSeedLoader.FormatPrevSummary(prev.WeightLb, prev.Reps);
     }
 
     public IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName)
@@ -440,226 +499,6 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
 
         return LibraryExercises.FirstOrDefault(e =>
             e.Name.Equals(exerciseName, StringComparison.OrdinalIgnoreCase));
-    }
-
-    public string ExportBackupJson()
-    {
-        var backup = new FitSyntaxBackup
-        {
-            SchemaVersion = CurrentSchemaVersion,
-            ExportedAtUtc = DateTime.UtcNow,
-            ActiveRoutineTitle = ActiveRoutineTitle,
-            RecommendedRoutine = RecommendedRoutine,
-            SplitRoutines = SplitRoutines.ToList(),
-            MuscleGroups = MuscleGroups.ToList(),
-            ActiveExercises = ActiveExercises.ToList(),
-            HistoryItems = HistoryItems.ToList(),
-            LibraryRoutines = LibraryRoutines.ToList(),
-            LibraryExercises = LibraryExercises.ToList()
-        };
-
-        return JsonSerializer.Serialize(backup, FitSyntaxJsonContext.Default.FitSyntaxBackup);
-    }
-
-    public bool TryImportBackupJson(string json, out string? errorMessage)
-    {
-        try
-        {
-            var backup = JsonSerializer.Deserialize(json, FitSyntaxJsonContext.Default.FitSyntaxBackup);
-            if (backup is null || backup.SchemaVersion <= 0)
-            {
-                errorMessage = "Invalid or unrecognized FitSyntax backup file.";
-                return false;
-            }
-
-            ApplyBackup(backup);
-            SaveLocal();
-            errorMessage = null;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            errorMessage = $"Could not parse backup file: {ex.Message}";
-            return false;
-        }
-    }
-
-    public void SaveLocal()
-    {
-        string json;
-        try
-        {
-            json = ExportBackupJson();
-        }
-        catch (Exception ex)
-        {
-            PerfLog.StorePersistenceFailed(_logger, "serialize", ex);
-            return;
-        }
-
-        _ = Task.Run(async () =>
-        {
-            var sw = Stopwatch.StartNew();
-            await _saveLock.WaitAsync().ConfigureAwait(false);
-            try
-            {
-                var dir = Path.GetDirectoryName(LocalDataPath);
-                if (!string.IsNullOrEmpty(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-
-                var tempPath = LocalDataPath + ".tmp";
-                var bytes = Encoding.UTF8.GetBytes(json);
-                await File.WriteAllBytesAsync(tempPath, bytes).ConfigureAwait(false);
-                File.Move(tempPath, LocalDataPath, overwrite: true);
-                sw.Stop();
-                PerfLog.StoreSaved(_logger, sw.Elapsed.TotalMilliseconds, bytes.Length);
-            }
-            catch (Exception ex)
-            {
-                PerfLog.StorePersistenceFailed(_logger, "write", ex);
-            }
-            finally
-            {
-                _saveLock.Release();
-            }
-        });
-    }
-
-    private bool TryLoadLocal()
-    {
-        try
-        {
-            FitSyntaxBackup? backup;
-            var preload = Interlocked.Exchange(ref _preloadTask, null);
-            if (preload is not null)
-            {
-                backup = preload.GetAwaiter().GetResult();
-            }
-            else
-            {
-                backup = ReadBackupFromDisk(LocalDataPath);
-            }
-
-            if (backup is null || backup.SchemaVersion < CurrentSchemaVersion)
-            {
-                return false;
-            }
-
-            ApplyBackup(backup);
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private static FitSyntaxBackup? ReadBackupFromDisk(string path)
-    {
-        try
-        {
-            if (!File.Exists(path))
-                return null;
-
-            using var stream = File.OpenRead(path);
-            return JsonSerializer.Deserialize(stream, FitSyntaxJsonContext.Default.FitSyntaxBackup);
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
-    private void ApplyBackup(FitSyntaxBackup backup)
-    {
-        ActiveRoutineTitle = backup.ActiveRoutineTitle;
-        RecommendedRoutine = backup.RecommendedRoutine ?? new Routine();
-
-        ReplaceCollection(SplitRoutines, backup.SplitRoutines);
-        ReplaceCollection(MuscleGroups, backup.MuscleGroups);
-        ReplaceCollection(ActiveExercises, backup.ActiveExercises);
-        ReplaceCollection(HistoryItems, backup.HistoryItems);
-        ReplaceCollection(LibraryRoutines, backup.LibraryRoutines);
-        ReplaceCollection(LibraryExercises, backup.LibraryExercises);
-
-        NormalizeVisuals();
-        InitializeBaselineFromCurrentSession();
-        RecomputeSessionState();
-    }
-
-    private void NormalizeVisuals()
-    {
-        static void NormalizeRoutine(Routine routine)
-        {
-            if (routine.Subtitle.Contains("• 4 Sets Each", StringComparison.OrdinalIgnoreCase))
-            {
-                routine.Subtitle = routine.Subtitle.Replace(" • 4 Sets Each", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
-            }
-
-            if (routine.ExerciseCategories.Count > 0)
-            {
-                var visuals = FitNotesSeedLoader.GetMajorityVisuals(routine.ExerciseCategories);
-                routine.AccentColorHex = visuals.AccentColorHex;
-                routine.IconGlyph = visuals.IconGlyph;
-            }
-            else if (IsLegacyBackBlue(routine.AccentColorHex)
-                     || routine.Category.Equals("Back", StringComparison.OrdinalIgnoreCase)
-                     || routine.Category.Equals("Pull", StringComparison.OrdinalIgnoreCase))
-            {
-                routine.AccentColorHex = "#2DD4BF";
-                routine.IconGlyph = Icons.MuscleBack;
-            }
-        }
-
-        NormalizeRoutine(RecommendedRoutine);
-        foreach (var r in SplitRoutines)
-            NormalizeRoutine(r);
-        foreach (var r in LibraryRoutines)
-            NormalizeRoutine(r);
-
-        foreach (var mg in MuscleGroups)
-        {
-            if (mg.Name.Equals("Back", StringComparison.OrdinalIgnoreCase) || IsLegacyBackBlue(mg.AccentColorHex))
-                mg.AccentColorHex = "#2DD4BF";
-        }
-
-        foreach (var ex in ActiveExercises)
-        {
-            var visuals = FitNotesSeedLoader.GetExerciseVisuals(ex.Name, ex.CategoryLabel);
-            ex.AccentColorHex = visuals.AccentColorHex;
-            ex.IconGlyph = visuals.IconGlyph;
-        }
-
-        foreach (var ex in LibraryExercises)
-        {
-            var visuals = FitNotesSeedLoader.GetExerciseVisuals(ex.Name, ex.Category);
-            ex.AccentColorHex = visuals.AccentColorHex;
-            ex.IconGlyph = visuals.IconGlyph;
-        }
-
-        foreach (var item in HistoryItems)
-        {
-            foreach (var ex in item.Exercises)
-            {
-                var visuals = FitNotesSeedLoader.GetExerciseVisuals(ex.Name, ex.CategoryLabel);
-                ex.AccentColorHex = visuals.AccentColorHex;
-                ex.IconGlyph = visuals.IconGlyph;
-            }
-
-            if (item.Exercises.Count > 0)
-            {
-                var visuals = FitNotesSeedLoader.GetMajorityVisuals(item.Exercises.Select(e => e.CategoryLabel));
-                item.AccentColorHex = visuals.AccentColorHex;
-                item.IconGlyph = visuals.IconGlyph;
-            }
-            else if (IsLegacyBackBlue(item.AccentColorHex))
-            {
-                item.AccentColorHex = "#2DD4BF";
-                item.IconGlyph = Icons.MuscleBack;
-            }
-        }
     }
 
     private void InitializeBaselineFromCurrentSession()

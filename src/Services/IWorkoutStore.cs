@@ -24,15 +24,18 @@ public interface IWorkoutStore : INotifyPropertyChanged
     void ClearActiveSession();
     void RenameActiveRoutine(string newName);
     void RemoveExerciseFromSession(ActiveExercise exercise);
+    void MoveActiveExercise(ActiveExercise exercise, int delta);
     Routine SaveActiveAsNewRoutine(string name);
     void FinishWorkout();
     void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = "\ue908");
     void AddLibraryRoutine(string name, string category);
     void AddLibraryExercise(string name, string category);
+    string GetPreviousSetSummary(string exerciseName, int setIndex);
     IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName);
     ExerciseCatalogItem? FindCatalogExercise(string exerciseName);
 
     string ExportBackupJson();
     bool TryImportBackupJson(string json, out string? errorMessage);
     void SaveLocal();
+    void SaveLocalImmediate();
 }

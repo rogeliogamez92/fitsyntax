@@ -130,9 +130,23 @@ public partial class NumericStepperCard : ContentView
         SyncEntryText();
     }
 
-    private void OnDecreaseClicked(object? sender, EventArgs e)
+    public void UnfocusInput()
     {
         ValueEntry.Unfocus();
+#if ANDROID
+        if (ValueEntry.Handler?.PlatformView is Android.Views.View androidView)
+        {
+            androidView.ClearFocus();
+            var imm = androidView.Context?.GetSystemService(Android.Content.Context.InputMethodService)
+                as Android.Views.InputMethods.InputMethodManager;
+            imm?.HideSoftInputFromWindow(androidView.WindowToken, Android.Views.InputMethods.HideSoftInputFlags.None);
+        }
+#endif
+    }
+
+    private void OnDecreaseClicked(object? sender, EventArgs e)
+    {
+        UnfocusInput();
         var next = Math.Max(MinValue, Math.Round((Value - Step) * 100, MidpointRounding.AwayFromZero) / 100);
         Value = next;
         SyncEntryText();
@@ -141,7 +155,7 @@ public partial class NumericStepperCard : ContentView
 
     private void OnIncreaseClicked(object? sender, EventArgs e)
     {
-        ValueEntry.Unfocus();
+        UnfocusInput();
         var next = Math.Round((Value + Step) * 100, MidpointRounding.AwayFromZero) / 100;
         Value = next;
         SyncEntryText();

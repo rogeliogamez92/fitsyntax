@@ -8,6 +8,7 @@ public partial class SettingsViewModel : BaseViewModel
 {
     private readonly IBackupService _backupService;
     private readonly ILogExportService _logExportService;
+    private readonly IWorkoutStore _workoutStore;
 
     [ObservableProperty]
     public partial string LastBackupLabel { get; set; }
@@ -17,6 +18,12 @@ public partial class SettingsViewModel : BaseViewModel
 
     [ObservableProperty]
     public partial bool HasStatusMessage { get; set; }
+
+    [ObservableProperty]
+    public partial string WorkoutDataStatusMessage { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasWorkoutDataStatusMessage { get; set; }
 
     [ObservableProperty]
     public partial string LogSummaryLabel { get; set; }
@@ -34,12 +41,17 @@ public partial class SettingsViewModel : BaseViewModel
         "Info+ (release)";
 #endif
 
-    public SettingsViewModel(IBackupService backupService, ILogExportService logExportService)
+    public SettingsViewModel(
+        IBackupService backupService,
+        ILogExportService logExportService,
+        IWorkoutStore workoutStore)
     {
         _backupService = backupService;
         _logExportService = logExportService;
+        _workoutStore = workoutStore;
         LastBackupLabel = _backupService.LastBackupLabel;
         StatusMessage = string.Empty;
+        WorkoutDataStatusMessage = string.Empty;
         LogSummaryLabel = _logExportService.LogSummaryLabel;
         LogStatusMessage = string.Empty;
     }
@@ -108,6 +120,35 @@ public partial class SettingsViewModel : BaseViewModel
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAllSetsAsync()
+    {
+        if (IsBusy)
+            return;
+
+        if (!_workoutStore.HasActiveSession
+            || _workoutStore.ActiveExercises.Count == 0
+            || _workoutStore.ActiveExercises.All(e => e.Sets.Count == 0))
+        {
+            WorkoutDataStatusMessage = "No active workout sets to delete.";
+            HasWorkoutDataStatusMessage = true;
+            return;
+        }
+
+        var confirm = await DisplayAlertAsync(
+            "Delete All Sets",
+            "This will clear all logged sets and progress in the current active workout. Your past workout history will be kept. Continue?",
+            "Delete",
+            "Cancel");
+
+        if (!confirm)
+            return;
+
+        _workoutStore.ClearActiveSession();
+        WorkoutDataStatusMessage = "Active workout sets deleted. Past history was kept.";
+        HasWorkoutDataStatusMessage = true;
     }
 
     [RelayCommand]
