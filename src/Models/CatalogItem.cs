@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace FitSyntax.Models;
 
 public abstract class CatalogItem
@@ -9,4 +11,7 @@ public abstract class CatalogItem
     public string IconGlyph { get; set; } = "🏋";
     public string LastDoneLabel { get; set; } = "";
     public string Category { get; set; } = "All";
+
+    [JsonIgnore]
+    public virtual string DisplaySubtitle => Subtitle;
 }

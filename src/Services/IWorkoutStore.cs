@@ -19,6 +19,8 @@ public interface IWorkoutStore : INotifyPropertyChanged
     ObservableCollection<Routine> LibraryRoutines { get; }
     ObservableCollection<ExerciseCatalogItem> LibraryExercises { get; }
 
+    event Action? RoutinesChanged;
+
     void StartRoutine(string routineName);
     void StartFromHistory(WorkoutHistoryItem historyItem);
     void ClearActiveSession();
@@ -30,6 +32,13 @@ public interface IWorkoutStore : INotifyPropertyChanged
     void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = "\ue908");
     void AddLibraryRoutine(string name, string category);
     void AddLibraryExercise(string name, string category);
+
+    DateTime? GetRoutineLastDoneDate(string routineName);
+    bool IsRoutineStale(string routineName);
+    IReadOnlyList<Routine> GetActiveStartRoutines();
+    void SetRoutineHiddenFromStart(string routineName, bool isHidden);
+    bool RenameRoutine(string oldName, string newName);
+    void DeleteRoutine(string routineName);
     string GetPreviousSetSummary(string exerciseName, int setIndex);
     (double WeightLb, string WeightUnit, int Reps)? GetPreviousSetValues(string exerciseName, int setIndex);
     IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName);

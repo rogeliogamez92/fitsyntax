@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitSyntax.Models;
@@ -13,20 +12,41 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
 
     private bool _hasLoadedMuscleGroups;
     private bool _isSubscribed;
+    private Routine? _selectedSettingsRoutine;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsBySplit))]
     [NotifyPropertyChangedFor(nameof(IsByMuscle))]
     public partial int SelectedSegmentIndex { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRecommendedRoutine))]
+    [NotifyPropertyChangedFor(nameof(HasNoActiveRoutines))]
+    public partial Routine? RecommendedRoutine { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasOtherSplitRoutines { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsRoutineSettingsOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string SettingsRoutineName { get; set; }
+
+    [ObservableProperty]
+    public partial string SettingsRoutineStatus { get; set; }
+
+    [ObservableProperty]
+    public partial bool SettingsRoutineIsHidden { get; set; }
+
     public bool IsBySplit => SelectedSegmentIndex == 0;
     public bool IsByMuscle => SelectedSegmentIndex == 1;
+    public bool HasRecommendedRoutine => RecommendedRoutine is not null;
+    public bool HasNoActiveRoutines => RecommendedRoutine is null;
 
     public string TodayDateLabel => _store.TodayDateLabel;
-    public Routine RecommendedRoutine => _store.RecommendedRoutine;
     public string StartRecommendedButtonText => "Start Routine";
 
-    public ObservableCollection<Routine> SplitRoutines => _store.SplitRoutines;
     public ObservableCollection<Routine> OtherSplitRoutines { get; } = new();
     public ObservableCollection<MuscleGroup>? VisibleMuscleGroups => _hasLoadedMuscleGroups ? _store.MuscleGroups : null;
 
@@ -43,52 +63,71 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     {
         _store = store;
         Title = "Start";
-        RefreshOtherSplitRoutines();
+        SettingsRoutineName = string.Empty;
+        SettingsRoutineStatus = string.Empty;
+        RefreshActiveRoutines();
     }
 
     public override void OnAppearing()
     {
         if (!_isSubscribed)
         {
-            _store.SplitRoutines.CollectionChanged += OnSplitRoutinesChanged;
+            _store.RoutinesChanged += OnRoutinesChanged;
             _isSubscribed = true;
         }
 
-        RefreshOtherSplitRoutines();
+        RefreshActiveRoutines();
     }
 
     public override void OnDisappearing()
     {
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
         Unsubscribe();
     }
 
-    private void OnSplitRoutinesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    private void OnRoutinesChanged()
     {
-        RefreshOtherSplitRoutines();
+        MainThread.BeginInvokeOnMainThread(RefreshActiveRoutines);
     }
 
-    private void RefreshOtherSplitRoutines()
+    private void RefreshActiveRoutines()
     {
+        var active = _store.GetActiveStartRoutines();
+        RecommendedRoutine = active.Count > 0 ? active[0] : null;
+
         OtherSplitRoutines.Clear();
-        var recommendedName = RecommendedRoutine.Name;
-        foreach (var routine in _store.SplitRoutines)
+        for (int i = 1; i < active.Count; i++)
         {
-            if (!string.Equals(routine.Name, recommendedName, StringComparison.OrdinalIgnoreCase))
-                OtherSplitRoutines.Add(routine);
+            OtherSplitRoutines.Add(active[i]);
         }
+
+        HasOtherSplitRoutines = OtherSplitRoutines.Count > 0;
     }
 
     private void Unsubscribe()
     {
         if (!_isSubscribed) return;
 
-        _store.SplitRoutines.CollectionChanged -= OnSplitRoutinesChanged;
+        _store.RoutinesChanged -= OnRoutinesChanged;
         _isSubscribed = false;
     }
 
     public void Dispose()
     {
         Unsubscribe();
+    }
+
+    private string BuildRoutineStatusText(Routine routine)
+    {
+        if (routine.IsHiddenFromStart)
+            return "Hidden from Start";
+
+        var lastDone = _store.GetRoutineLastDoneDate(routine.Name);
+        if (lastDone is null || _store.IsRoutineStale(routine.Name))
+            return "Not done in 14+ days (auto-hidden from Start)";
+
+        return $"Shown on Start · Last done {FitNotesSeedLoader.FormatRelativeLastDone(lastDone.Value, DateTime.Today)}";
     }
 
     private async Task ConfirmAndStartAsync(string routineName)
@@ -105,6 +144,7 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     [RelayCommand]
     private Task StartRecommendedAsync()
     {
+        if (RecommendedRoutine is null) return Task.CompletedTask;
         return ConfirmAndStartAsync(RecommendedRoutine.Name);
     }
 
@@ -126,5 +166,82 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     private Task StartEmptyWorkoutAsync()
     {
         return ConfirmAndStartAsync("Custom Empty Workout");
+    }
+
+    [RelayCommand]
+    private void OpenRoutineSettings(Routine? routine)
+    {
+        if (routine is null) return;
+
+        _selectedSettingsRoutine = routine;
+        SettingsRoutineName = routine.Name;
+        SettingsRoutineIsHidden = routine.IsHiddenFromStart;
+        SettingsRoutineStatus = BuildRoutineStatusText(routine);
+        IsRoutineSettingsOpen = true;
+    }
+
+    [RelayCommand]
+    private void DismissRoutineSettings()
+    {
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+    }
+
+    [RelayCommand]
+    private void ToggleRoutineVisibility()
+    {
+        if (_selectedSettingsRoutine is null) return;
+
+        var newHidden = !_selectedSettingsRoutine.IsHiddenFromStart;
+        _store.SetRoutineHiddenFromStart(_selectedSettingsRoutine.Name, newHidden);
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+    }
+
+    [RelayCommand]
+    private async Task RenameSelectedRoutineAsync()
+    {
+        var routine = _selectedSettingsRoutine;
+        if (routine is null) return;
+
+        var oldName = routine.Name;
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+
+        var newName = await DisplayPromptAsync(
+            "Rename Routine",
+            "Enter a new name for this routine:",
+            "Save",
+            "Cancel",
+            oldName);
+
+        if (string.IsNullOrWhiteSpace(newName))
+            return;
+
+        var renamed = _store.RenameRoutine(oldName, newName);
+        if (!renamed && !newName.Trim().Equals(oldName, StringComparison.OrdinalIgnoreCase))
+        {
+            await DisplayAlertAsync("Could Not Rename", "A routine with that name already exists.", "OK", "Close");
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteSelectedRoutineAsync()
+    {
+        var routine = _selectedSettingsRoutine;
+        if (routine is null) return;
+
+        var routineName = routine.Name;
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+
+        var confirmed = await DisplayAlertAsync(
+            $"Delete \"{routineName}\"?",
+            "Past workouts in History will be kept.",
+            "Delete",
+            "Cancel");
+
+        if (!confirmed) return;
+        _store.DeleteRoutine(routineName);
     }
 }

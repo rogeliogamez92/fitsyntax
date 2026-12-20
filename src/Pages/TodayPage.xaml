@@ -10,97 +10,127 @@
                x:DataType="vm:TodayViewModel"
                x:Name="PageRoot"
                ShowDate="True"
-               DateText="{Binding TodayDateLabel}">
+               DateText="{Binding TodayDateLabel}"
+               UseScrollView="False">
 
-    <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
 
-        <!-- Choose Workout Header -->
-        <controls:PageTitleBar Title="Choose Workout">
-            <controls:PageTitleBar.TrailingContent>
-                <controls:SegmentedToggle FirstText="By Split"
-                                          SecondText="By Muscle"
-                                          SelectedIndex="{Binding SelectedSegmentIndex}" />
-            </controls:PageTitleBar.TrailingContent>
-        </controls:PageTitleBar>
+                <!-- Choose Workout Header -->
+                <controls:PageTitleBar Title="Choose Workout">
+                    <controls:PageTitleBar.TrailingContent>
+                        <controls:SegmentedToggle FirstText="By Split"
+                                                  SecondText="By Muscle"
+                                                  SelectedIndex="{Binding SelectedSegmentIndex}" />
+                    </controls:PageTitleBar.TrailingContent>
+                </controls:PageTitleBar>
 
-        <!-- By Split Mode: Recommended Card + Other Splits -->
-        <VerticalStackLayout IsVisible="{Binding IsBySplit}" Spacing="{StaticResource SpaceSm}">
-            <!-- Recommended Split Card (uses canonical KineticListCard + ExtraContent slot) -->
-            <controls:KineticListCard
-                AccentColor="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                IconGlyph="{Binding RecommendedRoutine.IconGlyph}"
-                Title="{Binding RecommendedRoutine.Name}"
-                Subtitle="{Binding RecommendedRoutine.Subtitle}"
-                MetaText="{Binding RecommendedRoutine.LastDoneLabel}"
-                MetaColor="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}">
-                <controls:KineticListCard.ExtraContent>
-                    <controls:KineticButton IsPrimary="True"
-                                            IconGlyph="{x:Static res:Icons.Flame}"
-                                            Text="{Binding StartRecommendedButtonText}"
-                                            Command="{Binding StartRecommendedCommand}" />
-                </controls:KineticListCard.ExtraContent>
-            </controls:KineticListCard>
+                <!-- By Split Mode: Recommended Card + Other Splits or Empty State -->
+                <VerticalStackLayout IsVisible="{Binding IsBySplit}" Spacing="{StaticResource SpaceSm}">
+                    <!-- Recommended Split Card (uses canonical KineticListCard + ExtraContent slot) -->
+                    <controls:KineticListCard
+                        IsVisible="{Binding HasRecommendedRoutine}"
+                        AccentColor="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                        IconGlyph="{Binding RecommendedRoutine.IconGlyph}"
+                        Title="{Binding RecommendedRoutine.Name}"
+                        Subtitle="{Binding RecommendedRoutine.Subtitle}"
+                        MetaText="{Binding RecommendedRoutine.LastDoneLabel}"
+                        MetaColor="{Binding RecommendedRoutine.AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                        LongPressCommand="{Binding OpenRoutineSettingsCommand}"
+                        LongPressCommandParameter="{Binding RecommendedRoutine}">
+                        <controls:KineticListCard.ExtraContent>
+                            <controls:KineticButton IsPrimary="True"
+                                                    IconGlyph="{x:Static res:Icons.Flame}"
+                                                    Text="{Binding StartRecommendedButtonText}"
+                                                    Command="{Binding StartRecommendedCommand}" />
+                        </controls:KineticListCard.ExtraContent>
+                    </controls:KineticListCard>
 
-            <!-- Other Split Routines (excludes RecommendedRoutine) -->
-            <VerticalStackLayout Spacing="{StaticResource SpaceSm}" BindableLayout.ItemsSource="{Binding OtherSplitRoutines}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:Routine">
-                        <controls:KineticListCard
-                            AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                            IconGlyph="{Binding IconGlyph}"
-                            Title="{Binding Name}"
-                            Subtitle="{Binding Subtitle}"
-                            MetaText="{Binding LastDoneLabel}"
-                            MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                            TapCommand="{Binding SelectSplitCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
-                            TapCommandParameter="{Binding .}" />
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
+                    <!-- Other Split Routines (excludes RecommendedRoutine) -->
+                    <VerticalStackLayout IsVisible="{Binding HasOtherSplitRoutines}"
+                                         Spacing="{StaticResource SpaceSm}"
+                                         BindableLayout.ItemsSource="{Binding OtherSplitRoutines}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Routine">
+                                <controls:KineticListCard
+                                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                    IconGlyph="{Binding IconGlyph}"
+                                    Title="{Binding Name}"
+                                    Subtitle="{Binding Subtitle}"
+                                    MetaText="{Binding LastDoneLabel}"
+                                    MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                    TapCommand="{Binding SelectSplitCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
+                                    TapCommandParameter="{Binding .}"
+                                    LongPressCommand="{Binding OpenRoutineSettingsCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
+                                    LongPressCommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Empty State when no routines qualify (all hidden or none done in last 14 days) -->
+                    <controls:EmptyStateCard
+                        IsVisible="{Binding HasNoActiveRoutines}"
+                        IconGlyph="{x:Static res:Icons.History}"
+                        Title="No Recent Routines"
+                        Subtitle="Routines completed in the last 14 days appear here. Start any routine from Library or use Empty Workout below." />
+                </VerticalStackLayout>
+
+                <!-- By Muscle 2-Column Grid (fits all 6 muscle groups + Empty Workout without scrolling) -->
+                <FlexLayout IsVisible="{Binding IsByMuscle}"
+                            Wrap="Wrap"
+                            JustifyContent="SpaceBetween"
+                            AlignContent="Start"
+                            BindableLayout.ItemsSource="{Binding VisibleMuscleGroups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:MuscleGroup">
+                            <Border Style="{StaticResource KineticCard}"
+                                    FlexLayout.Basis="48.5%"
+                                    HeightRequest="64"
+                                    Margin="0,0,0,8"
+                                    Padding="12,10">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectMuscleCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                    <BoxView Grid.Column="0"
+                                             Style="{StaticResource AccentBar}"
+                                             HeightRequest="34"
+                                             Color="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding Name}"
+                                               Style="{StaticResource CardTitle}"
+                                               FontSize="14"
+                                               LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding DaysAgoLabel}"
+                                               Style="{StaticResource MonoLabelSm}"
+                                               FontFamily="JetBrainsMonoBold"
+                                               TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- Empty Workout CTA -->
+                <controls:KineticButton IconGlyph="{x:Static res:Icons.Add}"
+                                        Text="Empty Workout"
+                                        Command="{Binding StartEmptyWorkoutCommand}" />
+
             </VerticalStackLayout>
-        </VerticalStackLayout>
+        </ScrollView>
 
-        <!-- By Muscle 2-Column Grid (fits all 6 muscle groups + Empty Workout without scrolling) -->
-        <FlexLayout IsVisible="{Binding IsByMuscle}"
-                    Wrap="Wrap"
-                    JustifyContent="SpaceBetween"
-                    AlignContent="Start"
-                    BindableLayout.ItemsSource="{Binding VisibleMuscleGroups}">
-            <BindableLayout.ItemTemplate>
-                <DataTemplate x:DataType="models:MuscleGroup">
-                    <Border Style="{StaticResource KineticCard}"
-                            FlexLayout.Basis="48.5%"
-                            HeightRequest="64"
-                            Margin="0,0,0,8"
-                            Padding="12,10">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding SelectMuscleCommand, Source={RelativeSource AncestorType={x:Type vm:TodayViewModel}}, x:DataType=vm:TodayViewModel}"
-                                                  CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                            <BoxView Grid.Column="0"
-                                     Style="{StaticResource AccentBar}"
-                                     HeightRequest="34"
-                                     Color="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
-                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                <Label Text="{Binding Name}"
-                                       Style="{StaticResource CardTitle}"
-                                       FontSize="14"
-                                       LineBreakMode="TailTruncation" />
-                                <Label Text="{Binding DaysAgoLabel}"
-                                       Style="{StaticResource MonoLabelSm}"
-                                       FontFamily="JetBrainsMonoBold"
-                                       TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </BindableLayout.ItemTemplate>
-        </FlexLayout>
-
-        <!-- Empty Workout CTA -->
-        <controls:KineticButton IconGlyph="{x:Static res:Icons.Add}"
-                                Text="Empty Workout"
-                                Command="{Binding StartEmptyWorkoutCommand}" />
-
-    </VerticalStackLayout>
+        <!-- Routine Settings Bottom Sheet -->
+        <controls:RoutineSettingsSheet
+            IsOpen="{Binding IsRoutineSettingsOpen}"
+            RoutineName="{Binding SettingsRoutineName}"
+            StatusText="{Binding SettingsRoutineStatus}"
+            IsHiddenFromStart="{Binding SettingsRoutineIsHidden}"
+            DismissCommand="{Binding DismissRoutineSettingsCommand}"
+            ToggleVisibilityCommand="{Binding ToggleRoutineVisibilityCommand}"
+            RenameCommand="{Binding RenameSelectedRoutineCommand}"
+            DeleteCommand="{Binding DeleteSelectedRoutineCommand}" />
+    </Grid>
 </base:BasePage>

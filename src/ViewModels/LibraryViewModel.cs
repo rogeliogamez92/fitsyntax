@@ -8,6 +8,8 @@ namespace FitSyntax.ViewModels;
 public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
 {
     private readonly IWorkoutStore _store;
+    private bool _isSubscribed;
+    private Routine? _selectedSettingsRoutine;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRoutinesMode))]
@@ -15,6 +17,18 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     [NotifyPropertyChangedFor(nameof(SectionTitle))]
     [NotifyPropertyChangedFor(nameof(NewItemButtonText))]
     public partial int SelectedSegmentIndex { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsRoutineSettingsOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string SettingsRoutineName { get; set; }
+
+    [ObservableProperty]
+    public partial string SettingsRoutineStatus { get; set; }
+
+    [ObservableProperty]
+    public partial bool SettingsRoutineIsHidden { get; set; }
 
     public bool IsRoutinesMode => SelectedSegmentIndex == 0;
     public string SearchPlaceholder => IsRoutinesMode ? "Search routines..." : "Search exercises...";
@@ -26,7 +40,47 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     {
         _store = store;
         Title = "Library";
+        SettingsRoutineName = string.Empty;
+        SettingsRoutineStatus = string.Empty;
         RefreshFilteredItems();
+    }
+
+    public override void OnAppearing()
+    {
+        if (!_isSubscribed)
+        {
+            _store.RoutinesChanged += OnRoutinesChanged;
+            _isSubscribed = true;
+        }
+
+        RefreshFilteredItems();
+    }
+
+    public override void OnDisappearing()
+    {
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+        Unsubscribe();
+        base.OnDisappearing();
+    }
+
+    private void OnRoutinesChanged()
+    {
+        MainThread.BeginInvokeOnMainThread(RefreshFilteredItems);
+    }
+
+    private void Unsubscribe()
+    {
+        if (!_isSubscribed) return;
+
+        _store.RoutinesChanged -= OnRoutinesChanged;
+        _isSubscribed = false;
+    }
+
+    public override void Dispose()
+    {
+        Unsubscribe();
+        base.Dispose();
     }
 
     partial void OnSelectedSegmentIndexChanged(int value)
@@ -36,6 +90,18 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
 
     protected override IEnumerable<CatalogItem> GetSourceItems() =>
         IsRoutinesMode ? _store.LibraryRoutines : _store.LibraryExercises;
+
+    private string BuildRoutineStatusText(Routine routine)
+    {
+        if (routine.IsHiddenFromStart)
+            return "Hidden from Start";
+
+        var lastDone = _store.GetRoutineLastDoneDate(routine.Name);
+        if (lastDone is null || _store.IsRoutineStale(routine.Name))
+            return "Not done in 14+ days (auto-hidden from Start)";
+
+        return $"Shown on Start · Last done {FitNotesSeedLoader.FormatRelativeLastDone(lastDone.Value, DateTime.Today)}";
+    }
 
     [RelayCommand]
     private async Task SelectItemAsync(CatalogItem? item)
@@ -57,6 +123,84 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
         {
             await NavigateToAsync($"exercise-history?exerciseName={Uri.EscapeDataString(item.Name)}&showAddButton=true");
         }
+    }
+
+    [RelayCommand]
+    private void OpenRoutineSettings(CatalogItem? item)
+    {
+        if (!IsRoutinesMode || item is not Routine routine)
+            return;
+
+        _selectedSettingsRoutine = routine;
+        SettingsRoutineName = routine.Name;
+        SettingsRoutineIsHidden = routine.IsHiddenFromStart;
+        SettingsRoutineStatus = BuildRoutineStatusText(routine);
+        IsRoutineSettingsOpen = true;
+    }
+
+    [RelayCommand]
+    private void DismissRoutineSettings()
+    {
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+    }
+
+    [RelayCommand]
+    private void ToggleRoutineVisibility()
+    {
+        if (_selectedSettingsRoutine is null) return;
+
+        var newHidden = !_selectedSettingsRoutine.IsHiddenFromStart;
+        _store.SetRoutineHiddenFromStart(_selectedSettingsRoutine.Name, newHidden);
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+    }
+
+    [RelayCommand]
+    private async Task RenameSelectedRoutineAsync()
+    {
+        var routine = _selectedSettingsRoutine;
+        if (routine is null) return;
+
+        var oldName = routine.Name;
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+
+        var newName = await DisplayPromptAsync(
+            "Rename Routine",
+            "Enter a new name for this routine:",
+            "Save",
+            "Cancel",
+            oldName);
+
+        if (string.IsNullOrWhiteSpace(newName))
+            return;
+
+        var renamed = _store.RenameRoutine(oldName, newName);
+        if (!renamed && !newName.Trim().Equals(oldName, StringComparison.OrdinalIgnoreCase))
+        {
+            await DisplayAlertAsync("Could Not Rename", "A routine with that name already exists.", "OK", "Close");
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteSelectedRoutineAsync()
+    {
+        var routine = _selectedSettingsRoutine;
+        if (routine is null) return;
+
+        var routineName = routine.Name;
+        IsRoutineSettingsOpen = false;
+        _selectedSettingsRoutine = null;
+
+        var confirmed = await DisplayAlertAsync(
+            $"Delete \"{routineName}\"?",
+            "Past workouts in History will be kept.",
+            "Delete",
+            "Cancel");
+
+        if (!confirmed) return;
+        _store.DeleteRoutine(routineName);
     }
 
     [RelayCommand]

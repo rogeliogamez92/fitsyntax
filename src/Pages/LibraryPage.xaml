@@ -22,50 +22,65 @@
         </Grid>
     </base:BasePage.FooterContent>
 
-    <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
-        <!-- Search + Routines/Exercises Toggle (matches Start/Live/History 38dp header row at Y=6) -->
-        <Grid Grid.Row="0" HeightRequest="38" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
-            <Border Grid.Column="0" Style="{StaticResource SearchBorder}" VerticalOptions="Fill">
-                <Entry Style="{StaticResource SearchEntry}"
-                       Placeholder="{Binding SearchPlaceholder}"
-                       Text="{Binding SearchQuery, Mode=TwoWay}" />
-            </Border>
-            <controls:SegmentedToggle Grid.Column="1"
-                                      VerticalOptions="Fill"
-                                      FirstText="Routines"
-                                      SecondText="Exercises"
-                                      SelectedIndex="{Binding SelectedSegmentIndex}" />
+    <Grid>
+        <Grid RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
+            <!-- Search + Routines/Exercises Toggle (matches Start/Live/History 38dp header row at Y=6) -->
+            <Grid Grid.Row="0" HeightRequest="38" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceSm}">
+                <Border Grid.Column="0" Style="{StaticResource SearchBorder}" VerticalOptions="Fill">
+                    <Entry Style="{StaticResource SearchEntry}"
+                           Placeholder="{Binding SearchPlaceholder}"
+                           Text="{Binding SearchQuery, Mode=TwoWay}" />
+                </Border>
+                <controls:SegmentedToggle Grid.Column="1"
+                                          VerticalOptions="Fill"
+                                          FirstText="Routines"
+                                          SecondText="Exercises"
+                                          SelectedIndex="{Binding SelectedSegmentIndex}" />
+            </Grid>
+
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Padding="0,0,0,16" Spacing="{StaticResource SpaceMd}">
+                    <!-- Category Filter Chips -->
+                    <controls:FilterChipBar ItemsSource="{Binding Categories}"
+                                            SelectedItem="{Binding SelectedCategory}" />
+
+                    <!-- Section Header -->
+                    <controls:SectionHeader Title="{Binding SectionTitle}"
+                                            Subtitle="· Sorted by frequency"
+                                            BadgeText="{Binding TotalCountLabel}" />
+
+                    <!-- Items List (exact same VerticalStackLayout + SpaceSm as Start & Live Log) -->
+                    <VerticalStackLayout Spacing="{StaticResource SpaceSm}"
+                                         BindableLayout.ItemsSource="{Binding FilteredItems}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:CatalogItem">
+                                <controls:KineticListCard
+                                    AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                    IconGlyph="{Binding IconGlyph}"
+                                    Title="{Binding Name}"
+                                    Subtitle="{Binding DisplaySubtitle}"
+                                    MetaText="{Binding LastDoneLabel}"
+                                    MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                    TapCommand="{Binding SelectItemCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
+                                    TapCommandParameter="{Binding .}"
+                                    LongPressCommand="{Binding OpenRoutineSettingsCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
+                                    LongPressCommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
         </Grid>
 
-        <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="0,0,0,16" Spacing="{StaticResource SpaceMd}">
-                <!-- Category Filter Chips -->
-                <controls:FilterChipBar ItemsSource="{Binding Categories}"
-                                        SelectedItem="{Binding SelectedCategory}" />
-
-                <!-- Section Header -->
-                <controls:SectionHeader Title="{Binding SectionTitle}"
-                                        Subtitle="· Sorted by frequency"
-                                        BadgeText="{Binding TotalCountLabel}" />
-
-                <!-- Items List (exact same VerticalStackLayout + SpaceSm as Start & Live Log) -->
-                <VerticalStackLayout Spacing="{StaticResource SpaceSm}"
-                                     BindableLayout.ItemsSource="{Binding FilteredItems}">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="models:CatalogItem">
-                            <controls:KineticListCard
-                                AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                IconGlyph="{Binding IconGlyph}"
-                                Title="{Binding Name}"
-                                Subtitle="{Binding Subtitle}"
-                                MetaText="{Binding LastDoneLabel}"
-                                MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
-                                TapCommand="{Binding SelectItemCommand, Source={RelativeSource AncestorType={x:Type vm:LibraryViewModel}}, x:DataType=vm:LibraryViewModel}"
-                                TapCommandParameter="{Binding .}" />
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-            </VerticalStackLayout>
-        </ScrollView>
+        <!-- Routine Settings Bottom Sheet -->
+        <controls:RoutineSettingsSheet
+            IsOpen="{Binding IsRoutineSettingsOpen}"
+            RoutineName="{Binding SettingsRoutineName}"
+            StatusText="{Binding SettingsRoutineStatus}"
+            IsHiddenFromStart="{Binding SettingsRoutineIsHidden}"
+            DismissCommand="{Binding DismissRoutineSettingsCommand}"
+            ToggleVisibilityCommand="{Binding ToggleRoutineVisibilityCommand}"
+            RenameCommand="{Binding RenameSelectedRoutineCommand}"
+            DeleteCommand="{Binding DeleteSelectedRoutineCommand}" />
     </Grid>
 </base:BasePage>

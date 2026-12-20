@@ -23,6 +23,15 @@ internal static partial class PerfLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Routine started: {RoutineTitle} ({ExerciseCount} exercises)")]
     public static partial void RoutineStarted(ILogger logger, string routineTitle, int exerciseCount);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Routine visibility changed: {RoutineName} (hiddenFromStart={IsHidden})")]
+    public static partial void RoutineVisibilityChanged(ILogger logger, string routineName, bool isHidden);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Routine renamed: '{OldName}' -> '{NewName}'")]
+    public static partial void RoutineRenamed(ILogger logger, string oldName, string newName);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Routine deleted: {RoutineName}")]
+    public static partial void RoutineDeleted(ILogger logger, string routineName);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Set completed: {ExerciseName} #{SetNumber} ({Weight}{Unit}×{Reps})")]
     public static partial void SetCompleted(ILogger logger, string exerciseName, int setNumber, double weight, string unit, int reps);
 
