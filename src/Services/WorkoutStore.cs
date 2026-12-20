@@ -432,6 +432,20 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         return FitNotesSeedLoader.FormatPrevSummary(prev.WeightLb, prev.Reps);
     }
 
+    public (double WeightLb, string WeightUnit, int Reps)? GetPreviousSetValues(string exerciseName, int setIndex)
+    {
+        if (string.IsNullOrWhiteSpace(exerciseName) || setIndex < 0)
+            return null;
+
+        var latest = FindLatestHistoryExercise(exerciseName);
+        if (latest is null || latest.Value.Exercise.Sets.Count == 0)
+            return null;
+
+        var sets = latest.Value.Exercise.Sets;
+        var prev = setIndex < sets.Count ? sets[setIndex] : sets[^1];
+        return (prev.WeightLb, prev.WeightUnit, prev.Reps);
+    }
+
     public IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName)
     {
         if (string.IsNullOrWhiteSpace(exerciseName))
@@ -670,9 +684,9 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
 
         return new ObservableCollection<WorkoutSet>
         {
-            new() { SetNumber = 1, PrevSummary = "--", WeightLb = 20, Reps = 10, State = SetState.Active },
-            new() { SetNumber = 2, PrevSummary = "--", WeightLb = 20, Reps = 10, State = SetState.Upcoming },
-            new() { SetNumber = 3, PrevSummary = "--", WeightLb = 20, Reps = 10, State = SetState.Upcoming }
+            new() { SetNumber = 1, PrevSummary = "--", WeightLb = 0, Reps = 0, State = SetState.Active },
+            new() { SetNumber = 2, PrevSummary = "--", WeightLb = 0, Reps = 0, State = SetState.Upcoming },
+            new() { SetNumber = 3, PrevSummary = "--", WeightLb = 0, Reps = 0, State = SetState.Upcoming }
         };
     }
 

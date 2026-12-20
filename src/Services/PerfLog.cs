@@ -32,6 +32,9 @@ internal static partial class PerfLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Set deleted: {ExerciseName} #{SetNumber}")]
     public static partial void SetDeleted(ILogger logger, string exerciseName, int setNumber);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "All sets deleted: {ExerciseName} ({SetCount} sets)")]
+    public static partial void AllSetsDeleted(ILogger logger, string exerciseName, int setCount);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Exercise snapshot: {ExerciseName} [{SetsSummary}]")]
     public static partial void ExerciseSnapshot(ILogger logger, string exerciseName, string setsSummary);
 

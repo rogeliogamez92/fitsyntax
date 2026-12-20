@@ -31,6 +31,7 @@ public interface IWorkoutStore : INotifyPropertyChanged
     void AddLibraryRoutine(string name, string category);
     void AddLibraryExercise(string name, string category);
     string GetPreviousSetSummary(string exerciseName, int setIndex);
+    (double WeightLb, string WeightUnit, int Reps)? GetPreviousSetValues(string exerciseName, int setIndex);
     IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName);
     ExerciseCatalogItem? FindCatalogExercise(string exerciseName);
 

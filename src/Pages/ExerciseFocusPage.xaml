@@ -198,6 +198,26 @@
                             StrokeShape="RoundRectangle 6"
                             Padding="12,10">
                         <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DeleteAllSetsCommand}" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                            <Label Text="{x:Static res:Icons.Trash}"
+                                   Style="{StaticResource IconLabel}"
+                                   FontSize="15"
+                                   TextColor="{DynamicResource Danger}" />
+                            <Label Text="Delete All Sets"
+                                   FontFamily="SpaceGroteskMedium"
+                                   FontSize="14"
+                                   TextColor="{DynamicResource Danger}"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
+                    <Border BackgroundColor="Transparent"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 6"
+                            Padding="12,10">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding DeleteCurrentExerciseCommand}" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
