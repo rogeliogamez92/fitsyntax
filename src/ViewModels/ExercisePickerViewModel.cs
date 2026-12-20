@@ -1,17 +1,30 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FitSyntax.Models;
 using FitSyntax.Services;
 
 namespace FitSyntax.ViewModels;
 
+[QueryProperty(nameof(TargetRoutineName), "targetRoutine")]
 public partial class ExercisePickerViewModel : SearchableCatalogViewModel<ExerciseCatalogItem>
 {
     private readonly IWorkoutStore _store;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRoutineTarget))]
+    [NotifyPropertyChangedFor(nameof(PageSubtitle))]
+    [NotifyPropertyChangedFor(nameof(SectionSubtitle))]
+    public partial string TargetRoutineName { get; set; }
+
+    public bool IsRoutineTarget => !string.IsNullOrWhiteSpace(TargetRoutineName);
+    public string PageSubtitle => IsRoutineTarget ? $"Add to {TargetRoutineName}" : "Select from library";
+    public string SectionSubtitle => IsRoutineTarget ? "· Tap to add to routine" : "· Tap to add to workout";
 
     public ExercisePickerViewModel(IWorkoutStore store)
     {
         _store = store;
         Title = "Add Exercise";
+        TargetRoutineName = string.Empty;
         RefreshFilteredItems();
     }
 
@@ -22,7 +35,15 @@ public partial class ExercisePickerViewModel : SearchableCatalogViewModel<Exerci
     {
         if (exercise == null) return;
 
-        _store.AddExerciseToSession(exercise.Name, exercise.Category, exercise.AccentColorHex, exercise.IconGlyph);
+        if (IsRoutineTarget)
+        {
+            _store.AddExerciseToRoutine(TargetRoutineName, exercise.Name);
+        }
+        else
+        {
+            _store.AddExerciseToSession(exercise.Name, exercise.Category, exercise.AccentColorHex, exercise.IconGlyph);
+        }
+
         await GoBackAsync();
     }
 
@@ -36,7 +57,14 @@ public partial class ExercisePickerViewModel : SearchableCatalogViewModel<Exerci
         var created = _store.LibraryExercises.FirstOrDefault();
         if (created != null)
         {
-            _store.AddExerciseToSession(created.Name, created.Category, created.AccentColorHex, created.IconGlyph);
+            if (IsRoutineTarget)
+            {
+                _store.AddExerciseToRoutine(TargetRoutineName, created.Name);
+            }
+            else
+            {
+                _store.AddExerciseToSession(created.Name, created.Category, created.AccentColorHex, created.IconGlyph);
+            }
         }
 
         await GoBackAsync();

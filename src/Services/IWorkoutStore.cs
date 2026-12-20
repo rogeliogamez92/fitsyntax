@@ -39,6 +39,13 @@ public interface IWorkoutStore : INotifyPropertyChanged
     bool IsRoutineStale(string routineName);
     bool HasWorkoutDoneToday();
     IReadOnlyList<Routine> GetActiveStartRoutines();
+    Routine? FindRoutineByName(string routineName);
+    void AddExerciseToRoutine(string routineName, string exerciseName);
+    void RemoveExerciseFromRoutine(string routineName, string exerciseName);
+    void MoveRoutineExercise(string routineName, int oldIndex, int newIndex);
+    bool RenameLibraryExercise(string oldName, string newName);
+    void UpdateLibraryExerciseCategory(string exerciseName, string newCategory);
+    void DeleteLibraryExercise(string exerciseName);
     void SetRoutineHiddenFromStart(string routineName, bool isHidden);
     bool RenameRoutine(string oldName, string newName);
     void DeleteRoutine(string routineName);

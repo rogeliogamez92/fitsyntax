@@ -10,6 +10,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("exercise-focus", typeof(ExerciseFocusPage));
         Routing.RegisterRoute("exercise-history", typeof(ExerciseHistoryPage));
         Routing.RegisterRoute("exercise-picker", typeof(ExercisePickerPage));
+        Routing.RegisterRoute("routine-detail", typeof(RoutineDetailPage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
         Routing.RegisterRoute("workout-history-detail", typeof(WorkoutHistoryDetailPage));
 #if WINDOWS

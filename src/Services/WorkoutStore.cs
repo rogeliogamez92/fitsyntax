@@ -93,19 +93,6 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             return;
         }
 
-        if (WorkoutSeedData.CreateExercisesForRoutine(routineName) is { } routineExercises)
-        {
-            ActiveExercises.Clear();
-            foreach (var ex in routineExercises)
-                ActiveExercises.Add(BuildActiveExercise(ex.Name, ex.CategoryLabel));
-            SyncBaselineToActiveExercises();
-            HasActiveSession = true;
-            HasModifiedExercises = false;
-            PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
-            SaveLocal();
-            return;
-        }
-
         var savedRoutine = LibraryRoutines.FirstOrDefault(r =>
                                r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase) && r.ExerciseNames.Count > 0)
                            ?? SplitRoutines.FirstOrDefault(r =>
@@ -117,6 +104,19 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             {
                 ActiveExercises.Add(BuildActiveExercise(exName, savedRoutine.Category));
             }
+            SyncBaselineToActiveExercises();
+            HasActiveSession = true;
+            HasModifiedExercises = false;
+            PerfLog.RoutineStarted(_logger, routineName, ActiveExercises.Count);
+            SaveLocal();
+            return;
+        }
+
+        if (WorkoutSeedData.CreateExercisesForRoutine(routineName) is { } routineExercises)
+        {
+            ActiveExercises.Clear();
+            foreach (var ex in routineExercises)
+                ActiveExercises.Add(BuildActiveExercise(ex.Name, ex.CategoryLabel));
             SyncBaselineToActiveExercises();
             HasActiveSession = true;
             HasModifiedExercises = false;

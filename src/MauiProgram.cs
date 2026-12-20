@@ -42,6 +42,7 @@ public static class MauiProgram
         builder.Services.AddTransient<HistoryViewModel>();
         builder.Services.AddTransient<WorkoutHistoryDetailViewModel>();
         builder.Services.AddTransient<LibraryViewModel>();
+        builder.Services.AddTransient<RoutineDetailViewModel>();
         builder.Services.AddTransient<ExercisePickerViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
 
@@ -53,6 +54,7 @@ public static class MauiProgram
         builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddTransient<WorkoutHistoryDetailPage>();
         builder.Services.AddTransient<LibraryPage>();
+        builder.Services.AddTransient<RoutineDetailPage>();
         builder.Services.AddTransient<ExercisePickerPage>();
         builder.Services.AddTransient<SettingsPage>();
 

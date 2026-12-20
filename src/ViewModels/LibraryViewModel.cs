@@ -10,6 +10,10 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     private readonly IWorkoutStore _store;
     private bool _isSubscribed;
     private Routine? _selectedSettingsRoutine;
+    private ExerciseCatalogItem? _selectedSettingsExercise;
+
+    public IReadOnlyList<string> ExerciseCategoryOptions { get; } =
+        ["Chest", "Back", "Legs", "Shoulders", "Biceps", "Triceps", "Core", "Cardio", "Full Body", "Kettlebell"];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRoutinesMode))]
@@ -30,6 +34,18 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     [ObservableProperty]
     public partial bool SettingsRoutineIsHidden { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsExerciseSettingsOpen { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsCategoryPickerOpen { get; set; }
+
+    [ObservableProperty]
+    public partial string SettingsExerciseName { get; set; }
+
+    [ObservableProperty]
+    public partial string SettingsExerciseCategory { get; set; }
+
     public bool IsRoutinesMode => SelectedSegmentIndex == 0;
     public string SearchPlaceholder => IsRoutinesMode ? "Search routines..." : "Search exercises...";
     public string SectionTitle => IsRoutinesMode ? "Routines" : "Exercises";
@@ -42,6 +58,8 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
         Title = "Library";
         SettingsRoutineName = string.Empty;
         SettingsRoutineStatus = string.Empty;
+        SettingsExerciseName = string.Empty;
+        SettingsExerciseCategory = string.Empty;
         RefreshFilteredItems();
     }
 
@@ -59,7 +77,10 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     public override void OnDisappearing()
     {
         IsRoutineSettingsOpen = false;
+        IsExerciseSettingsOpen = false;
+        IsCategoryPickerOpen = false;
         _selectedSettingsRoutine = null;
+        _selectedSettingsExercise = null;
         Unsubscribe();
         base.OnDisappearing();
     }
@@ -106,20 +127,11 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     [RelayCommand]
     private async Task SelectItemAsync(CatalogItem? item)
     {
-        if (item == null || IsRoutineSettingsOpen) return;
+        if (item == null || IsRoutineSettingsOpen || IsExerciseSettingsOpen || IsCategoryPickerOpen) return;
 
         if (item is Routine)
         {
-            var message = _store.HasActiveSession
-                ? _store.ActiveExercises.Any(e => e.Sets.Any(s => s.State == SetState.Completed))
-                    ? $"Your completed sets from \"{_store.ActiveRoutineTitle}\" will be saved to History."
-                    : "This will replace your current active session."
-                : string.Empty;
-            var confirmed = await DisplayAlertAsync($"Start \"{item.Name}\"?", message, "Start", "Cancel");
-            if (!confirmed) return;
-
-            _store.StartRoutine(item.Name);
-            await NavigateToAsync("//live");
+            await NavigateToAsync($"routine-detail?routineName={Uri.EscapeDataString(item.Name)}");
         }
         else
         {
@@ -128,9 +140,27 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
     }
 
     [RelayCommand]
+    private void OpenItemMenu(CatalogItem? item)
+    {
+        if (item is Routine routine)
+        {
+            OpenRoutineSettings(routine);
+        }
+        else if (item is ExerciseCatalogItem exercise)
+        {
+            _selectedSettingsExercise = exercise;
+            SettingsExerciseName = exercise.Name;
+            SettingsExerciseCategory = string.IsNullOrWhiteSpace(exercise.Category)
+                ? "General"
+                : $"Category: {exercise.Category}";
+            IsExerciseSettingsOpen = true;
+        }
+    }
+
+    [RelayCommand]
     private void OpenRoutineSettings(CatalogItem? item)
     {
-        if (!IsRoutinesMode || item is not Routine routine)
+        if (item is not Routine routine)
             return;
 
         _selectedSettingsRoutine = routine;
@@ -138,6 +168,88 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
         SettingsRoutineIsHidden = routine.IsHiddenFromStart;
         SettingsRoutineStatus = BuildRoutineStatusText(routine);
         IsRoutineSettingsOpen = true;
+    }
+
+    [RelayCommand]
+    private void DismissExerciseSettings()
+    {
+        IsExerciseSettingsOpen = false;
+        _selectedSettingsExercise = null;
+    }
+
+    [RelayCommand]
+    private async Task RenameSelectedExerciseAsync()
+    {
+        var exercise = _selectedSettingsExercise;
+        if (exercise is null) return;
+
+        var oldName = exercise.Name;
+        IsExerciseSettingsOpen = false;
+        _selectedSettingsExercise = null;
+
+        var newName = await DisplayPromptAsync(
+            "Rename Exercise",
+            "Enter a new name for this exercise:",
+            "Save",
+            "Cancel",
+            oldName);
+
+        if (string.IsNullOrWhiteSpace(newName))
+            return;
+
+        var renamed = _store.RenameLibraryExercise(oldName, newName);
+        if (!renamed && !newName.Trim().Equals(oldName, StringComparison.OrdinalIgnoreCase))
+        {
+            await DisplayAlertAsync("Could Not Rename", "An exercise with that name already exists.", "OK", "Close");
+        }
+    }
+
+    [RelayCommand]
+    private void OpenCategoryPicker()
+    {
+        if (_selectedSettingsExercise is null) return;
+        IsExerciseSettingsOpen = false;
+        IsCategoryPickerOpen = true;
+    }
+
+    [RelayCommand]
+    private void DismissCategoryPicker()
+    {
+        IsCategoryPickerOpen = false;
+        _selectedSettingsExercise = null;
+    }
+
+    [RelayCommand]
+    private void SelectExerciseCategory(string? category)
+    {
+        var exercise = _selectedSettingsExercise;
+        IsCategoryPickerOpen = false;
+        _selectedSettingsExercise = null;
+
+        if (exercise is null || string.IsNullOrWhiteSpace(category))
+            return;
+
+        _store.UpdateLibraryExerciseCategory(exercise.Name, category);
+    }
+
+    [RelayCommand]
+    private async Task DeleteSelectedExerciseAsync()
+    {
+        var exercise = _selectedSettingsExercise;
+        if (exercise is null) return;
+
+        var exerciseName = exercise.Name;
+        IsExerciseSettingsOpen = false;
+        _selectedSettingsExercise = null;
+
+        var confirmed = await DisplayAlertAsync(
+            $"Delete \"{exerciseName}\"?",
+            "Past workouts in History will be kept.",
+            "Delete",
+            "Cancel");
+
+        if (!confirmed) return;
+        _store.DeleteLibraryExercise(exerciseName);
     }
 
     [RelayCommand]

@@ -30,6 +30,10 @@ public partial class KineticListCard : ContentView
         BindableProperty.Create(nameof(ExtraContent), typeof(View), typeof(KineticListCard), null,
             propertyChanged: OnExtraContentChanged);
 
+    public static readonly BindableProperty TrailingContentProperty =
+        BindableProperty.Create(nameof(TrailingContent), typeof(View), typeof(KineticListCard), null,
+            propertyChanged: OnTrailingContentChanged);
+
     public static readonly BindableProperty MetaTextProperty =
         BindableProperty.Create(nameof(MetaText), typeof(string), typeof(KineticListCard), string.Empty,
             propertyChanged: OnMetaChanged);
@@ -96,6 +100,12 @@ public partial class KineticListCard : ContentView
     {
         get => (View?)GetValue(ExtraContentProperty);
         set => SetValue(ExtraContentProperty, value);
+    }
+
+    public View? TrailingContent
+    {
+        get => (View?)GetValue(TrailingContentProperty);
+        set => SetValue(TrailingContentProperty, value);
     }
 
     public string MetaText
@@ -189,6 +199,14 @@ public partial class KineticListCard : ContentView
         if (bindable is KineticListCard card)
         {
             card.ExtraContentHost.IsVisible = newValue is View;
+        }
+    }
+
+    private static void OnTrailingContentChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is KineticListCard card)
+        {
+            card.TrailingContentHost.IsVisible = newValue is View;
         }
     }
 

@@ -196,6 +196,243 @@ public partial class WorkoutStore
         RoutinesChanged?.Invoke();
     }
 
+    public Routine? FindRoutineByName(string routineName)
+    {
+        if (string.IsNullOrWhiteSpace(routineName))
+            return null;
+
+        return LibraryRoutines.FirstOrDefault(r => r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
+               ?? SplitRoutines.FirstOrDefault(r => r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
+               ?? (RecommendedRoutine.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase)
+                   ? RecommendedRoutine
+                   : null);
+    }
+
+    public void AddExerciseToRoutine(string routineName, string exerciseName)
+    {
+        if (string.IsNullOrWhiteSpace(routineName) || string.IsNullOrWhiteSpace(exerciseName))
+            return;
+
+        var matching = GetMatchingRoutines(routineName);
+        if (matching.Count == 0)
+            return;
+
+        var updated = false;
+        foreach (var routine in matching)
+        {
+            if (routine.ExerciseNames.Any(n => n.Equals(exerciseName, StringComparison.OrdinalIgnoreCase)))
+                continue;
+
+            routine.ExerciseNames.Add(exerciseName);
+            SyncRoutineMetadataFromExercises(routine);
+            updated = true;
+        }
+
+        if (!updated)
+            return;
+
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+    }
+
+    public void RemoveExerciseFromRoutine(string routineName, string exerciseName)
+    {
+        if (string.IsNullOrWhiteSpace(routineName) || string.IsNullOrWhiteSpace(exerciseName))
+            return;
+
+        var matching = GetMatchingRoutines(routineName);
+        if (matching.Count == 0)
+            return;
+
+        var updated = false;
+        foreach (var routine in matching)
+        {
+            var removed = routine.ExerciseNames.RemoveAll(n => n.Equals(exerciseName, StringComparison.OrdinalIgnoreCase));
+            if (removed > 0)
+            {
+                SyncRoutineMetadataFromExercises(routine);
+                updated = true;
+            }
+        }
+
+        if (!updated)
+            return;
+
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+    }
+
+    public void MoveRoutineExercise(string routineName, int oldIndex, int newIndex)
+    {
+        if (string.IsNullOrWhiteSpace(routineName) || oldIndex == newIndex)
+            return;
+
+        var matching = GetMatchingRoutines(routineName);
+        if (matching.Count == 0)
+            return;
+
+        var updated = false;
+        string movedName = string.Empty;
+        foreach (var routine in matching)
+        {
+            if (oldIndex < 0 || oldIndex >= routine.ExerciseNames.Count
+                || newIndex < 0 || newIndex >= routine.ExerciseNames.Count)
+            {
+                continue;
+            }
+
+            var item = routine.ExerciseNames[oldIndex];
+            routine.ExerciseNames.RemoveAt(oldIndex);
+            routine.ExerciseNames.Insert(newIndex, item);
+            movedName = item;
+            updated = true;
+        }
+
+        if (!updated)
+            return;
+
+        PerfLog.ExerciseReordered(_logger, routineName, movedName, oldIndex, newIndex);
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+    }
+
+    public bool RenameLibraryExercise(string oldName, string newName)
+    {
+        var oldTrimmed = (oldName ?? string.Empty).Trim();
+        var newTrimmed = (newName ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(oldTrimmed) || string.IsNullOrWhiteSpace(newTrimmed))
+            return false;
+
+        if (oldTrimmed.Equals(newTrimmed, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        var target = LibraryExercises.FirstOrDefault(e => e.Name.Equals(oldTrimmed, StringComparison.OrdinalIgnoreCase));
+        if (target is null)
+            return false;
+
+        var exists = LibraryExercises.Any(e => e.Name.Equals(newTrimmed, StringComparison.OrdinalIgnoreCase));
+        if (exists)
+            return false;
+
+        target.Name = newTrimmed;
+
+        var allRoutines = LibraryRoutines.Concat(SplitRoutines);
+        if (!string.IsNullOrWhiteSpace(RecommendedRoutine.Name))
+            allRoutines = allRoutines.Append(RecommendedRoutine);
+
+        foreach (var routine in allRoutines)
+        {
+            for (int i = 0; i < routine.ExerciseNames.Count; i++)
+            {
+                if (routine.ExerciseNames[i].Equals(oldTrimmed, StringComparison.OrdinalIgnoreCase))
+                {
+                    routine.ExerciseNames[i] = newTrimmed;
+                }
+            }
+        }
+
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+        return true;
+    }
+
+    public void UpdateLibraryExerciseCategory(string exerciseName, string newCategory)
+    {
+        if (string.IsNullOrWhiteSpace(exerciseName) || string.IsNullOrWhiteSpace(newCategory))
+            return;
+
+        var target = LibraryExercises.FirstOrDefault(e => e.Name.Equals(exerciseName, StringComparison.OrdinalIgnoreCase));
+        if (target is null)
+            return;
+
+        var trimmedCat = newCategory.Trim();
+        var visuals = FitNotesSeedLoader.GetExerciseVisuals(target.Name, trimmedCat);
+        target.Category = trimmedCat;
+        target.AccentColorHex = visuals.AccentColorHex;
+        target.IconGlyph = visuals.IconGlyph;
+
+        var prText = string.IsNullOrWhiteSpace(target.PrLabel) ? "PR: --" : target.PrLabel;
+        target.Subtitle = $"{trimmedCat} • {prText}";
+
+        foreach (var routine in LibraryRoutines.Concat(SplitRoutines))
+        {
+            if (routine.ExerciseNames.Any(n => n.Equals(exerciseName, StringComparison.OrdinalIgnoreCase)))
+            {
+                SyncRoutineMetadataFromExercises(routine);
+            }
+        }
+
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+    }
+
+    public void DeleteLibraryExercise(string exerciseName)
+    {
+        if (string.IsNullOrWhiteSpace(exerciseName))
+            return;
+
+        var removed = false;
+        for (int i = LibraryExercises.Count - 1; i >= 0; i--)
+        {
+            if (LibraryExercises[i].Name.Equals(exerciseName, StringComparison.OrdinalIgnoreCase))
+            {
+                LibraryExercises.RemoveAt(i);
+                removed = true;
+            }
+        }
+
+        if (!removed)
+            return;
+
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+    }
+
+    private List<Routine> GetMatchingRoutines(string routineName)
+    {
+        var matches = new List<Routine>();
+        foreach (var r in LibraryRoutines.Concat(SplitRoutines))
+        {
+            if (r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
+                matches.Add(r);
+        }
+
+        if (RecommendedRoutine.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase)
+            && !matches.Contains(RecommendedRoutine))
+        {
+            matches.Add(RecommendedRoutine);
+        }
+
+        return matches;
+    }
+
+    private void SyncRoutineMetadataFromExercises(Routine routine)
+    {
+        var count = routine.ExerciseNames.Count;
+        routine.ExerciseCount = count;
+        routine.Subtitle = count == 1 ? "1 Exercise" : $"{count} Exercises";
+
+        var categories = new List<string>();
+        foreach (var name in routine.ExerciseNames)
+        {
+            var cat = FindCatalogExercise(name)?.Category;
+            if (!string.IsNullOrWhiteSpace(cat))
+                categories.Add(cat);
+        }
+
+        routine.ExerciseCategories = categories
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (categories.Count > 0)
+        {
+            var visuals = FitNotesSeedLoader.GetMajorityVisuals(categories);
+            routine.AccentColorHex = visuals.AccentColorHex;
+            routine.IconGlyph = visuals.IconGlyph;
+            routine.Category = routine.ExerciseCategories[0];
+        }
+    }
+
     private void RefreshRoutineLastDoneLabel(string routineName, string label)
     {
         if (string.IsNullOrWhiteSpace(routineName))

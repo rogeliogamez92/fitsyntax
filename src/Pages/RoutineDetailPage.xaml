@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BasePage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:base="clr-namespace:FitSyntax.Pages.Base"
+               xmlns:controls="clr-namespace:FitSyntax.Controls"
+               xmlns:pages="clr-namespace:FitSyntax.Pages"
+               xmlns:res="clr-namespace:FitSyntax.Resources"
+               xmlns:vm="clr-namespace:FitSyntax.ViewModels"
+               x:Class="FitSyntax.Pages.RoutineDetailPage"
+               x:DataType="vm:RoutineDetailViewModel"
+               x:Name="PageRoot"
+               Shell.TabBarIsVisible="False"
+               UseSubPageHeader="True"
+               UseScrollView="False"
+               ShowSubPageMenu="True"
+               SubPageMenuCommand="{Binding OpenRoutineSettingsCommand}"
+               SubPageTitle="{Binding RoutineName}"
+               SubPageSubtitle="{Binding RoutineSubtitle}"
+               BackCommand="{Binding GoBackCommand}">
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Main Content -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,*" Padding="16,6,16,0" RowSpacing="{StaticResource SpaceMd}">
+            <!-- Header Row: Count + Hidden Badge + Reorder Toggle -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8" MinimumHeightRequest="34">
+                <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                    <Label Text="{Binding ExerciseCountLabel}"
+                           Style="{StaticResource HeadlineSm}"
+                           VerticalOptions="Center" />
+
+                    <Border IsVisible="{Binding IsHiddenFromStart}"
+                            BackgroundColor="{DynamicResource SurfaceContainer}"
+                            Stroke="{DynamicResource BorderDefault}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="8,3"
+                            VerticalOptions="Center">
+                        <Label Text="Hidden from Start"
+                               FontFamily="SpaceGroteskSemiBold"
+                               FontSize="11"
+                               TextColor="{DynamicResource TextMuted}"
+                               VerticalOptions="Center" />
+                    </Border>
+                </HorizontalStackLayout>
+
+                <Button Grid.Column="1"
+                        Text="{Binding ReorderButtonText}"
+                        Style="{StaticResource SecondaryButton}"
+                        FontSize="12"
+                        CornerRadius="8"
+                        HeightRequest="32"
+                        Padding="10,0"
+                        VerticalOptions="Center"
+                        IsVisible="{Binding CanReorder}"
+                        Command="{Binding ToggleReorderCommand}" />
+            </Grid>
+
+            <!-- Exercise List or Empty State -->
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Padding="0,0,0,16" Spacing="{StaticResource SpaceSm}">
+                    <controls:EmptyStateCard IsVisible="{Binding HasNoExercises}"
+                                             IconGlyph="{x:Static res:Icons.Dumbbell}"
+                                             Title="No Exercises Yet"
+                                             Subtitle="Tap Add Exercise below to build this routine." />
+
+                    <VerticalStackLayout IsVisible="{Binding HasExercises}"
+                                         Spacing="{StaticResource SpaceSm}"
+                                         BindableLayout.ItemsSource="{Binding Exercises}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RoutineExerciseRow">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <controls:KineticListCard
+                                        Grid.Column="0"
+                                        AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                        IconGlyph="{Binding IconGlyph}"
+                                        Title="{Binding Name}"
+                                        TapCommand="{Binding ViewModel.OpenExerciseHistoryCommand, Source={x:Reference PageRoot}, x:DataType=pages:RoutineDetailPage}"
+                                        TapCommandParameter="{Binding .}">
+                                        <controls:KineticListCard.SubtitleContent>
+                                            <Label Text="{Binding Category}"
+                                                   FontFamily="JetBrainsMonoBold"
+                                                   FontSize="12"
+                                                   TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                                   VerticalOptions="Center" />
+                                        </controls:KineticListCard.SubtitleContent>
+                                        <controls:KineticListCard.TrailingContent>
+                                            <Border BackgroundColor="Transparent"
+                                                    StrokeThickness="0"
+                                                    WidthRequest="36"
+                                                    HeightRequest="36"
+                                                    StrokeShape="RoundRectangle 8"
+                                                    VerticalOptions="Center"
+                                                    IsVisible="{Binding ViewModel.IsNotReordering, Source={x:Reference PageRoot}, x:DataType=pages:RoutineDetailPage}">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding ViewModel.RemoveExerciseCommand, Source={x:Reference PageRoot}, x:DataType=pages:RoutineDetailPage}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Label Text="{x:Static res:Icons.Trash}"
+                                                       Style="{StaticResource IconLabel}"
+                                                       FontSize="16"
+                                                       TextColor="{DynamicResource Danger}"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center" />
+                                            </Border>
+                                        </controls:KineticListCard.TrailingContent>
+                                    </controls:KineticListCard>
+
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="4"
+                                                         VerticalOptions="Center"
+                                                         IsVisible="{Binding ViewModel.IsReordering, Source={x:Reference PageRoot}, x:DataType=pages:RoutineDetailPage}">
+                                        <Border BackgroundColor="{DynamicResource SurfaceCard}"
+                                                Stroke="{DynamicResource BorderDefault}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 8"
+                                                WidthRequest="36"
+                                                HeightRequest="30"
+                                                IsEnabled="{Binding CanMoveUp}"
+                                                Opacity="1">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding CanMoveUp}" Value="False">
+                                                    <Setter Property="Opacity" Value="0.35" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ViewModel.MoveExerciseUpCommand, Source={x:Reference PageRoot}, x:DataType=pages:RoutineDetailPage}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static res:Icons.ChevronRight}"
+                                                   Style="{StaticResource IconLabel}"
+                                                   FontSize="16"
+                                                   Rotation="-90"
+                                                   TextColor="{DynamicResource TextPrimary}" />
+                                        </Border>
+
+                                        <Border BackgroundColor="{DynamicResource SurfaceCard}"
+                                                Stroke="{DynamicResource BorderDefault}"
+                                                StrokeThickness="1"
+                                                StrokeShape="RoundRectangle 8"
+                                                WidthRequest="36"
+                                                HeightRequest="30"
+                                                IsEnabled="{Binding CanMoveDown}"
+                                                Opacity="1">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding CanMoveDown}" Value="False">
+                                                    <Setter Property="Opacity" Value="0.35" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ViewModel.MoveExerciseDownCommand, Source={x:Reference PageRoot}, x:DataType=pages:RoutineDetailPage}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Label Text="{x:Static res:Icons.ChevronRight}"
+                                                   Style="{StaticResource IconLabel}"
+                                                   FontSize="16"
+                                                   Rotation="90"
+                                                   TextColor="{DynamicResource TextPrimary}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Grid>
+
+        <!-- Bottom Action Buttons -->
+        <Grid Grid.Row="1"
+              Padding="{StaticResource PageFooterPadding}"
+              BackgroundColor="{DynamicResource SurfaceBase}"
+              ColumnDefinitions="*,*"
+              ColumnSpacing="10">
+            <controls:KineticButton Grid.Column="0"
+                                    IconGlyph="{x:Static res:Icons.Add}"
+                                    Text="Add Exercise"
+                                    Command="{Binding AddExerciseCommand}" />
+            <controls:KineticButton Grid.Column="1"
+                                    IsPrimary="True"
+                                    IconGlyph="{x:Static res:Icons.Flame}"
+                                    Text="Start Routine"
+                                    Command="{Binding StartRoutineCommand}" />
+        </Grid>
+
+        <!-- Routine Settings Bottom Sheet -->
+        <controls:RoutineSettingsSheet
+            Grid.RowSpan="2"
+            ZIndex="100"
+            IsOpen="{Binding IsRoutineSettingsOpen}"
+            RoutineName="{Binding RoutineName}"
+            StatusText="{Binding SettingsRoutineStatus}"
+            IsHiddenFromStart="{Binding IsHiddenFromStart}"
+            DismissCommand="{Binding DismissRoutineSettingsCommand}"
+            ToggleVisibilityCommand="{Binding ToggleRoutineVisibilityCommand}"
+            RenameCommand="{Binding RenameSelectedRoutineCommand}"
+            DeleteCommand="{Binding DeleteSelectedRoutineCommand}" />
+    </Grid>
+</base:BasePage>

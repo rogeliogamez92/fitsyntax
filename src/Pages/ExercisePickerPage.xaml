@@ -12,7 +12,7 @@
                Shell.TabBarIsVisible="False"
                UseSubPageHeader="True"
                SubPageTitle="Add Exercise"
-               SubPageSubtitle="Select from library"
+               SubPageSubtitle="{Binding PageSubtitle}"
                BackCommand="{Binding GoBackCommand}"
                UseScrollView="False">
 
@@ -40,7 +40,7 @@
 
                 <!-- Section Header -->
                 <controls:SectionHeader Title="Exercises"
-                                        Subtitle="· Tap to add to workout"
+                                        Subtitle="{Binding SectionSubtitle}"
                                         BadgeText="{Binding TotalCountLabel}" />
 
                 <!-- Items List (exact same VerticalStackLayout + SpaceSm as Start & Live Log) -->

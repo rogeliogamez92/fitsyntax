@@ -5,9 +5,12 @@ namespace FitSyntax.Pages;
 
 public partial class LibraryPage : BasePage
 {
+    public LibraryViewModel ViewModel { get; }
+
     public LibraryPage(LibraryViewModel viewModel)
     {
         InitializeComponent();
+        ViewModel = viewModel;
         BindingContext = viewModel;
     }
 }
