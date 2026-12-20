@@ -7,6 +7,7 @@ namespace FitSyntax.Services;
 public interface IWorkoutStore : INotifyPropertyChanged
 {
     string ActiveRoutineTitle { get; set; }
+    DateTime? ActiveSessionDate { get; set; }
     bool HasActiveSession { get; }
     bool HasModifiedExercises { get; }
     string TodayDateLabel { get; }
@@ -29,12 +30,14 @@ public interface IWorkoutStore : INotifyPropertyChanged
     void MoveActiveExercise(ActiveExercise exercise, int delta);
     Routine SaveActiveAsNewRoutine(string name);
     void FinishWorkout();
+    void MarkActiveSessionLogged();
     void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = "\ue908");
     void AddLibraryRoutine(string name, string category);
     void AddLibraryExercise(string name, string category);
 
     DateTime? GetRoutineLastDoneDate(string routineName);
     bool IsRoutineStale(string routineName);
+    bool HasWorkoutDoneToday();
     IReadOnlyList<Routine> GetActiveStartRoutines();
     void SetRoutineHiddenFromStart(string routineName, bool isHidden);
     bool RenameRoutine(string oldName, string newName);

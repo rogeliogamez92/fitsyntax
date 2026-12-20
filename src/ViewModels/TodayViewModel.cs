@@ -25,6 +25,7 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     public partial Routine? RecommendedRoutine { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoActiveRoutines))]
     public partial bool HasOtherSplitRoutines { get; set; }
 
     [ObservableProperty]
@@ -42,7 +43,7 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     public bool IsBySplit => SelectedSegmentIndex == 0;
     public bool IsByMuscle => SelectedSegmentIndex == 1;
     public bool HasRecommendedRoutine => RecommendedRoutine is not null;
-    public bool HasNoActiveRoutines => RecommendedRoutine is null;
+    public bool HasNoActiveRoutines => !HasRecommendedRoutine && !HasOtherSplitRoutines;
 
     public string TodayDateLabel => _store.TodayDateLabel;
     public string StartRecommendedButtonText => "Start Routine";
@@ -94,12 +95,28 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     private void RefreshActiveRoutines()
     {
         var active = _store.GetActiveStartRoutines();
-        RecommendedRoutine = active.Count > 0 ? active[0] : null;
+        var doneToday = _store.HasWorkoutDoneToday();
 
         OtherSplitRoutines.Clear();
-        for (int i = 1; i < active.Count; i++)
+        if (active.Count == 0)
         {
-            OtherSplitRoutines.Add(active[i]);
+            RecommendedRoutine = null;
+        }
+        else if (doneToday)
+        {
+            RecommendedRoutine = null;
+            foreach (var routine in active)
+            {
+                OtherSplitRoutines.Add(routine);
+            }
+        }
+        else
+        {
+            RecommendedRoutine = active[0];
+            for (int i = 1; i < active.Count; i++)
+            {
+                OtherSplitRoutines.Add(active[i]);
+            }
         }
 
         HasOtherSplitRoutines = OtherSplitRoutines.Count > 0;
@@ -133,7 +150,9 @@ public partial class TodayViewModel : BaseViewModel, IDisposable
     private async Task ConfirmAndStartAsync(string routineName)
     {
         var message = _store.HasActiveSession
-            ? "This will replace your current active session."
+            ? _store.ActiveExercises.Any(e => e.Sets.Any(s => s.State == SetState.Completed))
+                ? $"Your completed sets from \"{_store.ActiveRoutineTitle}\" will be saved to History."
+                : "This will replace your current active session."
             : string.Empty;
         var confirmed = await DisplayAlertAsync($"Start \"{routineName}\"?", message, "Start", "Cancel");
         if (!confirmed) return;

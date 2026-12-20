@@ -37,6 +37,7 @@ public partial class WorkoutStore
             SchemaVersion = CurrentSchemaVersion,
             ExportedAtUtc = DateTime.UtcNow,
             ActiveRoutineTitle = ActiveRoutineTitle,
+            ActiveSessionDate = ActiveSessionDate,
             RecommendedRoutine = RecommendedRoutine,
             SplitRoutines = SplitRoutines.ToList(),
             MuscleGroups = MuscleGroups.ToList(),
@@ -233,6 +234,7 @@ public partial class WorkoutStore
     private void ApplyBackup(FitSyntaxBackup backup)
     {
         ActiveRoutineTitle = backup.ActiveRoutineTitle;
+        ActiveSessionDate = backup.ActiveSessionDate;
         RecommendedRoutine = backup.RecommendedRoutine ?? new Routine();
 
         ReplaceCollection(SplitRoutines, backup.SplitRoutines);
@@ -241,6 +243,11 @@ public partial class WorkoutStore
         ReplaceCollection(HistoryItems, backup.HistoryItems);
         ReplaceCollection(LibraryRoutines, backup.LibraryRoutines);
         ReplaceCollection(LibraryExercises, backup.LibraryExercises);
+
+        if (ActiveSessionDate is null && HasCompletedActiveSets())
+        {
+            ActiveSessionDate = DateTime.Today;
+        }
 
         NormalizeVisuals();
         InitializeBaselineFromCurrentSession();

@@ -5,6 +5,7 @@ public class FitSyntaxBackup
     public int SchemaVersion { get; set; } = 2;
     public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
     public string ActiveRoutineTitle { get; set; } = "";
+    public DateTime? ActiveSessionDate { get; set; }
     public Routine RecommendedRoutine { get; set; } = new();
     public List<Routine> SplitRoutines { get; set; } = new();
     public List<MuscleGroup> MuscleGroups { get; set; } = new();

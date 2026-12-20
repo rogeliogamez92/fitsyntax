@@ -265,6 +265,7 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         var completed = ActiveSet;
         var idx = Exercise.Sets.IndexOf(completed);
         completed.State = SetState.Completed;
+        _store.MarkActiveSessionLogged();
         PerfLog.SetCompleted(_logger, Exercise.Name, completed.SetNumber, completed.WeightLb, NormalizeUnit(completed.WeightUnit), completed.Reps);
 
         if (idx >= 0 && idx + 1 < Exercise.Sets.Count)

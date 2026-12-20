@@ -14,6 +14,9 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     public partial string ActiveRoutineTitle { get; set; }
 
     [ObservableProperty]
+    public partial DateTime? ActiveSessionDate { get; set; }
+
+    [ObservableProperty]
     public partial bool HasActiveSession { get; private set; }
 
     [ObservableProperty]
@@ -67,6 +70,17 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
 
     public void StartRoutine(string routineName)
     {
+        StartRoutineInternal(routineName, archiveActive: true);
+    }
+
+    private void StartRoutineInternal(string routineName, bool archiveActive)
+    {
+        if (archiveActive)
+        {
+            ArchiveActiveSessionToHistoryIfCompleted();
+        }
+
+        ActiveSessionDate = null;
         ActiveRoutineTitle = routineName;
         if (routineName.Equals("Custom Empty Workout", StringComparison.OrdinalIgnoreCase))
         {
@@ -157,6 +171,8 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             return;
         }
 
+        ArchiveActiveSessionToHistoryIfCompleted();
+        ActiveSessionDate = null;
         ActiveRoutineTitle = historyItem.Title;
         ActiveExercises.Clear();
         foreach (var ex in historyItem.Exercises)
@@ -177,6 +193,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         var previousCount = ActiveExercises.Count;
         ActiveExercises.Clear();
         ActiveRoutineTitle = string.Empty;
+        ActiveSessionDate = null;
         _baselineExerciseNames = [];
         HasActiveSession = false;
         HasModifiedExercises = false;
@@ -309,23 +326,65 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         return result;
     }
 
+    public void MarkActiveSessionLogged()
+    {
+        ActiveSessionDate = DateTime.Today;
+        RefreshRoutineLastDoneLabel(ActiveRoutineTitle, "Today");
+        RoutinesChanged?.Invoke();
+    }
+
     public void FinishWorkout()
     {
         var today = DateTime.Today;
-        var thisWeekLabel = FormatWeekGroupLabel("This Week", GetWeekStart(today));
+        var finishedTitle = ActiveRoutineTitle;
+        var count = ActiveExercises.Count;
+        var historyItem = BuildHistoryItemFromActive(today, subtitleSuffix: " • Just now", lastDoneLabel: "Today");
+
+        InsertOrReplaceHistoryItem(historyItem);
+
+        var summary = FormatWorkoutSummary(ActiveExercises);
+        PerfLog.WorkoutFinished(_logger, finishedTitle, count, summary);
+        RefreshRoutineLastDoneLabel(finishedTitle, "Today");
+        StartRoutineInternal(finishedTitle, archiveActive: false);
+        SaveLocal();
+        RoutinesChanged?.Invoke();
+    }
+
+    private bool HasCompletedActiveSets() =>
+        ActiveExercises.Any(e => e.Sets.Any(s => s.State == SetState.Completed));
+
+    private bool ArchiveActiveSessionToHistoryIfCompleted()
+    {
+        if (string.IsNullOrWhiteSpace(ActiveRoutineTitle) || !HasCompletedActiveSets())
+            return false;
+
+        var sessionDate = (ActiveSessionDate ?? DateTime.Today).Date;
+        var lastDoneLabel = FitNotesSeedLoader.FormatRelativeLastDone(sessionDate, DateTime.Today);
+        var historyItem = BuildHistoryItemFromActive(sessionDate, subtitleSuffix: string.Empty, lastDoneLabel: lastDoneLabel);
+
+        InsertOrReplaceHistoryItem(historyItem);
+        RefreshRoutineLastDoneLabel(ActiveRoutineTitle, lastDoneLabel);
+        PerfLog.WorkoutFinished(_logger, ActiveRoutineTitle, ActiveExercises.Count, FormatWorkoutSummary(ActiveExercises));
+        RoutinesChanged?.Invoke();
+        return true;
+    }
+
+    private WorkoutHistoryItem BuildHistoryItemFromActive(DateTime sessionDate, string subtitleSuffix, string lastDoneLabel)
+    {
         var count = ActiveExercises.Count;
         var visuals = FitNotesSeedLoader.GetMajorityVisuals(ActiveExercises.Select(e => e.CategoryLabel));
+        var exerciseLabel = count == 1 ? "1 Exercise" : $"{count} Exercises";
 
-        HistoryItems.Insert(0, new WorkoutHistoryItem
+        return new WorkoutHistoryItem
         {
             Id = Guid.NewGuid().ToString("N"),
-            Date = today,
-            DateLabel = today.ToString("ddd, MMM d"),
+            Date = sessionDate,
+            DateLabel = sessionDate.ToString("ddd, MMM d"),
             Title = ActiveRoutineTitle,
-            Subtitle = count == 1 ? "1 Exercise • Just now" : $"{count} Exercises • Just now",
+            Subtitle = $"{exerciseLabel}{subtitleSuffix}",
             AccentColorHex = visuals.AccentColorHex,
             IconGlyph = visuals.IconGlyph,
-            WeekGroup = thisWeekLabel,
+            WeekGroup = ResolveWeekGroupLabel(sessionDate),
             Exercises = ActiveExercises.Select(ex => new ActiveExercise
             {
                 Id = ex.Id,
@@ -333,7 +392,7 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
                 CategoryLabel = ex.CategoryLabel,
                 AccentColorHex = ex.AccentColorHex,
                 IconGlyph = ex.IconGlyph,
-                LastDoneLabel = "Today",
+                LastDoneLabel = lastDoneLabel,
                 PrLabel = ex.PrLabel,
                 Sets = new ObservableCollection<WorkoutSet>(ex.Sets.Select(s => new WorkoutSet
                 {
@@ -345,15 +404,38 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
                     State = s.State
                 }))
             }).ToList()
-        });
+        };
+    }
 
-        var summary = FormatWorkoutSummary(ActiveExercises);
-        var finishedTitle = ActiveRoutineTitle;
-        PerfLog.WorkoutFinished(_logger, finishedTitle, count, summary);
-        RefreshRoutineLastDoneLabel(finishedTitle, "Today");
-        StartRoutine(finishedTitle);
-        SaveLocal();
-        RoutinesChanged?.Invoke();
+    private void InsertOrReplaceHistoryItem(WorkoutHistoryItem item)
+    {
+        for (int i = HistoryItems.Count - 1; i >= 0; i--)
+        {
+            if (HistoryItems[i].Title.Equals(item.Title, StringComparison.OrdinalIgnoreCase)
+                && HistoryItems[i].Date.Date == item.Date.Date)
+            {
+                HistoryItems.RemoveAt(i);
+            }
+        }
+
+        var insertIndex = 0;
+        while (insertIndex < HistoryItems.Count && HistoryItems[insertIndex].Date.Date > item.Date.Date)
+        {
+            insertIndex++;
+        }
+
+        HistoryItems.Insert(insertIndex, item);
+    }
+
+    private static string ResolveWeekGroupLabel(DateTime sessionDate)
+    {
+        var startOfSessionWeek = GetWeekStart(sessionDate.Date);
+        var startOfThisWeek = GetWeekStart(DateTime.Today);
+        if (startOfSessionWeek == startOfThisWeek)
+            return FormatWeekGroupLabel("This Week", startOfSessionWeek);
+        if (startOfSessionWeek == startOfThisWeek.AddDays(-7))
+            return FormatWeekGroupLabel("Last Week", startOfSessionWeek);
+        return $"{startOfSessionWeek:MMM d} – {startOfSessionWeek.AddDays(6):MMM d}";
     }
 
     private static string FormatWorkoutSummary(IEnumerable<ActiveExercise> exercises)
@@ -406,196 +488,6 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         });
         SaveLocal();
         RoutinesChanged?.Invoke();
-    }
-
-    public DateTime? GetRoutineLastDoneDate(string routineName)
-    {
-        if (string.IsNullOrWhiteSpace(routineName))
-            return null;
-
-        DateTime? latest = null;
-        foreach (var item in HistoryItems)
-        {
-            if (item.Title.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-            {
-                if (latest is null || item.Date > latest.Value)
-                    latest = item.Date;
-            }
-        }
-
-        return latest;
-    }
-
-    public bool IsRoutineStale(string routineName)
-    {
-        var lastDone = GetRoutineLastDoneDate(routineName);
-        if (lastDone is null)
-            return true;
-
-        return (DateTime.Today - lastDone.Value.Date).TotalDays > 14;
-    }
-
-    public IReadOnlyList<Routine> GetActiveStartRoutines()
-    {
-        var byName = new Dictionary<string, Routine>(StringComparer.OrdinalIgnoreCase);
-        var hiddenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var r in SplitRoutines.Concat(LibraryRoutines))
-        {
-            if (string.IsNullOrWhiteSpace(r.Name))
-                continue;
-
-            if (r.IsHiddenFromStart)
-                hiddenNames.Add(r.Name);
-
-            byName.TryAdd(r.Name, r);
-        }
-
-        var active = new List<(Routine Routine, DateTime LastDone)>();
-        foreach (var routine in byName.Values)
-        {
-            if (hiddenNames.Contains(routine.Name) || routine.IsHiddenFromStart)
-            {
-                routine.IsHiddenFromStart = true;
-                continue;
-            }
-
-            var lastDone = GetRoutineLastDoneDate(routine.Name);
-            if (lastDone is null || (DateTime.Today - lastDone.Value.Date).TotalDays > 14)
-                continue;
-
-            routine.LastDoneLabel = FitNotesSeedLoader.FormatRelativeLastDone(lastDone.Value, DateTime.Today);
-            active.Add((routine, lastDone.Value));
-        }
-
-        // Oldest within the last 14 days first, so the routine due next is at index 0.
-        return active
-            .OrderBy(entry => entry.LastDone.Date)
-            .ThenBy(entry => entry.Routine.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(entry => entry.Routine)
-            .ToList();
-    }
-
-    public void SetRoutineHiddenFromStart(string routineName, bool isHidden)
-    {
-        if (string.IsNullOrWhiteSpace(routineName))
-            return;
-
-        var updated = false;
-        foreach (var r in LibraryRoutines.Concat(SplitRoutines))
-        {
-            if (r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-            {
-                r.IsHiddenFromStart = isHidden;
-                updated = true;
-            }
-        }
-
-        if (RecommendedRoutine.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-        {
-            RecommendedRoutine.IsHiddenFromStart = isHidden;
-            updated = true;
-        }
-
-        if (!updated)
-            return;
-
-        PerfLog.RoutineVisibilityChanged(_logger, routineName, isHidden);
-        SaveLocal();
-        RoutinesChanged?.Invoke();
-    }
-
-    public bool RenameRoutine(string oldName, string newName)
-    {
-        var oldTrimmed = (oldName ?? string.Empty).Trim();
-        var newTrimmed = (newName ?? string.Empty).Trim();
-        if (string.IsNullOrWhiteSpace(oldTrimmed) || string.IsNullOrWhiteSpace(newTrimmed))
-            return false;
-
-        if (oldTrimmed.Equals(newTrimmed, StringComparison.OrdinalIgnoreCase))
-            return false;
-
-        var exists = LibraryRoutines.Concat(SplitRoutines)
-            .Any(r => r.Name.Equals(newTrimmed, StringComparison.OrdinalIgnoreCase));
-        if (exists)
-            return false;
-
-        var updated = false;
-        foreach (var r in LibraryRoutines.Concat(SplitRoutines))
-        {
-            if (r.Name.Equals(oldTrimmed, StringComparison.OrdinalIgnoreCase))
-            {
-                r.Name = newTrimmed;
-                updated = true;
-            }
-        }
-
-        if (RecommendedRoutine.Name.Equals(oldTrimmed, StringComparison.OrdinalIgnoreCase))
-        {
-            RecommendedRoutine.Name = newTrimmed;
-            updated = true;
-        }
-
-        if (ActiveRoutineTitle.Equals(oldTrimmed, StringComparison.OrdinalIgnoreCase))
-        {
-            ActiveRoutineTitle = newTrimmed;
-            updated = true;
-        }
-
-        if (!updated)
-            return false;
-
-        PerfLog.RoutineRenamed(_logger, oldTrimmed, newTrimmed);
-        SaveLocal();
-        RoutinesChanged?.Invoke();
-        return true;
-    }
-
-    public void DeleteRoutine(string routineName)
-    {
-        if (string.IsNullOrWhiteSpace(routineName))
-            return;
-
-        var removed = false;
-        for (int i = LibraryRoutines.Count - 1; i >= 0; i--)
-        {
-            if (LibraryRoutines[i].Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-            {
-                LibraryRoutines.RemoveAt(i);
-                removed = true;
-            }
-        }
-
-        for (int i = SplitRoutines.Count - 1; i >= 0; i--)
-        {
-            if (SplitRoutines[i].Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-            {
-                SplitRoutines.RemoveAt(i);
-                removed = true;
-            }
-        }
-
-        if (!removed)
-            return;
-
-        PerfLog.RoutineDeleted(_logger, routineName);
-        SaveLocal();
-        RoutinesChanged?.Invoke();
-    }
-
-    private void RefreshRoutineLastDoneLabel(string routineName, string label)
-    {
-        if (string.IsNullOrWhiteSpace(routineName))
-            return;
-
-        foreach (var r in LibraryRoutines.Concat(SplitRoutines))
-        {
-            if (r.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-                r.LastDoneLabel = label;
-        }
-
-        if (RecommendedRoutine.Name.Equals(routineName, StringComparison.OrdinalIgnoreCase))
-            RecommendedRoutine.LastDoneLabel = label;
     }
 
     public void AddLibraryExercise(string name, string category)

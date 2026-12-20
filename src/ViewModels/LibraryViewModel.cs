@@ -111,7 +111,9 @@ public partial class LibraryViewModel : SearchableCatalogViewModel<CatalogItem>
         if (item is Routine)
         {
             var message = _store.HasActiveSession
-                ? "This will replace your current active session."
+                ? _store.ActiveExercises.Any(e => e.Sets.Any(s => s.State == SetState.Completed))
+                    ? $"Your completed sets from \"{_store.ActiveRoutineTitle}\" will be saved to History."
+                    : "This will replace your current active session."
                 : string.Empty;
             var confirmed = await DisplayAlertAsync($"Start \"{item.Name}\"?", message, "Start", "Cancel");
             if (!confirmed) return;
