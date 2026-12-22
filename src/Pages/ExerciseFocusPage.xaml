@@ -85,11 +85,12 @@
         <!-- Sets Table -->
         <Border Style="{StaticResource SubtleCard}" Padding="10">
             <VerticalStackLayout Spacing="6">
-                <Grid ColumnDefinitions="*,*,*,*" Padding="6,2">
+                <Grid ColumnDefinitions="0.65*,1*,0.8*,1,1.3*" ColumnSpacing="6" Padding="8,2">
                     <Label Grid.Column="0" Text="SET" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextSecondary}" />
-                    <Label Grid.Column="1" Text="PREV" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextSecondary}" />
-                    <Label Grid.Column="2" Text="LB" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextSecondary}" HorizontalTextAlignment="Center" />
-                    <Label Grid.Column="3" Text="REPS" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextSecondary}" HorizontalTextAlignment="End" />
+                    <Label Grid.Column="1" Text="LB" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextSecondary}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="2" Text="REPS" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextSecondary}" HorizontalTextAlignment="Center" />
+                    <BoxView Grid.Column="3" WidthRequest="1" Color="{DynamicResource BorderDefault}" Opacity="0.6" VerticalOptions="Fill" />
+                    <Label Grid.Column="4" Text="PREV" Style="{StaticResource TableHeaderLabel}" TextColor="{DynamicResource TextMuted}" HorizontalTextAlignment="End" />
                 </Grid>
 
                 <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Sets}">
@@ -109,20 +110,21 @@
                                                           Command="{Binding SelectSetCommand, Source={RelativeSource AncestorType={x:Type vm:ExerciseFocusViewModel}}, x:DataType=vm:ExerciseFocusViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
-                                <Grid ColumnDefinitions="*,*,*,*">
+                                <Grid ColumnDefinitions="0.65*,1*,0.8*,1,1.3*" ColumnSpacing="6">
                                     <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
                                         <Ellipse Fill="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Dot}"
                                                  WidthRequest="7" HeightRequest="7" VerticalOptions="Center" />
                                         <Label Text="{Binding SetNumber}" FontFamily="JetBrainsMonoBold" FontSize="16"
                                                TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}" />
                                     </HorizontalStackLayout>
-                                    <Label Grid.Column="1" Text="{Binding PrevSummary}" Style="{StaticResource MonoLabelSm}" FontFamily="JetBrainsMonoSemiBold" TextColor="{DynamicResource TextSecondary}" FontSize="14" VerticalOptions="Center" />
-                                    <Label Grid.Column="2" Text="{Binding WeightDisplay}" FontFamily="JetBrainsMonoBold" FontSize="16"
+                                    <Label Grid.Column="1" Text="{Binding WeightDisplay}" FontFamily="JetBrainsMonoBold" FontSize="16"
                                            TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}"
                                            HorizontalTextAlignment="Center" VerticalOptions="Center" />
-                                    <Label Grid.Column="3" Text="{Binding Reps}" FontFamily="JetBrainsMonoBold" FontSize="16"
+                                    <Label Grid.Column="2" Text="{Binding Reps}" FontFamily="JetBrainsMonoBold" FontSize="16"
                                            TextColor="{Binding State, Converter={StaticResource SetStateToColorsConverter}, ConverterParameter=Text}"
-                                           HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                           HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    <BoxView Grid.Column="3" WidthRequest="1" Color="{DynamicResource BorderDefault}" Opacity="0.6" VerticalOptions="Fill" />
+                                    <Label Grid.Column="4" Text="{Binding PrevSummary}" Style="{StaticResource MonoLabelSm}" FontFamily="JetBrainsMonoSemiBold" TextColor="{DynamicResource TextMuted}" FontSize="13" HorizontalTextAlignment="End" VerticalOptions="Center" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

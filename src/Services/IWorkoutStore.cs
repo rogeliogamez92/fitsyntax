@@ -31,6 +31,7 @@ public interface IWorkoutStore : INotifyPropertyChanged
     Routine SaveActiveAsNewRoutine(string name);
     void FinishWorkout();
     void MarkActiveSessionLogged();
+    bool RefreshForCurrentDate();
     void AddExerciseToSession(string name, string category, string accentHex, string iconGlyph = "\ue908");
     void AddLibraryRoutine(string name, string category);
     void AddLibraryExercise(string name, string category);
@@ -43,6 +44,14 @@ public interface IWorkoutStore : INotifyPropertyChanged
     void AddExerciseToRoutine(string routineName, string exerciseName);
     void RemoveExerciseFromRoutine(string routineName, string exerciseName);
     void MoveRoutineExercise(string routineName, int oldIndex, int newIndex);
+    WorkoutHistoryItem CreateHistoryWorkout(DateTime date, string routineName);
+    void UpdateHistoryWorkoutMetadata(string historyId, string title, DateTime date);
+    void AddExerciseToHistoryWorkout(string historyId, string name, string category, string accentHex, string iconGlyph = "\ue908");
+    void RemoveExerciseFromHistoryWorkout(string historyId, ActiveExercise exercise);
+    void AddSetToHistoryExercise(string historyId, ActiveExercise exercise);
+    void RemoveSetFromHistoryExercise(string historyId, ActiveExercise exercise, WorkoutSet set);
+    void DeleteHistoryWorkout(string historyId);
+    void SaveHistoryWorkoutChanges(string historyId);
     bool RenameLibraryExercise(string oldName, string newName);
     void UpdateLibraryExerciseCategory(string exerciseName, string newCategory);
     void DeleteLibraryExercise(string exerciseName);

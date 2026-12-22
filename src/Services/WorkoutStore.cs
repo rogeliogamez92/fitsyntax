@@ -333,6 +333,51 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         RoutinesChanged?.Invoke();
     }
 
+    public bool RefreshForCurrentDate() => RefreshForCurrentDateInternal(saveIfChanged: true);
+
+    private bool RefreshForCurrentDateInternal(bool saveIfChanged)
+    {
+        var today = DateTime.Today;
+        var changed = false;
+
+        if (HasActiveSession && ActiveSessionDate is { } sessionDate && sessionDate.Date < today)
+        {
+            ArchiveActiveSessionToHistoryIfCompleted();
+            var previousTitle = ActiveRoutineTitle;
+            var previousCount = ActiveExercises.Count;
+            ActiveExercises.Clear();
+            ActiveRoutineTitle = string.Empty;
+            ActiveSessionDate = null;
+            _baselineExerciseNames = [];
+            HasActiveSession = false;
+            HasModifiedExercises = false;
+            PerfLog.ActiveSessionCleared(_logger, previousTitle, previousCount);
+            changed = true;
+        }
+
+        foreach (var item in HistoryItems)
+        {
+            var expectedGroup = FitNotesSeedLoader.FormatWeekGroup(item.Date, today);
+            if (!string.Equals(item.WeekGroup, expectedGroup, StringComparison.Ordinal))
+            {
+                item.WeekGroup = expectedGroup;
+                changed = true;
+            }
+        }
+
+        OnPropertyChanged(nameof(TodayDateLabel));
+
+        if (changed)
+        {
+            if (saveIfChanged)
+                SaveLocal();
+
+            RoutinesChanged?.Invoke();
+        }
+
+        return changed;
+    }
+
     public void FinishWorkout()
     {
         var today = DateTime.Today;

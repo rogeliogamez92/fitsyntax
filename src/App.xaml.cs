@@ -22,6 +22,7 @@ public partial class App : Application
     protected override Window CreateWindow(IActivationState? activationState)
     {
         var window = new Window(new AppShell());
+        window.Resumed += (_, _) => _store.RefreshForCurrentDate();
         window.Deactivated += (_, _) => _store.SaveLocalImmediate();
         window.Stopped += (_, _) => _store.SaveLocalImmediate();
         window.Destroying += (_, _) => _store.SaveLocalImmediate();

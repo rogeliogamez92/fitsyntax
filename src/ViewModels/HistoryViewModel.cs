@@ -75,6 +75,16 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
     [ObservableProperty]
     public partial IList<CalendarDay> CalendarDays { get; set; }
 
+    [ObservableProperty]
+    public partial bool IsLogPastSheetOpen { get; set; }
+
+    [ObservableProperty]
+    public partial DateTime LogPastDate { get; set; } = DateTime.Today.AddDays(-1);
+
+    public DateTime TodayDate => DateTime.Today;
+
+    public ObservableCollection<string> PastRoutineOptions { get; } = new();
+
     public HistoryViewModel(IWorkoutStore store, ILogger<HistoryViewModel> logger)
     {
         _store = store;
@@ -91,13 +101,11 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
         if (!_isSubscribed)
         {
             _store.HistoryItems.CollectionChanged += OnHistoryItemsChanged;
+            _store.RoutinesChanged += OnRoutinesChanged;
             _isSubscribed = true;
         }
 
-        if (HasHistoryChanged())
-        {
-            RebuildAll();
-        }
+        RebuildAll();
     }
 
     public override void OnDisappearing()
@@ -135,11 +143,17 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
         PerfLog.HistoryRebuilt(_logger, sw.Elapsed.TotalMilliseconds, GroupedHistory.Count, CalendarDays.Count);
     }
 
+    private void OnRoutinesChanged()
+    {
+        RebuildAll();
+    }
+
     private void Unsubscribe()
     {
         if (!_isSubscribed) return;
 
         _store.HistoryItems.CollectionChanged -= OnHistoryItemsChanged;
+        _store.RoutinesChanged -= OnRoutinesChanged;
         _isSubscribed = false;
     }
 
@@ -270,5 +284,43 @@ public partial class HistoryViewModel : BaseViewModel, IDisposable
             return;
 
         await NavigateToAsync($"workout-history-detail?historyId={Uri.EscapeDataString(workout.Id)}");
+    }
+
+    [RelayCommand]
+    private void OpenLogPastSheet()
+    {
+        var defaultDate = IsCalendarMode && SelectedDay is not null && SelectedDay.Date.Date <= DateTime.Today
+            ? SelectedDay.Date.Date
+            : DateTime.Today.AddDays(-1);
+        LogPastDate = defaultDate;
+
+        PastRoutineOptions.Clear();
+        var options = _store.SplitRoutines
+            .Select(r => r.Name)
+            .Concat(_store.LibraryRoutines.Select(r => r.Name))
+            .Append("Custom Empty Workout")
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var option in options)
+            PastRoutineOptions.Add(option);
+
+        IsLogPastSheetOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseLogPastSheet()
+    {
+        IsLogPastSheetOpen = false;
+    }
+
+    [RelayCommand]
+    private async Task CreatePastWorkoutAsync(string? routineName)
+    {
+        if (string.IsNullOrWhiteSpace(routineName))
+            return;
+
+        IsLogPastSheetOpen = false;
+        var created = _store.CreateHistoryWorkout(LogPastDate, routineName);
+        await NavigateToAsync($"workout-history-detail?historyId={Uri.EscapeDataString(created.Id)}&edit=true");
     }
 }

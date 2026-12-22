@@ -6,6 +6,7 @@ namespace FitSyntax.Controls;
 public partial class NumericStepperCard : ContentView
 {
     private bool _isUpdatingEntry;
+    private bool _isUpdatingFromEntry;
     public static readonly BindableProperty LabelProperty =
         BindableProperty.Create(nameof(Label), typeof(string), typeof(NumericStepperCard), string.Empty);
 
@@ -76,7 +77,7 @@ public partial class NumericStepperCard : ContentView
         if (bindable is NumericStepperCard stepper)
         {
             stepper.OnPropertyChanged(nameof(DisplayValue));
-            if (!stepper.ValueEntry.IsFocused)
+            if (!stepper._isUpdatingFromEntry)
                 stepper.SyncEntryText();
         }
     }
@@ -109,21 +110,39 @@ public partial class NumericStepperCard : ContentView
             var clamped = Math.Max(MinValue, parsed);
             if (Math.Abs(Value - clamped) > 0.0001)
             {
-                Value = clamped;
-                ValueChangedCommand?.Execute(clamped);
+                _isUpdatingFromEntry = true;
+                try
+                {
+                    Value = clamped;
+                    ValueChangedCommand?.Execute(clamped);
+                }
+                finally
+                {
+                    _isUpdatingFromEntry = false;
+                }
             }
         }
     }
 
     private void OnEntryCommitted(object? sender, EventArgs e)
     {
+        if (_isUpdatingEntry) return;
+
         if (TryParseValue(ValueEntry.Text, out var parsed))
         {
             var clamped = Math.Max(MinValue, parsed);
             if (Math.Abs(Value - clamped) > 0.0001)
             {
-                Value = clamped;
-                ValueChangedCommand?.Execute(clamped);
+                _isUpdatingFromEntry = true;
+                try
+                {
+                    Value = clamped;
+                    ValueChangedCommand?.Execute(clamped);
+                }
+                finally
+                {
+                    _isUpdatingFromEntry = false;
+                }
             }
         }
 

@@ -18,16 +18,94 @@
     <base:BasePage.FooterContent>
         <Grid Padding="{StaticResource PageFooterPadding}"
               BackgroundColor="{DynamicResource SurfaceBase}">
-            <controls:KineticButton IsPrimary="True"
-                                    IconGlyph="{x:Static res:Icons.Flame}"
-                                    Text="Start Workout"
-                                    Command="{Binding StartWorkoutCommand}" />
+            <!-- VIEW MODE FOOTER -->
+            <Grid IsVisible="{Binding IsNotEditing}"
+                  ColumnDefinitions="*,*"
+                  ColumnSpacing="{StaticResource SpaceSm}">
+                <controls:KineticButton Grid.Column="0"
+                                        IsPrimary="False"
+                                        IconGlyph="{x:Static res:Icons.Edit}"
+                                        Text="Edit"
+                                        Command="{Binding EnterEditModeCommand}" />
+                <controls:KineticButton Grid.Column="1"
+                                        IsPrimary="True"
+                                        IconGlyph="{x:Static res:Icons.Flame}"
+                                        Text="Start Workout"
+                                        Command="{Binding StartWorkoutCommand}" />
+            </Grid>
+
+            <!-- EDIT MODE FOOTER -->
+            <Grid IsVisible="{Binding IsEditing}"
+                  ColumnDefinitions="*,*"
+                  ColumnSpacing="{StaticResource SpaceSm}">
+                <controls:KineticButton Grid.Column="0"
+                                        IsPrimary="False"
+                                        IconGlyph="{x:Static res:Icons.Add}"
+                                        Text="Add Exercise"
+                                        Command="{Binding AddExerciseCommand}" />
+                <controls:KineticButton Grid.Column="1"
+                                        IsPrimary="True"
+                                        IconGlyph="{x:Static res:Icons.CheckCircle}"
+                                        Text="Done"
+                                        Command="{Binding DoneEditingCommand}" />
+            </Grid>
         </Grid>
     </base:BasePage.FooterContent>
 
     <ScrollView>
         <VerticalStackLayout Padding="{StaticResource PageBodyPadding}" Spacing="{StaticResource SpaceMd}">
-            <VerticalStackLayout IsVisible="{Binding HasExercises}"
+            <!-- EDIT METADATA CARD -->
+            <Border IsVisible="{Binding IsEditing}" Style="{StaticResource KineticCard}" Padding="14,12">
+                <VerticalStackLayout Spacing="{StaticResource SpaceSm}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Text="WORKOUT DETAILS" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
+                        <Border Grid.Column="1"
+                                BackgroundColor="{DynamicResource SurfaceElevated}"
+                                Stroke="{DynamicResource Danger}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="10,5">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding DeleteWorkoutCommand}" />
+                            </Border.GestureRecognizers>
+                            <HorizontalStackLayout Spacing="5">
+                                <Label Text="{x:Static res:Icons.Trash}"
+                                       FontFamily="FitSyntaxIcons"
+                                       FontSize="13"
+                                       TextColor="{DynamicResource Danger}"
+                                       VerticalOptions="Center" />
+                                <Label Text="Delete"
+                                       FontFamily="SpaceGroteskSemiBold"
+                                       FontSize="12"
+                                       TextColor="{DynamicResource Danger}"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <Entry Text="{Binding EditableTitle}"
+                           Placeholder="Workout name"
+                           PlaceholderColor="{DynamicResource TextMuted}"
+                           TextColor="{DynamicResource TextPrimary}"
+                           BackgroundColor="{DynamicResource SurfaceElevated}"
+                           FontFamily="SpaceGroteskSemiBold"
+                           FontSize="15" />
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Label Text="Date" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
+                        <DatePicker Grid.Column="1"
+                                    Date="{Binding EditableDate}"
+                                    MaximumDate="{Binding TodayDate}"
+                                    TextColor="{DynamicResource TextPrimary}"
+                                    FontFamily="JetBrainsMonoMedium"
+                                    FontSize="14"
+                                    HorizontalOptions="End" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- VIEW MODE EXERCISES -->
+            <VerticalStackLayout IsVisible="{Binding IsNotEditing}"
                                  Spacing="{StaticResource SpaceSm}"
                                  BindableLayout.ItemsSource="{Binding Exercises}">
                 <BindableLayout.ItemTemplate>
@@ -71,10 +149,118 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
 
+            <!-- EDIT MODE EXERCISES -->
+            <VerticalStackLayout IsVisible="{Binding IsEditing}"
+                                 Spacing="{StaticResource SpaceSm}"
+                                 BindableLayout.ItemsSource="{Binding Exercises}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:ActiveExercise">
+                        <controls:KineticListCard
+                            AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                            IconGlyph="{Binding IconGlyph}"
+                            Title="{Binding Name}"
+                            Subtitle="{Binding CategoryLabel}"
+                            ShowChevron="False">
+                            <controls:KineticListCard.TrailingContent>
+                                <Border BackgroundColor="{DynamicResource SurfaceElevated}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        WidthRequest="32"
+                                        HeightRequest="32">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding RemoveExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutHistoryDetailViewModel}}, x:DataType=vm:WorkoutHistoryDetailViewModel}"
+                                                              CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{x:Static res:Icons.Trash}"
+                                           FontFamily="FitSyntaxIcons"
+                                           FontSize="15"
+                                           TextColor="{DynamicResource Danger}"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </Border>
+                            </controls:KineticListCard.TrailingContent>
+                            <controls:KineticListCard.ExtraContent>
+                                <VerticalStackLayout Spacing="8">
+                                    <BoxView HeightRequest="1"
+                                             Color="{DynamicResource BorderDefault}"
+                                             Opacity="0.6" />
+                                    <Grid ColumnDefinitions="40,*,16,*,32" ColumnSpacing="6">
+                                        <Label Grid.Column="0" Text="SET" Style="{StaticResource TableHeaderLabel}" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="WEIGHT" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                        <Label Grid.Column="3" Text="REPS" Style="{StaticResource TableHeaderLabel}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                                    </Grid>
+                                    <VerticalStackLayout Spacing="6"
+                                                         BindableLayout.ItemsSource="{Binding Sets}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="models:WorkoutSet">
+                                                <Grid ColumnDefinitions="40,*,16,*,32" ColumnSpacing="6">
+                                                    <Label Grid.Column="0"
+                                                           Text="{Binding SetNumber}"
+                                                           Style="{StaticResource MonoLabelSm}"
+                                                           TextColor="{DynamicResource TextSecondary}"
+                                                           VerticalOptions="Center" />
+                                                    <Entry Grid.Column="1"
+                                                           Text="{Binding WeightLb}"
+                                                           Keyboard="Numeric"
+                                                           HorizontalTextAlignment="Center"
+                                                           FontFamily="JetBrainsMonoMedium"
+                                                           FontSize="13"
+                                                           TextColor="{DynamicResource TextPrimary}"
+                                                           BackgroundColor="{DynamicResource SurfaceElevated}"
+                                                           HeightRequest="36" />
+                                                    <Label Grid.Column="2"
+                                                           Text="×"
+                                                           Style="{StaticResource MonoLabelSm}"
+                                                           TextColor="{DynamicResource TextMuted}"
+                                                           HorizontalTextAlignment="Center"
+                                                           VerticalOptions="Center" />
+                                                    <Entry Grid.Column="3"
+                                                           Text="{Binding Reps}"
+                                                           Keyboard="Numeric"
+                                                           HorizontalTextAlignment="Center"
+                                                           FontFamily="JetBrainsMonoMedium"
+                                                           FontSize="13"
+                                                           TextColor="{DynamicResource TextPrimary}"
+                                                           BackgroundColor="{DynamicResource SurfaceElevated}"
+                                                           HeightRequest="36" />
+                                                    <Border Grid.Column="4"
+                                                            BackgroundColor="Transparent"
+                                                            StrokeThickness="0"
+                                                            WidthRequest="32"
+                                                            HeightRequest="32">
+                                                        <Border.GestureRecognizers>
+                                                            <TapGestureRecognizer Command="{Binding RemoveSetCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutHistoryDetailViewModel}}, x:DataType=vm:WorkoutHistoryDetailViewModel}"
+                                                                                  CommandParameter="{Binding .}" />
+                                                        </Border.GestureRecognizers>
+                                                        <Label Text="×"
+                                                               FontFamily="SpaceGroteskSemiBold"
+                                                               FontSize="18"
+                                                               TextColor="{DynamicResource TextMuted}"
+                                                               HorizontalOptions="Center"
+                                                               VerticalOptions="Center" />
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+
+                                    <Button Text="+ Add Set"
+                                            Style="{StaticResource SecondaryButton}"
+                                            HeightRequest="34"
+                                            FontSize="12"
+                                            Command="{Binding AddSetCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutHistoryDetailViewModel}}, x:DataType=vm:WorkoutHistoryDetailViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </controls:KineticListCard.ExtraContent>
+                        </controls:KineticListCard>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
             <controls:EmptyStateCard IsVisible="{Binding IsEmpty}"
                                      IconGlyph="{x:Static res:Icons.History}"
                                      Title="No Exercises Logged"
-                                     Subtitle="This workout has no recorded exercises." />
+                                     Subtitle="Tap Edit to add exercises to this workout." />
         </VerticalStackLayout>
     </ScrollView>
 </base:BasePage>

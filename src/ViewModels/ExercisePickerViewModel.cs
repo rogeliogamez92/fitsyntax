@@ -6,6 +6,7 @@ using FitSyntax.Services;
 namespace FitSyntax.ViewModels;
 
 [QueryProperty(nameof(TargetRoutineName), "targetRoutine")]
+[QueryProperty(nameof(TargetHistoryId), "targetHistoryId")]
 public partial class ExercisePickerViewModel : SearchableCatalogViewModel<ExerciseCatalogItem>
 {
     private readonly IWorkoutStore _store;
@@ -16,15 +17,29 @@ public partial class ExercisePickerViewModel : SearchableCatalogViewModel<Exerci
     [NotifyPropertyChangedFor(nameof(SectionSubtitle))]
     public partial string TargetRoutineName { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHistoryTarget))]
+    [NotifyPropertyChangedFor(nameof(PageSubtitle))]
+    [NotifyPropertyChangedFor(nameof(SectionSubtitle))]
+    public partial string TargetHistoryId { get; set; }
+
     public bool IsRoutineTarget => !string.IsNullOrWhiteSpace(TargetRoutineName);
-    public string PageSubtitle => IsRoutineTarget ? $"Add to {TargetRoutineName}" : "Select from library";
-    public string SectionSubtitle => IsRoutineTarget ? "· Tap to add to routine" : "· Tap to add to workout";
+    public bool IsHistoryTarget => !string.IsNullOrWhiteSpace(TargetHistoryId);
+    public string PageSubtitle => IsRoutineTarget
+        ? $"Add to {TargetRoutineName}"
+        : IsHistoryTarget
+            ? "Add to past workout"
+            : "Select from library";
+    public string SectionSubtitle => IsRoutineTarget
+        ? "· Tap to add to routine"
+        : "· Tap to add to workout";
 
     public ExercisePickerViewModel(IWorkoutStore store)
     {
         _store = store;
         Title = "Add Exercise";
         TargetRoutineName = string.Empty;
+        TargetHistoryId = string.Empty;
         RefreshFilteredItems();
     }
 
@@ -38,6 +53,10 @@ public partial class ExercisePickerViewModel : SearchableCatalogViewModel<Exerci
         if (IsRoutineTarget)
         {
             _store.AddExerciseToRoutine(TargetRoutineName, exercise.Name);
+        }
+        else if (IsHistoryTarget)
+        {
+            _store.AddExerciseToHistoryWorkout(TargetHistoryId, exercise.Name, exercise.Category, exercise.AccentColorHex, exercise.IconGlyph);
         }
         else
         {
@@ -60,6 +79,10 @@ public partial class ExercisePickerViewModel : SearchableCatalogViewModel<Exerci
             if (IsRoutineTarget)
             {
                 _store.AddExerciseToRoutine(TargetRoutineName, created.Name);
+            }
+            else if (IsHistoryTarget)
+            {
+                _store.AddExerciseToHistoryWorkout(TargetHistoryId, created.Name, created.Category, created.AccentColorHex, created.IconGlyph);
             }
             else
             {

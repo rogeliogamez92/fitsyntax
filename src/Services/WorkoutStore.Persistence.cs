@@ -257,7 +257,8 @@ public partial class WorkoutStore
         NormalizeVisuals();
         InitializeBaselineFromCurrentSession();
         RecomputeSessionState();
-        return backfilled;
+        var rolledOver = RefreshForCurrentDateInternal(saveIfChanged: false);
+        return backfilled || rolledOver;
     }
 
     private void NormalizeVisuals()

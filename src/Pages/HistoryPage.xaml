@@ -29,6 +29,14 @@
                         IsGrouped="True"
                         ItemSizingStrategy="MeasureFirstItem"
                         SelectionMode="None">
+            <CollectionView.Header>
+                <Grid Padding="0,0,0,6">
+                    <controls:KineticButton IsPrimary="False"
+                                            IconGlyph="{x:Static res:Icons.Add}"
+                                            Text="Log Past Workout"
+                                            Command="{Binding OpenLogPastSheetCommand}" />
+                </Grid>
+            </CollectionView.Header>
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
             </CollectionView.ItemsLayout>
@@ -91,8 +99,82 @@
                                              IconGlyph="{x:Static res:Icons.Rest}"
                                              Title="Rest Day"
                                              Subtitle="No workout logged" />
+
+                    <controls:KineticButton IsVisible="{Binding IsRestDay}"
+                                            IsPrimary="False"
+                                            IconGlyph="{x:Static res:Icons.Add}"
+                                            Text="Log Workout for This Day"
+                                            Command="{Binding OpenLogPastSheetCommand}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
+
+        <!-- LOG PAST WORKOUT OVERLAY SHEET -->
+        <Grid Grid.RowSpan="2"
+              Margin="-16,-6,-16,0"
+              IsVisible="{Binding IsLogPastSheetOpen}"
+              BackgroundColor="#99000000"
+              ZIndex="20">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseLogPastSheetCommand}" />
+            </Grid.GestureRecognizers>
+
+            <Border VerticalOptions="End"
+                    BackgroundColor="{DynamicResource SurfaceElevated}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 20,20,0,0"
+                    Padding="18,16,18,24">
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,-4" Radius="18" Opacity="0.45" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="{StaticResource SpaceMd}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Log Past Workout"
+                               Style="{StaticResource HeadlineMd}"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="Cancel"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="34"
+                                Padding="12,0"
+                                Command="{Binding CloseLogPastSheetCommand}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource SubtleCard}" Padding="12,8">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Label Text="Date"
+                                   Style="{StaticResource TableHeaderLabel}"
+                                   VerticalOptions="Center" />
+                            <DatePicker Grid.Column="1"
+                                        Date="{Binding LogPastDate}"
+                                        MaximumDate="{Binding TodayDate}"
+                                        TextColor="{DynamicResource TextPrimary}"
+                                        FontFamily="JetBrainsMonoMedium"
+                                        FontSize="14"
+                                        HorizontalOptions="End" />
+                        </Grid>
+                    </Border>
+
+                    <Label Text="Choose Routine" Style="{StaticResource TableHeaderLabel}" />
+
+                    <ScrollView MaximumHeightRequest="300">
+                        <VerticalStackLayout Spacing="{StaticResource SpaceSm}"
+                                             BindableLayout.ItemsSource="{Binding PastRoutineOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <controls:KineticListCard
+                                        Title="{Binding .}"
+                                        IconGlyph="{x:Static res:Icons.Dumbbell}"
+                                        AccentColor="{DynamicResource Primary}"
+                                        ShowChevron="True"
+                                        TapCommand="{Binding CreatePastWorkoutCommand, Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, x:DataType=vm:HistoryViewModel}"
+                                        TapCommandParameter="{Binding .}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
     </Grid>
 </base:BasePage>
