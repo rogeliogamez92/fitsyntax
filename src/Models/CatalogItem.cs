@@ -14,4 +14,16 @@ public abstract class CatalogItem
 
     [JsonIgnore]
     public virtual string DisplaySubtitle => Subtitle;
+
+    [JsonIgnore]
+    public string CategoryUpper => (Category ?? string.Empty).ToUpperInvariant();
+
+    [JsonIgnore]
+    public virtual string DisplayPrLabel => string.Empty;
+
+    [JsonIgnore]
+    public bool HasPrLabel => !string.IsNullOrWhiteSpace(DisplayPrLabel);
+
+    [JsonIgnore]
+    public bool HasNoPrLabel => !HasPrLabel;
 }

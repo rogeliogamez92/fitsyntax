@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FitSyntax.Models;
@@ -26,6 +27,10 @@ public partial class WorkoutSet : ObservableObject
 
     [ObservableProperty]
     public partial SetState State { get; set; }
+
+    [ObservableProperty]
+    [property: JsonIgnore]
+    public partial bool IsPrSet { get; set; }
 
     public WorkoutSet()
     {

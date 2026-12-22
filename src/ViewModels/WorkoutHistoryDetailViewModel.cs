@@ -88,10 +88,60 @@ public partial class WorkoutHistoryDetailViewModel : BaseViewModel, IQueryAttrib
         EditableDate = _historyItem.Date.Date;
 
         foreach (var ex in _historyItem.Exercises)
+        {
+            MarkFirstPrSet(ex, _historyItem);
             Exercises.Add(ex);
+        }
 
         HasExercises = Exercises.Count > 0;
         IsEmpty = Exercises.Count == 0;
+    }
+
+    private void MarkFirstPrSet(ActiveExercise exercise, WorkoutHistoryItem currentWorkout)
+    {
+        foreach (var s in exercise.Sets)
+            s.IsPrSet = false;
+
+        WorkoutSet? priorBest = null;
+        foreach (var h in _store.HistoryItems)
+        {
+            if (h.Id == currentWorkout.Id || h.Date.Date >= currentWorkout.Date.Date)
+                continue;
+
+            foreach (var pastEx in h.Exercises)
+            {
+                if (!pastEx.Name.Equals(exercise.Name, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                foreach (var s in pastEx.Sets)
+                {
+                    if (s.Reps <= 0)
+                        continue;
+
+                    if (priorBest is null
+                        || s.WeightLb > priorBest.WeightLb
+                        || (Math.Abs(s.WeightLb - priorBest.WeightLb) < 0.0001 && s.Reps > priorBest.Reps))
+                    {
+                        priorBest = s;
+                    }
+                }
+            }
+        }
+
+        foreach (var s in exercise.Sets)
+        {
+            if (s.Reps <= 0)
+                continue;
+
+            var isPr = priorBest is null
+                       || s.WeightLb > priorBest.WeightLb
+                       || (Math.Abs(s.WeightLb - priorBest.WeightLb) < 0.0001 && s.Reps > priorBest.Reps);
+            if (isPr)
+            {
+                s.IsPrSet = true;
+                break;
+            }
+        }
     }
 
     [RelayCommand]

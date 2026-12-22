@@ -38,7 +38,7 @@
                 </Grid>
             </CollectionView.Header>
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource SpaceSm}" />
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{OnPlatform Android=8, WinUI=0}" />
             </CollectionView.ItemsLayout>
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="vm:WorkoutHistoryGroup">

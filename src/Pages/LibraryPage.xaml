@@ -50,13 +50,54 @@
                                     AccentColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
                                     IconGlyph="{Binding IconGlyph}"
                                     Title="{Binding Name}"
-                                    Subtitle="{Binding DisplaySubtitle}"
                                     MetaText="{Binding LastDoneLabel}"
                                     MetaColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
                                     TapCommand="{Binding ViewModel.SelectItemCommand, Source={x:Reference PageRoot}, x:DataType=pages:LibraryPage}"
                                     TapCommandParameter="{Binding .}"
                                     LongPressCommand="{Binding ViewModel.OpenItemMenuCommand, Source={x:Reference PageRoot}, x:DataType=pages:LibraryPage}"
                                     LongPressCommandParameter="{Binding .}">
+                                    <controls:KineticListCard.SubtitleContent>
+                                        <Grid>
+                                            <Label IsVisible="{Binding HasNoPrLabel}"
+                                                   Text="{Binding DisplaySubtitle}"
+                                                   Style="{StaticResource CardSubtitle}"
+                                                   LineBreakMode="TailTruncation"
+                                                   MaxLines="1"
+                                                   VerticalOptions="Center" />
+                                            <Grid IsVisible="{Binding HasPrLabel}"
+                                                  ColumnDefinitions="Auto,Auto,Auto,*"
+                                                  ColumnSpacing="5"
+                                                  VerticalOptions="Center">
+                                                <Label Grid.Column="0"
+                                                       Text="{Binding CategoryUpper}"
+                                                       FontFamily="JetBrainsMonoBold"
+                                                       FontSize="12"
+                                                       LineBreakMode="NoWrap"
+                                                       TextColor="{Binding AccentColorHex, Converter={StaticResource HexToColorConverter}}"
+                                                       VerticalOptions="Center" />
+                                                <Label Grid.Column="1"
+                                                       Text="·"
+                                                       FontFamily="JetBrainsMonoBold"
+                                                       FontSize="12"
+                                                       TextColor="{DynamicResource TextMuted}"
+                                                       VerticalOptions="Center" />
+                                                <Label Grid.Column="2"
+                                                       Text="{x:Static res:Icons.Trophy}"
+                                                       Style="{StaticResource IconLabel}"
+                                                       FontSize="12"
+                                                       TextColor="{DynamicResource Success}"
+                                                       VerticalOptions="Center" />
+                                                <Label Grid.Column="3"
+                                                       Text="{Binding DisplayPrLabel}"
+                                                       FontFamily="JetBrainsMonoMedium"
+                                                       FontSize="11"
+                                                       LineBreakMode="TailTruncation"
+                                                       MaxLines="1"
+                                                       TextColor="{DynamicResource Success}"
+                                                       VerticalOptions="Center" />
+                                            </Grid>
+                                        </Grid>
+                                    </controls:KineticListCard.SubtitleContent>
                                     <controls:KineticListCard.TrailingContent>
                                         <Border BackgroundColor="Transparent"
                                                 StrokeThickness="0"

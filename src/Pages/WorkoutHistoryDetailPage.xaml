@@ -132,12 +132,19 @@
                                                            Text="{Binding SetNumber, StringFormat='SET {0}'}"
                                                            Style="{StaticResource TableHeaderLabel}"
                                                            VerticalOptions="Center" />
-                                                    <Label Grid.Column="1"
-                                                           Text="{Binding SetSummary}"
-                                                           FontFamily="JetBrainsMonoMedium"
-                                                           FontSize="13"
-                                                           TextColor="{DynamicResource TextPrimary}"
-                                                           VerticalOptions="Center" />
+                                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                                        <Label Text="{Binding SetSummary}"
+                                                               FontFamily="JetBrainsMonoMedium"
+                                                               FontSize="13"
+                                                               TextColor="{DynamicResource TextPrimary}"
+                                                               VerticalOptions="Center" />
+                                                        <Label IsVisible="{Binding IsPrSet}"
+                                                               Text="{x:Static res:Icons.Trophy}"
+                                                               Style="{StaticResource IconLabel}"
+                                                               FontSize="14"
+                                                               TextColor="{DynamicResource Success}"
+                                                               VerticalOptions="Center" />
+                                                    </HorizontalStackLayout>
                                                 </Grid>
                                             </DataTemplate>
                                         </BindableLayout.ItemTemplate>
