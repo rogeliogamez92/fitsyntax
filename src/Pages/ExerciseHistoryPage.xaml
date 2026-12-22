@@ -49,11 +49,11 @@
                             <Label Text="{x:Static res:Icons.Trophy}"
                                    Style="{StaticResource IconLabel}"
                                    FontSize="14"
-                                   TextColor="{DynamicResource Success}" />
+                                   TextColor="{DynamicResource PrGold}" />
                             <Label Text="{Binding PrLabel}"
                                    FontFamily="JetBrainsMonoBold"
                                    FontSize="13"
-                                   TextColor="{DynamicResource Success}"
+                                   TextColor="{DynamicResource PrGold}"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
 

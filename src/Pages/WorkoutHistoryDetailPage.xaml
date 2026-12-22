@@ -142,7 +142,7 @@
                                                                Text="{x:Static res:Icons.Trophy}"
                                                                Style="{StaticResource IconLabel}"
                                                                FontSize="14"
-                                                               TextColor="{DynamicResource Success}"
+                                                               TextColor="{DynamicResource PrGold}"
                                                                VerticalOptions="Center" />
                                                     </HorizontalStackLayout>
                                                 </Grid>

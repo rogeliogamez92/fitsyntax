@@ -85,7 +85,7 @@
                                                        Text="{x:Static res:Icons.Trophy}"
                                                        Style="{StaticResource IconLabel}"
                                                        FontSize="12"
-                                                       TextColor="{DynamicResource Success}"
+                                                       TextColor="{DynamicResource PrGold}"
                                                        VerticalOptions="Center" />
                                                 <Label Grid.Column="3"
                                                        Text="{Binding DisplayPrLabel}"
@@ -93,7 +93,7 @@
                                                        FontSize="11"
                                                        LineBreakMode="TailTruncation"
                                                        MaxLines="1"
-                                                       TextColor="{DynamicResource Success}"
+                                                       TextColor="{DynamicResource PrGold}"
                                                        VerticalOptions="Center" />
                                             </Grid>
                                         </Grid>

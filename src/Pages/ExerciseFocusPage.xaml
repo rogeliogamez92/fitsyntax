@@ -38,8 +38,8 @@
                     <Label Text="{Binding LastDoneLabel}" Style="{StaticResource MonoLabelMd}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
                 <HorizontalStackLayout Grid.Column="1" Spacing="{StaticResource SpaceXs}" VerticalOptions="Center">
-                    <Label Text="{x:Static res:Icons.Trophy}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource Success}" />
-                    <Label Text="{Binding PrLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource Success}" VerticalOptions="Center" />
+                    <Label Text="{x:Static res:Icons.Trophy}" Style="{StaticResource IconLabel}" FontSize="14" TextColor="{DynamicResource PrGold}" />
+                    <Label Text="{Binding PrLabel}" FontFamily="JetBrainsMonoBold" FontSize="11" TextColor="{DynamicResource PrGold}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
                 <Label Grid.Column="2"
                        Text="{x:Static res:Icons.ChevronRight}"

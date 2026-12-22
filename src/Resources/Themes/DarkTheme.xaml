@@ -32,6 +32,7 @@
     <Color x:Key="OnPrimary">#0D0D17</Color>
     <Color x:Key="Secondary">#D9B9FF</Color>
     <Color x:Key="Success">#4ADE80</Color>
+    <Color x:Key="PrGold">#FBBF24</Color>
     <Color x:Key="Warning">#FB923C</Color>
     <Color x:Key="Danger">#EF4444</Color>
 
