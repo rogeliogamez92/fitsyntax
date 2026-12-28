@@ -2,21 +2,24 @@ using System.Collections.ObjectModel;
 using FitSyntax.Models;
 using FitSyntax.Services;
 using Microsoft.Extensions.Logging.Abstractions;
-using Xunit;
+using NUnit.Framework;
 
 namespace FitSyntax.Tests;
 
-public sealed class PrCalculationTests : IDisposable
+[TestFixture]
+public sealed class PrCalculationTests
 {
-    private readonly string _tempDir;
+    private string _tempDir = string.Empty;
 
-    public PrCalculationTests()
+    [SetUp]
+    public void SetUp()
     {
         _tempDir = Path.Combine(Path.GetTempPath(), "fitsyntax-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
     }
 
-    public void Dispose()
+    [TearDown]
+    public void TearDown()
     {
         if (Directory.Exists(_tempDir))
             Directory.Delete(_tempDir, recursive: true);
@@ -50,7 +53,7 @@ public sealed class PrCalculationTests : IDisposable
             ]
         };
 
-    [Fact]
+    [Test]
     public void PrPrefersHeaviestWeightOverMoreReps()
     {
         var store = CreateStore();
@@ -70,10 +73,10 @@ public sealed class PrCalculationTests : IDisposable
 
         store.RefreshExercisePr(active);
 
-        Assert.Equal("PR: 85lb × 8", active.PrLabel);
+        Assert.That(active.PrLabel, Is.EqualTo("PR: 85lb × 8"));
     }
 
-    [Fact]
+    [Test]
     public void PrUsesMostRepsAsTieBreakerAtEqualWeight()
     {
         var store = CreateStore();
@@ -92,10 +95,10 @@ public sealed class PrCalculationTests : IDisposable
 
         store.RefreshExercisePr(active);
 
-        Assert.Equal("PR: 70lb × 12", active.PrLabel);
+        Assert.That(active.PrLabel, Is.EqualTo("PR: 70lb × 12"));
     }
 
-    [Fact]
+    [Test]
     public void PrIgnoresIncompleteAndZeroRepSets()
     {
         var store = CreateStore();
@@ -116,10 +119,10 @@ public sealed class PrCalculationTests : IDisposable
 
         store.RefreshExercisePr(active);
 
-        Assert.Equal("PR: 70lb × 12", active.PrLabel);
+        Assert.That(active.PrLabel, Is.EqualTo("PR: 70lb × 12"));
     }
 
-    [Fact]
+    [Test]
     public void RefreshExercisePrRaisesPropertyChangedOnActiveAndCatalog()
     {
         var store = CreateStore();
@@ -127,7 +130,7 @@ public sealed class PrCalculationTests : IDisposable
         store.HistoryItems.Add(MakeHistory("Lat Machine", DateTime.Today.AddDays(-12), (70, 12)));
 
         var catalog = store.FindCatalogExercise("Lat Machine");
-        Assert.NotNull(catalog);
+        Assert.That(catalog, Is.Not.Null);
 
         var activeProps = new List<string?>();
         var catalogProps = new List<string?>();
@@ -148,15 +151,15 @@ public sealed class PrCalculationTests : IDisposable
 
         store.RefreshExercisePr(active);
 
-        Assert.Equal("PR: 85lb × 8", active.PrLabel);
-        Assert.Contains(nameof(ActiveExercise.PrLabel), activeProps);
-        Assert.Equal("PR: 85lb × 8", catalog.PrLabel);
-        Assert.Equal("PR: 85lb × 8", catalog.DisplayPrLabel);
-        Assert.Contains(nameof(ExerciseCatalogItem.PrLabel), catalogProps);
-        Assert.Contains(nameof(ExerciseCatalogItem.DisplayPrLabel), catalogProps);
+        Assert.That(active.PrLabel, Is.EqualTo("PR: 85lb × 8"));
+        Assert.That(activeProps, Does.Contain(nameof(ActiveExercise.PrLabel)));
+        Assert.That(catalog.PrLabel, Is.EqualTo("PR: 85lb × 8"));
+        Assert.That(catalog.DisplayPrLabel, Is.EqualTo("PR: 85lb × 8"));
+        Assert.That(catalogProps, Does.Contain(nameof(ExerciseCatalogItem.PrLabel)));
+        Assert.That(catalogProps, Does.Contain(nameof(ExerciseCatalogItem.DisplayPrLabel)));
     }
 
-    [Fact]
+    [Test]
     public void ReloadingFromDiskRecomputesStalePrLabels()
     {
         var store = CreateStore();
@@ -176,7 +179,7 @@ public sealed class PrCalculationTests : IDisposable
         });
 
         var catalog = store.FindCatalogExercise("Lat Machine");
-        Assert.NotNull(catalog);
+        Assert.That(catalog, Is.Not.Null);
         catalog!.PrLabel = "PR: 70lb × 12"; // intentionally stale
 
         store.SaveLocalImmediate();
@@ -187,12 +190,12 @@ public sealed class PrCalculationTests : IDisposable
         var reloadedActive = reloaded.ActiveExercises.First(e => e.Name == "Lat Machine");
         var reloadedCatalog = reloaded.FindCatalogExercise("Lat Machine");
 
-        Assert.Equal("PR: 85lb × 8", reloadedActive.PrLabel);
-        Assert.NotNull(reloadedCatalog);
-        Assert.Equal("PR: 85lb × 8", reloadedCatalog!.PrLabel);
+        Assert.That(reloadedActive.PrLabel, Is.EqualTo("PR: 85lb × 8"));
+        Assert.That(reloadedCatalog, Is.Not.Null);
+        Assert.That(reloadedCatalog!.PrLabel, Is.EqualTo("PR: 85lb × 8"));
     }
 
-    [Fact]
+    [Test]
     public void EditingOrDeletingHistoryWorkoutRecomputesPrLabels()
     {
         var store = CreateStore();
@@ -203,10 +206,10 @@ public sealed class PrCalculationTests : IDisposable
         store.HistoryItems.Add(oldSession);
 
         store.SaveHistoryWorkoutChanges(prSession.Id);
-        Assert.Equal("PR: 95lb × 6", store.FindCatalogExercise("Lat Machine")!.PrLabel);
+        Assert.That(store.FindCatalogExercise("Lat Machine")!.PrLabel, Is.EqualTo("PR: 95lb × 6"));
 
         // Now delete the 95lb session — PR should drop back to 70lb × 12
         store.DeleteHistoryWorkout(prSession.Id);
-        Assert.Equal("PR: 70lb × 12", store.FindCatalogExercise("Lat Machine")!.PrLabel);
+        Assert.That(store.FindCatalogExercise("Lat Machine")!.PrLabel, Is.EqualTo("PR: 70lb × 12"));
     }
 }

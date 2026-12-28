@@ -2,21 +2,24 @@ using System.Collections.ObjectModel;
 using FitSyntax.Models;
 using FitSyntax.Services;
 using Microsoft.Extensions.Logging.Abstractions;
-using Xunit;
+using NUnit.Framework;
 
 namespace FitSyntax.Tests;
 
-public sealed class WorkoutStoreTests : IDisposable
+[TestFixture]
+public sealed class WorkoutStoreTests
 {
-    private readonly string _tempDir;
+    private string _tempDir = string.Empty;
 
-    public WorkoutStoreTests()
+    [SetUp]
+    public void SetUp()
     {
         _tempDir = Path.Combine(Path.GetTempPath(), "fitsyntax-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
     }
 
-    public void Dispose()
+    [TearDown]
+    public void TearDown()
     {
         if (Directory.Exists(_tempDir))
             Directory.Delete(_tempDir, recursive: true);
@@ -24,7 +27,7 @@ public sealed class WorkoutStoreTests : IDisposable
 
     private WorkoutStore CreateStore() => new(NullLogger<WorkoutStore>.Instance, _tempDir);
 
-    [Fact]
+    [Test]
     public void ExportAndImportBackupRoundTripsHistoryAndRecomputesPr()
     {
         var store = CreateStore();
@@ -57,11 +60,11 @@ public sealed class WorkoutStoreTests : IDisposable
 
         var ok = target.TryImportBackupJson(json, out var error);
 
-        Assert.True(ok, error);
-        Assert.Equal("PR: 90lb × 10", target.FindCatalogExercise("Lat Machine")!.PrLabel);
+        Assert.That(ok, Is.True, error);
+        Assert.That(target.FindCatalogExercise("Lat Machine")!.PrLabel, Is.EqualTo("PR: 90lb × 10"));
     }
 
-    [Fact]
+    [Test]
     public void BodyweightPrUsesHighestReps()
     {
         var store = CreateStore();
@@ -90,6 +93,6 @@ public sealed class WorkoutStoreTests : IDisposable
         var active = new ActiveExercise { Name = "Pull-Up", CategoryLabel = "BACK" };
         store.RefreshExercisePr(active);
 
-        Assert.Equal("PR: BW × 15", active.PrLabel);
+        Assert.That(active.PrLabel, Is.EqualTo("PR: BW × 15"));
     }
 }
