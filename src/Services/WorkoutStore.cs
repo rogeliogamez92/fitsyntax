@@ -470,6 +470,21 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         }
 
         HistoryItems.Insert(insertIndex, item);
+
+        foreach (var ex in item.Exercises)
+        {
+            var computedPr = ComputePrLabelFromHistory(ex.Name);
+            if (string.IsNullOrWhiteSpace(computedPr))
+                continue;
+
+            ex.PrLabel = computedPr;
+            var catalog = FindCatalogExercise(ex.Name);
+            if (catalog is not null)
+            {
+                catalog.PrLabel = computedPr;
+                catalog.Subtitle = $"{catalog.Category} • {computedPr.Replace("PR: ", "PR ", StringComparison.Ordinal)}";
+            }
+        }
     }
 
     private static string ResolveWeekGroupLabel(DateTime sessionDate)
@@ -755,9 +770,34 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
         };
     }
 
-    private string? ComputePrLabelFromHistory(string exerciseName)
+    public void RefreshExercisePr(ActiveExercise exercise)
+    {
+        if (exercise is null || string.IsNullOrWhiteSpace(exercise.Name))
+            return;
+
+        var computed = ComputePrLabelFromHistory(exercise.Name, includeActive: exercise);
+        if (!string.IsNullOrWhiteSpace(computed))
+        {
+            exercise.PrLabel = computed;
+            return;
+        }
+
+        var catalog = FindCatalogExercise(exercise.Name);
+        exercise.PrLabel = catalog is not null && !string.IsNullOrWhiteSpace(catalog.PrLabel) && catalog.PrLabel != "--"
+            ? catalog.PrLabel
+            : "PR: --";
+    }
+
+    private string? ComputePrLabelFromHistory(string exerciseName, ActiveExercise? includeActive = null)
     {
         WorkoutSet? best = null;
+
+        static bool IsBetter(WorkoutSet candidate, WorkoutSet? current) =>
+            candidate.Reps > 0 && (
+                current is null
+                || candidate.WeightLb > current.WeightLb
+                || (Math.Abs(candidate.WeightLb - current.WeightLb) < 0.0001 && candidate.Reps > current.Reps));
+
         foreach (var item in HistoryItems)
         {
             foreach (var ex in item.Exercises)
@@ -767,13 +807,18 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
 
                 foreach (var set in ex.Sets)
                 {
-                    if (best is null
-                        || set.WeightLb > best.WeightLb
-                        || (Math.Abs(set.WeightLb - best.WeightLb) < 0.0001 && set.Reps > best.Reps))
-                    {
+                    if (IsBetter(set, best))
                         best = set;
-                    }
                 }
+            }
+        }
+
+        if (includeActive is not null)
+        {
+            foreach (var set in includeActive.Sets)
+            {
+                if (set.State == SetState.Completed && IsBetter(set, best))
+                    best = set;
             }
         }
 

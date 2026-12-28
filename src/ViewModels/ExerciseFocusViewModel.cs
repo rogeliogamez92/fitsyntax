@@ -177,10 +177,18 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         }
 
         ActiveSet = nextActive;
+        RefreshPr();
         OnPropertyChanged(nameof(ActiveWeightLb));
         OnPropertyChanged(nameof(ActiveReps));
         OnPropertyChanged(nameof(IsAllSetsDone));
         OnPropertyChanged(nameof(HasActiveSet));
+    }
+
+    private void RefreshPr()
+    {
+        if (Exercise == null) return;
+        _store.RefreshExercisePr(Exercise);
+        OnPropertyChanged(nameof(PrLabel));
     }
 
     [RelayCommand]
@@ -199,6 +207,7 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         }
 
         ActiveSet = tapped;
+        RefreshPr();
         _store.SaveLocal();
     }
 
@@ -289,6 +298,7 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
             OnPropertyChanged(nameof(HasActiveSet));
         }
 
+        RefreshPr();
         _store.SaveLocal();
     }
 
@@ -347,6 +357,8 @@ public partial class ExerciseFocusViewModel : BaseViewModel, IQueryAttributable
         {
             OnPropertyChanged(nameof(ActiveSetLabel));
         }
+
+        RefreshPr();
 
         _store.SaveLocal();
     }

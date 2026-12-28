@@ -62,6 +62,7 @@ public interface IWorkoutStore : INotifyPropertyChanged
     (double WeightLb, string WeightUnit, int Reps)? GetPreviousSetValues(string exerciseName, int setIndex);
     IReadOnlyList<ExerciseHistoryEntry> GetExerciseHistory(string exerciseName);
     ExerciseCatalogItem? FindCatalogExercise(string exerciseName);
+    void RefreshExercisePr(ActiveExercise exercise);
 
     string ExportBackupJson();
     bool TryImportBackupJson(string json, out string? errorMessage);

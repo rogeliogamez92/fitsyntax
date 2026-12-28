@@ -12,7 +12,9 @@ public partial class ActiveExercise : ObservableObject
     public string AccentColorHex { get; set; } = "#4ADE80";
     public string IconGlyph { get; set; } = "🏋";
     public string LastDoneLabel { get; set; } = "4d ago";
-    public string PrLabel { get; set; } = "PR: 160lb × 8";
+
+    [ObservableProperty]
+    public partial string PrLabel { get; set; } = "PR: 160lb × 8";
 
     public ObservableCollection<WorkoutSet> Sets { get; set; } = new();
 
