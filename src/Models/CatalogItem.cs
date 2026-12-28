@@ -1,8 +1,9 @@
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FitSyntax.Models;
 
-public abstract class CatalogItem
+public abstract class CatalogItem : ObservableObject
 {
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";

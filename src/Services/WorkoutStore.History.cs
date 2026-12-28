@@ -97,6 +97,7 @@ public partial class WorkoutStore
         var exercise = BuildCompletedHistoryExercise(name, category, accentHex, iconGlyph);
         item.Exercises.Add(exercise);
         RefreshHistoryItemSummary(item);
+        RefreshAllPrLabels();
         SaveLocal();
         RoutinesChanged?.Invoke();
     }
@@ -157,6 +158,7 @@ public partial class WorkoutStore
             return;
 
         HistoryItems.Remove(item);
+        RefreshAllPrLabels();
         SaveLocal();
         RoutinesChanged?.Invoke();
     }
@@ -168,6 +170,7 @@ public partial class WorkoutStore
             return;
 
         RefreshHistoryItemSummary(item);
+        RefreshAllPrLabels();
         SaveLocal();
         RoutinesChanged?.Invoke();
     }

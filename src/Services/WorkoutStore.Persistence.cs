@@ -255,10 +255,11 @@ public partial class WorkoutStore
 
         var backfilled = BackfillAllMissingRoutineExercises();
         NormalizeVisuals();
+        var prsRefreshed = RefreshAllPrLabels();
         InitializeBaselineFromCurrentSession();
         RecomputeSessionState();
         var rolledOver = RefreshForCurrentDateInternal(saveIfChanged: false);
-        return backfilled || rolledOver;
+        return backfilled || prsRefreshed || rolledOver;
     }
 
     private void NormalizeVisuals()

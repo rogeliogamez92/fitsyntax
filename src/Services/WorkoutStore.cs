@@ -776,16 +776,56 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
             return;
 
         var computed = ComputePrLabelFromHistory(exercise.Name, includeActive: exercise);
+        var resolved = !string.IsNullOrWhiteSpace(computed)
+            ? computed
+            : FindCatalogExercise(exercise.Name) is { } cat && !string.IsNullOrWhiteSpace(cat.PrLabel) && cat.PrLabel != "--"
+                ? cat.PrLabel
+                : "PR: --";
+
+        exercise.PrLabel = resolved;
+
         if (!string.IsNullOrWhiteSpace(computed))
         {
-            exercise.PrLabel = computed;
-            return;
+            var catalog = FindCatalogExercise(exercise.Name);
+            if (catalog is not null)
+            {
+                catalog.PrLabel = computed;
+                catalog.Subtitle = $"{catalog.Category} • {computed.Replace("PR: ", "PR ", StringComparison.Ordinal)}";
+            }
+        }
+    }
+
+    internal bool RefreshAllPrLabels()
+    {
+        var changed = false;
+
+        foreach (var ex in ActiveExercises)
+        {
+            var before = ex.PrLabel;
+            RefreshExercisePr(ex);
+            if (!string.Equals(before, ex.PrLabel, StringComparison.Ordinal))
+                changed = true;
         }
 
-        var catalog = FindCatalogExercise(exercise.Name);
-        exercise.PrLabel = catalog is not null && !string.IsNullOrWhiteSpace(catalog.PrLabel) && catalog.PrLabel != "--"
-            ? catalog.PrLabel
-            : "PR: --";
+        foreach (var catalog in LibraryExercises)
+        {
+            var activeMatch = ActiveExercises.FirstOrDefault(e =>
+                e.Name.Equals(catalog.Name, StringComparison.OrdinalIgnoreCase));
+            var computed = ComputePrLabelFromHistory(catalog.Name, includeActive: activeMatch);
+            if (string.IsNullOrWhiteSpace(computed))
+                continue;
+
+            var newSubtitle = $"{catalog.Category} • {computed.Replace("PR: ", "PR ", StringComparison.Ordinal)}";
+            if (!string.Equals(catalog.PrLabel, computed, StringComparison.Ordinal)
+                || !string.Equals(catalog.Subtitle, newSubtitle, StringComparison.Ordinal))
+            {
+                catalog.PrLabel = computed;
+                catalog.Subtitle = newSubtitle;
+                changed = true;
+            }
+        }
+
+        return changed;
     }
 
     private string? ComputePrLabelFromHistory(string exerciseName, ActiveExercise? includeActive = null)

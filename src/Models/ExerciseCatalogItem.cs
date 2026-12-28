@@ -1,10 +1,13 @@
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace FitSyntax.Models;
 
-public class ExerciseCatalogItem : CatalogItem
+public partial class ExerciseCatalogItem : CatalogItem
 {
-    public string PrLabel { get; set; } = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayPrLabel))]
+    public partial string PrLabel { get; set; } = "";
 
     [JsonIgnore]
     public override string DisplayPrLabel => string.IsNullOrWhiteSpace(PrLabel) ? "PR: --" : PrLabel;
