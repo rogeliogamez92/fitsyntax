@@ -40,9 +40,14 @@ public partial class WorkoutStore : ObservableObject, IWorkoutStore
     private readonly ILogger<WorkoutStore> _logger;
     private List<string> _baselineExerciseNames = [];
 
-    public WorkoutStore(ILogger<WorkoutStore> logger)
+    public WorkoutStore(ILogger<WorkoutStore> logger, string? dataDirectory = null)
     {
         _logger = logger;
+#if TEST_HOST
+        _dataDirectory = dataDirectory ?? Path.Combine(Path.GetTempPath(), "fitsyntax-tests", Guid.NewGuid().ToString("N"));
+#else
+        _dataDirectory = dataDirectory ?? FileSystem.AppDataDirectory;
+#endif
         ActiveRoutineTitle = "Chest & Triceps";
         var sw = Stopwatch.StartNew();
         var loadedFromDisk = TryLoadLocal();

@@ -11,11 +11,13 @@ public partial class WorkoutStore
     public const int MaxDataSizeBytes = 10 * 1024 * 1024;
 
     private readonly SemaphoreSlim _saveLock = new(1, 1);
+    private readonly string _dataDirectory;
     private static Task<FitSyntaxBackup?>? _preloadTask;
 
-    private static string LocalDataPath =>
-        Path.Combine(FileSystem.AppDataDirectory, "fitsyntax-data.json");
+    private string LocalDataPath =>
+        Path.Combine(_dataDirectory, "fitsyntax-data.json");
 
+#if !TEST_HOST
     /// <summary>
     /// Starts reading and deserializing local data on a background thread as early as
     /// MauiProgram.CreateMauiApp() so it overlaps with MAUI &amp; Shell initialization.
@@ -25,9 +27,10 @@ public partial class WorkoutStore
         if (_preloadTask is not null)
             return;
 
-        var path = LocalDataPath;
+        var path = Path.Combine(FileSystem.AppDataDirectory, "fitsyntax-data.json");
         _preloadTask = Task.Run(() => ReadBackupFromDisk(path));
     }
+#endif
 
     public string ExportBackupJson()
     {
